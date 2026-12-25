@@ -5,36 +5,61 @@
 h1{font-size:24px;margin:0}h2{font-size:16px;margin:22px 0 4px}#st{color:#93a3b1;font-size:13px;margin:4px 0 10px;min-height:18px}
 button{padding:10px 14px;border:0;border-radius:10px;background:#2c3a46;color:#e8eef3;font-weight:700;font-size:14px}button.on{background:#62a8c9;color:#10171d}
 .top{display:flex;gap:8px;margin-bottom:10px}.top button{flex:1}
-.c{background:#19232c;border-left:4px solid #2c3a46;border-radius:10px;padding:9px 12px;margin-bottom:6px}.w{border-color:#0bfb86}.h{border-color:#ff6b8b}
-.r{display:flex;justify-content:space-between;align-items:center}em{font-style:normal;font-weight:800;font-size:22px}.w em{color:#0bfb86}.h em{color:#ff6b8b}small{font-weight:400;color:#93a3b1;margin-left:8px;font-size:12px}
+.c{background:#19232c;border-left:4px solid #2c3a46;border-radius:10px;padding:9px 12px;margin-bottom:6px}.w{border-color:#ff6b8b}.h{border-color:#0bfb86}
+.r{display:flex;justify-content:space-between;align-items:center}em{font-style:normal;font-weight:800;font-size:22px}.w em{color:#ff6b8b}.h em{color:#0bfb86}small{font-weight:400;color:#93a3b1;margin-left:8px;font-size:12px}
 .g{height:5px;background:#2c3a46;border-radius:3px;position:relative;margin-top:6px}.g i{position:absolute;left:0;height:5px;background:#62a8c9;border-radius:3px}.g u{position:absolute;top:-2px;width:2px;height:9px;background:#93a3b1}
 ul{list-style:none;padding:0;margin:0}li{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid #222e38}
 input{width:100%;padding:11px;margin:6px 0 10px;border-radius:10px;border:1px solid #2c3a46;background:#19232c;color:#e8eef3;font-size:16px}
 summary{padding:14px 0;font-weight:700}#chips button{margin:0 6px 6px 0}
-#bell{width:100%;padding:13px;font-size:15px}#bell.wait{background:#3a3420;color:#ffd866}#bell.on{background:#0bfb86;color:#10171d}#far{background:#19232c;border-radius:10px;padding:0 12px;margin-top:8px}#far button{width:100%;margin-bottom:10px;background:#62a8c9;color:#10171d}textarea{width:100%;border:1px solid #2c3a46;border-radius:10px;background:#10171d;color:#e8eef3;padding:10px;font-size:16px;margin-bottom:8px}#msg{color:#93a3b1;font-size:13px;padding-bottom:12px}</style></head><body>
+#bell{width:100%;padding:13px;font-size:15px}#bell.wait{background:#3a3420;color:#ffd866}#bell.on{background:#0bfb86;color:#10171d}#far{background:#19232c;border-radius:10px;padding:0 12px;margin-top:8px}#far button{width:100%;margin-bottom:10px;background:#62a8c9;color:#10171d}textarea{width:100%;border:1px solid #2c3a46;border-radius:10px;background:#10171d;color:#e8eef3;padding:10px;font-size:16px;margin-bottom:8px}#msg{color:#93a3b1;font-size:13px;padding-bottom:12px}.cap{color:#93a3b1;font-size:13px;margin:12px 0 6px}.none{color:#93a3b1}
+.tops{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.top3{background:#19232c;border-radius:10px;padding:10px 12px;min-width:0}.top3 b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis}.top3 span{font-size:21px;font-weight:800}
+.top3.w span,.ev.w .mx{color:#ff6b8b}.top3.h span,.ev.h .mx{color:#0bfb86}
+.ev{display:flex;align-items:center;gap:12px;background:#19232c;border-left:4px solid;border-radius:10px;padding:9px 12px;margin-bottom:6px}.ev.w{border-color:#ff6b8b}.ev.h{border-color:#0bfb86}
+.ev span{color:#93a3b1;font-size:12px;font-weight:400}.tm{width:62px;flex:none}.tm b,.nm b{display:block;font-size:16px}.nm{flex:1;min-width:0}.mx{font-size:21px;font-weight:800;white-space:nowrap}
+#more{width:100%;margin-top:4px}.r{gap:10px}.c .nm span,.big span{display:block;color:#93a3b1;font-size:12px;font-weight:400;margin-top:1px}.nm i{font-style:normal;color:#e8eef3;font-weight:600;margin-left:4px}.ev .nm i{margin-left:0}.big{text-align:right}.big em{display:block;line-height:1.15}h2 small{margin-left:4px}
+</style></head><body>
 <h1>거래량 알림</h1><div id="st">불러오는 중…</div>
 <button id="bell">🔔 알람 켜기</button><details id="far"><summary>화면 꺼져도 알림 받기</summary><button id="link">연결 코드 만들기</button><textarea id="code" rows="4" readonly hidden></textarea><button id="copy" hidden>코드 복사</button><div id="msg">집 컴퓨터가 켜져 있을 때 알림이 와요.</div></details><div id="list"></div>
-<h2>최근 24시간 급증</h2><ul id="log"></ul>
+<h2>최근 24시간 급증</h2><div id="sum"></div><div id="log"></div>
 <script>
 const $=i=>document.getElementById(i),API='https://fapi.binance.com/fapi/v1/',COINS=['BTC','ETH','ZEC'].map(s=>s+'USDT'),
 STOCKS=['ANT','SOXL','XAU','SNDK','NVDA','XAG','MU','KORU','SKHYNIX','MSTR','BZ','SPCX','CL','INTC','AMD','TSLA','META'].map(s=>s+'USDT'),ALL=[...COINS,...STOCKS],LEN=70; // 평균 낼 봉 개수
 let timer,gen=0;
+const won=p=>{const[a,d='']=String(p).split('.'),z=d.replace(/0+$/,'');return Number(a).toLocaleString('en-US')+(z?'.'+z:'')},
+move=(o,c)=>{const v=o?(c/o-1)*100:0,t=Math.abs(v).toFixed(2);return t==='0.00'?'보합 0.00%':`${v>0?'▲':'▼'} ${t}%`},
+put=(id,h)=>{const e=$(id);if(e._h!==h){e._h=h;e.innerHTML=h}}; // 바뀐 부분만 다시 그림
 const name=s=>s.replace(/USDT$/,''),cls=x=>x>=5?'h':x>=3?'w':'';
 async function one(s){const r=await fetch(`${API}klines?symbol=${s}&interval=15m&limit=${LEN+97}`);if(r.status===429||r.status===418)throw'limit';if(!r.ok)return null;
 const k=await r.json(),c=k.pop();if(!c||k.length<LEN)return null;
 const avg=i=>{let t=0;for(let j=i-LEN;j<i;j++)t+=+k[j][5];return t/LEN},hist=[];
-for(let i=Math.max(LEN,k.length-96);i<k.length;i++){const m=avg(i),x=m?k[i][5]/m:0;if(x>=3&&+k[i][7]>=1e5)hist.push({s,x,t:k[i][0]})}
+for(let i=Math.max(LEN,k.length-96);i<k.length;i++){const m=avg(i),x=m?k[i][5]/m:0;if(x>=3&&+k[i][7]>=1e5)hist.push({s,x,t:k[i][0],o:+k[i][1],c:+k[i][4]})}
 const m=avg(k.length),raw=m?c[5]/m:0,part=Math.min(1,Math.max(.2,(Date.now()-c[0])/9e5)); // 진행 중인 봉을 15분치로 환산 (최소 3분으로 계산)
-return{s,raw,t:c[0],usd:+c[7],x:raw/part,hist}}
+return{s,raw,o:+c[1],p:c[4],t:c[0],usd:+c[7],x:raw/part,hist}}
 function draw(rows){rows.sort((a,b)=>b.x-a.x);
-const card=({s,x,raw})=>`<div class="c ${cls(x)}"><div class="r"><b>${name(s)}<small>실제 ${raw.toFixed(2)}배</small></b><em>${x.toFixed(2)}배</em></div><div class="g"><i style="width:${Math.min(x/6*100,100)}%"></i><u style="left:50%"></u><u style="left:83.3%"></u></div></div>`;
+const card=({s,x,raw,o,p})=>`<div class="c ${cls(x)}"><div class="r"><div class="nm"><b>${name(s)}</b><span>${won(p)} <i>${move(o,+p)}</i></span></div><div class="big"><em>${x.toFixed(2)}배</em><span>실제 ${raw.toFixed(2)}배</span></div></div><div class="g"><i style="width:${Math.min(x/6*100,100)}%"></i><u style="left:50%"></u><u style="left:83.3%"></u></div></div>`;
 const coins=COINS.map(c=>rows.find(r=>r.s===c)).filter(Boolean),stocks=rows.filter(r=>!COINS.includes(r.s));
-$('list').innerHTML='<h2>코인</h2>'+coins.map(card).join('')+'<h2>TradFi (배수 높은 순)</h2>'+stocks.map(card).join('');
-$('log').innerHTML=rows.flatMap(r=>r.hist).sort((a,b)=>b.t-a.t).slice(0,50).map(h=>`<li><span>${new Date(h.t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}<small>${name(h.s)}</small></span><b style="color:${h.x>=5?'#ff6b8b':'#0bfb86'}">${h.x.toFixed(2)}배</b></li>`).join('')||'<li>3배를 넘은 봉이 없어요</li>'}
+put('list','<h2>코인</h2>'+coins.map(card).join('')+'<h2>TradFi <small>배수 높은 순</small></h2>'+stocks.map(card).join(''));
+history(rows)}
+// 같은 종목이 이어서 터진 봉은 한 줄로 묶어서 보여줌
+let all=false,last=[];
+const hm=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}),
+ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<60?`${m}분 전`:`${Math.floor(m/60)}시간 전`};
+function history(rows){last=rows;const ev=[];
+for(const r of rows){let e=null;for(const h of r.hist){if(e&&h.t-e.end<=9e5){e.end=h.t+9e5;e.c=h.c;e.x=Math.max(e.x,h.x);e.n++}else ev.push(e={s:h.s,t:h.t,end:h.t+9e5,o:h.o,c:h.c,x:h.x,n:1})}}
+ev.sort((a,b)=>b.t-a.t||b.x-a.x);
+if(!ev.length){put('sum','');put('log','<p class="none">최근 24시간 동안 3배를 넘은 종목이 없어요</p>');return}
+const best={};for(const e of ev)best[e.s]=Math.max(best[e.s]||0,e.x);
+put('sum','<div class="cap">가장 크게 터진 종목</div><div class="tops">'+Object.entries(best).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,x])=>`<div class="top3 ${cls(x)}"><b>${name(k)}</b><span>${x.toFixed(1)}배</span></div>`).join('')+'</div>');
+let day='',h='';const today=new Date().toDateString();
+for(const e of all?ev:ev.slice(0,12)){const d=new Date(e.t).toDateString();if(d!==day){day=d;h+=`<div class="cap">${d===today?'오늘':'어제'}</div>`}
+h+=`<div class="ev ${cls(e.x)}"><div class="tm"><b>${hm(e.t)}</b><span>${ago(e.t)}</span></div><div class="nm"><b>${name(e.s)}</b><span><i>${move(e.o,e.c)}</i>${e.n>1?`, ${Math.round((e.end-e.t)/6e4)}분 동안`:''}</span></div><div class="mx">${e.n>1?'<span>최고</span> ':''}${e.x.toFixed(1)}배</div></div>`}
+if(ev.length>12)h+=`<button id="more">${all?'접기':`${ev.length-12}개 더 보기`}</button>`;
+put('log',h)}
+$('log').onclick=e=>{if(e.target.id==='more'){all=!all;history(last)}};
 async function tick(){clearTimeout(timer);const run=++gen,list=ALL,rows=[];let wait=15000;
-try{for(let i=0;i<list.length;i+=10){const part=await Promise.all(list.slice(i,i+10).map(s=>one(s).catch(e=>{if(e==='limit')throw e;return null})));if(run!==gen)return;rows.push(...part.filter(Boolean));
-if(list.length>10){$('st').textContent=`불러오는 중 ${Math.min(i+10,list.length)}/${list.length}`;await new Promise(r=>setTimeout(r,150));if(run!==gen)return}}
-if(!rows.length&&list.length)throw 0;draw(rows);alarm(rows);const miss=ALL.filter(x=>!rows.some(r=>r.s===x)).map(name);$('st').textContent=`${rows.length}개 종목, ${LEN}봉 평균 대비 예상 배수, ${new Date().toLocaleTimeString('ko-KR')} 확인${miss.length?'. 못 불러옴: '+miss.join(', '):''}`}
+try{for(let i=0;i<list.length;i+=20){const part=await Promise.all(list.slice(i,i+20).map(s=>one(s).catch(e=>{if(e==='limit')throw e;return null})));if(run!==gen)return;rows.push(...part.filter(Boolean));
+}
+if(!rows.length&&list.length)throw 0;draw(rows);alarm(rows);const miss=ALL.filter(x=>!rows.some(r=>r.s===x)).map(name);$('st').textContent=`${rows.length}개 종목 15분봉, ${new Date().toLocaleTimeString('ko-KR')} 확인${miss.length?'. 못 불러옴: '+miss.join(', '):''}`}
 catch(e){if(run!==gen)return;wait=e==='limit'?120000:15000;$('st').textContent=e==='limit'?'바이낸스 요청 제한이에요. 2분 뒤 다시 시도합니다.':'바이낸스에 연결하지 못했어요. 다시 시도합니다.'}
 timer=setTimeout(tick,wait)}
 let ac,on=false,lock;const sent={};
