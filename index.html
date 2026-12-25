@@ -101,7 +101,7 @@ let frame,ok=false,want;
 const tell=()=>{if(ok)frame.contentWindow.postMessage({show:!$('liq').hidden,sym:want},location.origin);want=undefined};
 function tab(t){const q=t==='liq';$('vol').hidden=q;$('liq').hidden=!q;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t===t);
 if(frame)return ok&&tell();if(!q)return;
-frame=document.createElement('iframe');frame.title='청산맵';frame.src='btc.html?v=5';frame.onload=()=>{ok=true;frame.contentDocument?.addEventListener('touchend',wake);tell()};$('liq').append(frame)}
+frame=document.createElement('iframe');frame.title='청산맵';frame.src='btc.html?v=8';frame.onload=()=>{ok=true;frame.contentDocument?.addEventListener('touchend',wake);tell()};$('liq').append(frame)}
 $('tabs').onclick=e=>{const t=e.target.dataset.t;if(t)tab(t)};
 $('list').addEventListener('click',e=>{const c=e.target.closest('[data-s]');if(c){want=c.dataset.s;tab('liq')}}); // 종목을 누르면 그 종목 청산맵
 </script></body></html>
