@@ -11,9 +11,9 @@ button{padding:10px 14px;border:0;border-radius:10px;background:#2c3a46;color:#e
 ul{list-style:none;padding:0;margin:0}li{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid #222e38}
 input{width:100%;padding:11px;margin:6px 0 10px;border-radius:10px;border:1px solid #2c3a46;background:#19232c;color:#e8eef3;font-size:16px}
 summary{padding:14px 0;font-weight:700}#chips button{margin:0 6px 6px 0}
-</style></head><body>
+#bell{width:100%;padding:13px;font-size:15px}#bell.on{background:#0bfb86;color:#10171d}#far{background:#19232c;border-radius:10px;padding:0 12px;margin-top:8px}#far button{width:100%;margin-bottom:10px;background:#62a8c9;color:#10171d}textarea{width:100%;border:1px solid #2c3a46;border-radius:10px;background:#10171d;color:#e8eef3;padding:10px;font-size:16px;margin-bottom:8px}#msg{color:#93a3b1;font-size:13px;padding-bottom:12px}</style></head><body>
 <h1>거래량 알림</h1><div id="st">불러오는 중…</div>
-<div id="list"></div>
+<button id="bell">🔔 알람 켜기</button><details id="far"><summary>화면 꺼져도 알림 받기</summary><button id="link">연결 코드 만들기</button><textarea id="code" rows="4" readonly hidden></textarea><button id="copy" hidden>코드 복사</button><div id="msg">집 컴퓨터가 켜져 있을 때 알림이 와요.</div></details><div id="list"></div>
 <h2>최근 24시간 급증</h2><ul id="log"></ul>
 <script>
 const $=i=>document.getElementById(i),API='https://fapi.binance.com/fapi/v1/',COINS=['BTC','ETH','ZEC'].map(s=>s+'USDT'),
@@ -25,7 +25,7 @@ const k=await r.json(),c=k.pop();if(!c||k.length<LEN)return null;
 const avg=i=>{let t=0;for(let j=i-LEN;j<i;j++)t+=+k[j][5];return t/LEN},hist=[];
 for(let i=Math.max(LEN,k.length-96);i<k.length;i++){const m=avg(i),x=m?k[i][5]/m:0;if(x>=3&&+k[i][7]>=1e5)hist.push({s,x,t:k[i][0]})}
 const m=avg(k.length),raw=m?c[5]/m:0,part=Math.min(1,Math.max(.2,(Date.now()-c[0])/9e5)); // 진행 중인 봉을 15분치로 환산 (최소 3분으로 계산)
-return{s,raw,x:raw/part,hist}}
+return{s,raw,t:c[0],usd:+c[7],x:raw/part,hist}}
 function draw(rows){rows.sort((a,b)=>b.x-a.x);
 const card=({s,x,raw})=>`<div class="c ${cls(x)}"><div class="r"><b>${name(s)}<small>실제 ${raw.toFixed(2)}배</small></b><em>${x.toFixed(2)}배</em></div><div class="g"><i style="width:${Math.min(x/6*100,100)}%"></i><u style="left:50%"></u><u style="left:83.3%"></u></div></div>`;
 const coins=COINS.map(c=>rows.find(r=>r.s===c)).filter(Boolean),stocks=rows.filter(r=>!COINS.includes(r.s));
@@ -34,9 +34,30 @@ $('log').innerHTML=rows.flatMap(r=>r.hist).sort((a,b)=>b.t-a.t).slice(0,50).map(
 async function tick(){clearTimeout(timer);const run=++gen,list=ALL,rows=[];let wait=15000;
 try{for(let i=0;i<list.length;i+=10){const part=await Promise.all(list.slice(i,i+10).map(s=>one(s).catch(e=>{if(e==='limit')throw e;return null})));if(run!==gen)return;rows.push(...part.filter(Boolean));
 if(list.length>10){$('st').textContent=`불러오는 중 ${Math.min(i+10,list.length)}/${list.length}`;await new Promise(r=>setTimeout(r,150));if(run!==gen)return}}
-if(!rows.length&&list.length)throw 0;draw(rows);const miss=ALL.filter(x=>!rows.some(r=>r.s===x)).map(name);$('st').textContent=`${rows.length}개 종목, ${LEN}봉 평균 대비 예상 배수, ${new Date().toLocaleTimeString('ko-KR')} 확인${miss.length?'. 못 불러옴: '+miss.join(', '):''}`}
+if(!rows.length&&list.length)throw 0;draw(rows);alarm(rows);const miss=ALL.filter(x=>!rows.some(r=>r.s===x)).map(name);$('st').textContent=`${rows.length}개 종목, ${LEN}봉 평균 대비 예상 배수, ${new Date().toLocaleTimeString('ko-KR')} 확인${miss.length?'. 못 불러옴: '+miss.join(', '):''}`}
 catch(e){if(run!==gen)return;wait=e==='limit'?120000:15000;$('st').textContent=e==='limit'?'바이낸스 요청 제한이에요. 2분 뒤 다시 시도합니다.':'바이낸스에 연결하지 못했어요. 다시 시도합니다.'}
 timer=setTimeout(tick,wait)}
+let ac,on=false,lock;const sent={};
+function beep(n){if(!ac)return;for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.35;o.type='square';o.frequency.value=i%2?1175:880;g.gain.value=.4;o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22)}}
+async function awake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
+function bell(){const ok=on&&ac.state==='running';$('bell').className=ok?'on':'';$('bell').textContent=!on?'🔔 알람 켜기':ok?'🔔 알람 켜짐 (누르면 꺼짐)':'🔔 눌러서 알람 다시 켜기'}
+$('bell').onclick=async()=>{if(on&&ac.state==='running'){on=false;lock?.release();lock=null;return bell()}
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+if(!ac){ac=new AudioContext();ac.onstatechange=bell}
+on=true;try{await ac.resume()}catch(e){}beep(2);awake();bell();tick()};
+function alarm(rows){if(!on)return;let top=0;for(const r of rows){const lv=r.x>=5?5:r.x>=3?3:0;if(!lv||r.usd<1e5)continue;const p=sent[r.s];if(p&&p.t===r.t&&p.lv>=lv)continue;sent[r.s]={t:r.t,lv};top=Math.max(top,lv)}
+if(top)beep(top===5?10:5)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on){awake();ac.resume().catch(()=>{});setTimeout(bell,300)}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(timer);gen++}else tick()});
 tick();
+const PUB='BCgH-LBq1o0RNfqmWufnWeRuseWK4yuHI-96z-kYbB3uwNnu6DwzL7v-MxZE1BoiJvFrNBmVkUyQdmCb-tXA4F4',b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+navigator.serviceWorker?.register('sw.js').catch(()=>{});
+$('link').onclick=async()=>{const say=t=>$('msg').textContent=t;
+if(!('PushManager'in window)||!('Notification'in window))return say('홈 화면에 추가한 아이콘으로 열어야 해요. 사파리에서는 안 돼요.');
+try{if(await Notification.requestPermission()!=='granted')return say('알림이 꺼져 있어요. 아이폰 설정 > 알림 > 거래량 알림에서 켜주세요.');
+say('만드는 중…');const reg=await navigator.serviceWorker.ready,old=await reg.pushManager.getSubscription();if(old)await old.unsubscribe();
+const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(PUB.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))});
+$('code').value=btoa([sub.endpoint,b64u(sub.getKey('p256dh')),b64u(sub.getKey('auth'))].join('|')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+$('code').hidden=$('copy').hidden=false;say('코드를 복사해서 컴퓨터로 보내세요.')}catch(e){say('실패했어요: '+e.message)}};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').value);$('msg').textContent='복사했어요. 카톡 나에게 보내기에 붙여넣으세요.'}catch(e){$('code').select()}};
 </script></body></html>
