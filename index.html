@@ -16,8 +16,9 @@ summary{padding:14px 0;font-weight:700}#chips button{margin:0 6px 6px 0}
 <div id="list"></div>
 <h2>최근 24시간 급증</h2><ul id="log"></ul>
 <script>
-const $=i=>document.getElementById(i),API='https://fapi.binance.com/fapi/v1/',COINS=['BTCUSDT','ETHUSDT','ZECUSDT'];
-let tradfi=[],timer,gen=0;
+const $=i=>document.getElementById(i),API='https://fapi.binance.com/fapi/v1/',COINS=['BTC','ETH','ZEC'].map(s=>s+'USDT'),
+STOCKS=['ANT','SOXL','XAU','SNDK','NVDA','XAG','MU','KORU','SKHYNIX','MSTR','BZ','SPCX','CL','INTC','AMD','TSLA','META'].map(s=>s+'USDT'),ALL=[...COINS,...STOCKS];
+let timer,gen=0;
 const name=s=>s.replace(/USDT$/,''),cls=x=>x>=5?'h':x>=3?'w':'';
 async function one(s){const r=await fetch(`${API}klines?symbol=${s}&interval=15m&limit=117`);if(r.status===429||r.status===418)throw'limit';if(!r.ok)return null;
 const k=await r.json(),c=k.pop();if(!c||k.length<20)return null;
@@ -25,15 +26,16 @@ const avg=i=>{let t=0;for(let j=i-20;j<i;j++)t+=+k[j][5];return t/20},hist=[];
 for(let i=Math.max(20,k.length-96);i<k.length;i++){const m=avg(i),x=m?k[i][5]/m:0;if(x>=3&&+k[i][7]>=1e5)hist.push({s,x,t:k[i][0]})}
 const m=avg(k.length);return{s,x:m?c[5]/m:0,hist}}
 function draw(rows){rows.sort((a,b)=>b.x-a.x);
-$('list').innerHTML=rows.slice(0,10).map(({s,x})=>`<div class="c ${cls(x)}"><div class="r"><b>${name(s)}</b><em>${x.toFixed(2)}배</em></div><div class="g"><i style="width:${Math.min(x/6*100,100)}%"></i><u style="left:50%"></u><u style="left:83.3%"></u></div></div>`).join('');
+const card=({s,x})=>`<div class="c ${cls(x)}"><div class="r"><b>${name(s)}</b><em>${x.toFixed(2)}배</em></div><div class="g"><i style="width:${Math.min(x/6*100,100)}%"></i><u style="left:50%"></u><u style="left:83.3%"></u></div></div>`;
+const coins=COINS.map(c=>rows.find(r=>r.s===c)).filter(Boolean),stocks=rows.filter(r=>!COINS.includes(r.s));
+$('list').innerHTML='<h2>코인</h2>'+coins.map(card).join('')+'<h2>TradFi (배수 높은 순)</h2>'+stocks.map(card).join('');
 $('log').innerHTML=rows.flatMap(r=>r.hist).sort((a,b)=>b.t-a.t).slice(0,50).map(h=>`<li><span>${new Date(h.t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}<small>${name(h.s)}</small></span><b style="color:${h.x>=5?'#ff6b8b':'#f0b429'}">${h.x.toFixed(2)}배</b></li>`).join('')||'<li>3배를 넘은 봉이 없어요</li>'}
-async function tick(){clearTimeout(timer);if(!tradfi.length)await symbols();const run=++gen,list=[...COINS,...tradfi],rows=[];let wait=tradfi.length?60000:15000;
+async function tick(){clearTimeout(timer);const run=++gen,list=ALL,rows=[];let wait=15000;
 try{for(let i=0;i<list.length;i+=10){const part=await Promise.all(list.slice(i,i+10).map(s=>one(s).catch(e=>{if(e==='limit')throw e;return null})));if(run!==gen)return;rows.push(...part.filter(Boolean));
 if(list.length>10){$('st').textContent=`불러오는 중 ${Math.min(i+10,list.length)}/${list.length}`;await new Promise(r=>setTimeout(r,150));if(run!==gen)return}}
-if(!rows.length&&list.length)throw 0;draw(rows);$('st').textContent=`${tradfi.length?'':'TradFi 목록을 못 받아 코인만 표시해요. '}${rows.length}개 종목, ${new Date().toLocaleTimeString('ko-KR')} 확인`}
+if(!rows.length&&list.length)throw 0;draw(rows);const miss=ALL.filter(x=>!rows.some(r=>r.s===x)).map(name);$('st').textContent=`${rows.length}개 종목, ${new Date().toLocaleTimeString('ko-KR')} 확인${miss.length?'. 못 불러옴: '+miss.join(', '):''}`}
 catch(e){if(run!==gen)return;wait=e==='limit'?120000:15000;$('st').textContent=e==='limit'?'바이낸스 요청 제한이에요. 2분 뒤 다시 시도합니다.':'바이낸스에 연결하지 못했어요. 다시 시도합니다.'}
 timer=setTimeout(tick,wait)}
-async function symbols(){try{const d=await(await fetch(API+'exchangeInfo')).json();tradfi=d.symbols.filter(s=>s.contractType==='TRADIFI_PERPETUAL'&&s.status==='TRADING'&&s.symbol.endsWith('USDT')).map(s=>s.symbol)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(timer);gen++}else tick()});
-setInterval(symbols,3600000);tick();
+tick();
 </script></body></html>
