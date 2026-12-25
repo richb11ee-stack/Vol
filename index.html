@@ -11,7 +11,7 @@ button{padding:10px 14px;border:0;border-radius:10px;background:#2c3a46;color:#e
 ul{list-style:none;padding:0;margin:0}li{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid #222e38}
 input{width:100%;padding:11px;margin:6px 0 10px;border-radius:10px;border:1px solid #2c3a46;background:#19232c;color:#e8eef3;font-size:16px}
 summary{padding:14px 0;font-weight:700}#chips button{margin:0 6px 6px 0}
-#bell{width:100%;padding:13px;font-size:15px}#bell.on{background:#0bfb86;color:#10171d}#far{background:#19232c;border-radius:10px;padding:0 12px;margin-top:8px}#far button{width:100%;margin-bottom:10px;background:#62a8c9;color:#10171d}textarea{width:100%;border:1px solid #2c3a46;border-radius:10px;background:#10171d;color:#e8eef3;padding:10px;font-size:16px;margin-bottom:8px}#msg{color:#93a3b1;font-size:13px;padding-bottom:12px}</style></head><body>
+#bell{width:100%;padding:13px;font-size:15px}#bell.wait{background:#3a3420;color:#ffd866}#bell.on{background:#0bfb86;color:#10171d}#far{background:#19232c;border-radius:10px;padding:0 12px;margin-top:8px}#far button{width:100%;margin-bottom:10px;background:#62a8c9;color:#10171d}textarea{width:100%;border:1px solid #2c3a46;border-radius:10px;background:#10171d;color:#e8eef3;padding:10px;font-size:16px;margin-bottom:8px}#msg{color:#93a3b1;font-size:13px;padding-bottom:12px}</style></head><body>
 <h1>거래량 알림</h1><div id="st">불러오는 중…</div>
 <button id="bell">🔔 알람 켜기</button><details id="far"><summary>화면 꺼져도 알림 받기</summary><button id="link">연결 코드 만들기</button><textarea id="code" rows="4" readonly hidden></textarea><button id="copy" hidden>코드 복사</button><div id="msg">집 컴퓨터가 켜져 있을 때 알림이 와요.</div></details><div id="list"></div>
 <h2>최근 24시간 급증</h2><ul id="log"></ul>
@@ -40,14 +40,19 @@ timer=setTimeout(tick,wait)}
 let ac,on=false,lock;const sent={};
 function beep(n){if(!ac)return;for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.35;o.type='square';o.frequency.value=i%2?1175:880;g.gain.value=.4;o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22)}}
 async function awake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
-function bell(){const ok=on&&ac.state==='running';$('bell').className=ok?'on':'';$('bell').textContent=!on?'🔔 알람 켜기':ok?'🔔 알람 켜짐 (누르면 꺼짐)':'🔔 눌러서 알람 다시 켜기'}
-$('bell').onclick=async()=>{if(on&&ac.state==='running'){on=false;lock?.release();lock=null;return bell()}
-try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-if(!ac){ac=new AudioContext();ac.onstatechange=bell}
-on=true;try{await ac.resume()}catch(e){}beep(2);awake();bell();tick()};
-function alarm(rows){if(!on)return;let top=0;for(const r of rows){const lv=r.x>=5?5:r.x>=3?3:0;if(!lv||r.usd<1e5)continue;const p=sent[r.s];if(p&&p.t===r.t&&p.lv>=lv)continue;sent[r.s]={t:r.t,lv};top=Math.max(top,lv)}
+const live=()=>on&&ac?.state==='running',keep=v=>{try{localStorage.setItem('bell',v)}catch(e){}};
+function bell(){$('bell').className=live()?'on':on?'wait':'';$('bell').textContent=!on?'🔔 알람 켜기':live()?'🔔 알람 켜짐 (누르면 꺼짐)':'🔔 화면을 한 번 누르면 소리가 켜져요'}
+function ready(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(!ac){ac=new AudioContext();ac.onstatechange=bell}}
+async function start(){ready();try{await ac.resume()}catch(e){}if(live()){beep(2);awake();tick()}bell()}
+$('bell').onclick=()=>{if(live()){on=false;keep('0');lock?.release();lock=null;return bell()}on=true;keep('1');start()};
+// 지난번에 켜 뒀으면 기억했다가 첫 터치에 소리를 다시 켬
+const wake=e=>{if(on&&!live()&&!e.target.closest?.('#bell'))start()};
+document.addEventListener('touchend',wake);document.addEventListener('click',wake);
+try{on=localStorage.getItem('bell')==='1'}catch(e){}
+if(on){ready();awake();bell()}
+function alarm(rows){if(!live())return;let top=0;for(const r of rows){const lv=r.x>=5?5:r.x>=3?3:0;if(!lv||r.usd<1e5)continue;const p=sent[r.s];if(p&&p.t===r.t&&p.lv>=lv)continue;sent[r.s]={t:r.t,lv};top=Math.max(top,lv)}
 if(top)beep(top===5?10:5)}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on){awake();ac.resume().catch(()=>{});setTimeout(bell,300)}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on){awake();ac?.resume().catch(()=>{});setTimeout(bell,300)}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(timer);gen++}else tick()});
 tick();
 const PUB='BCgH-LBq1o0RNfqmWufnWeRuseWK4yuHI-96z-kYbB3uwNnu6DwzL7v-MxZE1BoiJvFrNBmVkUyQdmCb-tXA4F4',b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
