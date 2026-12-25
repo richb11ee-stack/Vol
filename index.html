@@ -17,10 +17,16 @@ summary{padding:14px 0;font-weight:700}#chips button{margin:0 6px 6px 0}
 .ev{display:flex;align-items:center;gap:12px;background:#19232c;border-left:4px solid;border-radius:10px;padding:9px 12px;margin-bottom:6px}.ev.w{border-color:#ff6b8b}.ev.h{border-color:#0bfb86}
 .ev span{color:#93a3b1;font-size:12px;font-weight:400}.tm{width:62px;flex:none}.tm b,.nm b{display:block;font-size:16px}.nm{flex:1;min-width:0}.mx{font-size:21px;font-weight:800;white-space:nowrap}
 #more{width:100%;margin-top:4px}.r{gap:10px}.c .nm span,.big span{display:block;color:#93a3b1;font-size:12px;font-weight:400;margin-top:1px}.nm i{font-style:normal;color:#e8eef3;font-weight:600;margin-left:4px}.ev .nm i{margin-left:0}.big{text-align:right}.big em{display:block;line-height:1.15}h2 small{margin-left:4px}
-</style></head><body>
+#tabs{position:fixed;z-index:9;left:0;right:0;bottom:0;display:flex;background:#19232c;border-top:1px solid #2c3a46;padding-bottom:env(safe-area-inset-bottom)}
+#tabs button{flex:1;min-height:52px;border-radius:0;background:none;color:#93a3b1;font-size:15px}#tabs button[aria-pressed=true]{color:#0bfb86;box-shadow:inset 0 3px #0bfb86}
+#vol{padding-bottom:60px}#liq{position:fixed;left:0;right:0;top:env(safe-area-inset-top);bottom:calc(53px + env(safe-area-inset-bottom));background:#10171d}#liq iframe{width:100%;height:100%;border:0;display:block}
+[hidden]{display:none!important}
+</style></head><body><div id="vol">
 <h1>거래량 알림</h1><div id="st">불러오는 중…</div>
 <button id="bell">🔔 알람 켜기</button><details id="far"><summary>화면 꺼져도 알림 받기</summary><button id="link">연결 코드 만들기</button><textarea id="code" rows="4" readonly hidden></textarea><button id="copy" hidden>코드 복사</button><div id="msg">집 컴퓨터가 켜져 있을 때 알림이 와요.</div></details><div id="list"></div>
 <h2>최근 24시간 급증</h2><div id="sum"></div><div id="log"></div>
+</div>
+<div id="liq" hidden></div><nav id="tabs"><button data-t="vol" aria-pressed="true">거래량</button><button data-t="liq" aria-pressed="false">청산맵</button></nav>
 <script>
 const $=i=>document.getElementById(i),API='https://fapi.binance.com/fapi/v1/',COINS=['BTC','ETH','ZEC'].map(s=>s+'USDT'),
 STOCKS=['ANT','SOXL','XAU','SNDK','NVDA','XAG','MU','KORU','SKHYNIX','MSTR','BZ','SPCX','CL','INTC','AMD','TSLA','META'].map(s=>s+'USDT'),ALL=[...COINS,...STOCKS],LEN=70; // 평균 낼 봉 개수
@@ -36,7 +42,7 @@ for(let i=Math.max(LEN,k.length-96);i<k.length;i++){const m=avg(i),x=m?k[i][5]/m
 const m=avg(k.length),raw=m?c[5]/m:0,part=Math.min(1,Math.max(.2,(Date.now()-c[0])/9e5)); // 진행 중인 봉을 15분치로 환산 (최소 3분으로 계산)
 return{s,raw,o:+c[1],p:c[4],t:c[0],usd:+c[7],x:raw/part,hist}}
 function draw(rows){rows.sort((a,b)=>b.x-a.x);
-const card=({s,x,raw,o,p})=>`<div class="c ${cls(x)}"><div class="r"><div class="nm"><b>${name(s)}</b><span>${won(p)} <i>${move(o,+p)}</i></span></div><div class="big"><em>${x.toFixed(2)}배</em><span>실제 ${raw.toFixed(2)}배</span></div></div><div class="g"><i style="width:${Math.min(x/6*100,100)}%"></i><u style="left:50%"></u><u style="left:83.3%"></u></div></div>`;
+const card=({s,x,raw,o,p})=>`<div class="c ${cls(x)}" data-s="${name(s)}"><div class="r"><div class="nm"><b>${name(s)}</b><span>${won(p)} <i>${move(o,+p)}</i></span></div><div class="big"><em>${x.toFixed(2)}배</em><span>실제 ${raw.toFixed(2)}배</span></div></div><div class="g"><i style="width:${Math.min(x/6*100,100)}%"></i><u style="left:50%"></u><u style="left:83.3%"></u></div></div>`;
 const coins=COINS.map(c=>rows.find(r=>r.s===c)).filter(Boolean),stocks=rows.filter(r=>!COINS.includes(r.s));
 put('list','<h2>코인</h2>'+coins.map(card).join('')+'<h2>TradFi <small>배수 높은 순</small></h2>'+stocks.map(card).join(''));
 history(rows)}
@@ -90,4 +96,12 @@ const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServe
 $('code').value=btoa([sub.endpoint,b64u(sub.getKey('p256dh')),b64u(sub.getKey('auth'))].join('|')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 $('code').hidden=$('copy').hidden=false;say('코드를 복사해서 컴퓨터로 보내세요.')}catch(e){say('실패했어요: '+e.message)}};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').value);$('msg').textContent='복사했어요. 카톡 나에게 보내기에 붙여넣으세요.'}catch(e){$('code').select()}};
+// 탭: 청산맵은 처음 누를 때 불러오고, 거래량 감시와 알람은 어느 탭에서든 계속 돌아감
+let frame,ok=false,want;
+const tell=()=>{if(ok)frame.contentWindow.postMessage({show:!$('liq').hidden,sym:want},location.origin);want=undefined};
+function tab(t){const q=t==='liq';$('vol').hidden=q;$('liq').hidden=!q;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t===t);
+if(frame)return ok&&tell();if(!q)return;
+frame=document.createElement('iframe');frame.title='청산맵';frame.src='btc.html?v=5';frame.onload=()=>{ok=true;frame.contentDocument?.addEventListener('touchend',wake);tell()};$('liq').append(frame)}
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(t)tab(t)};
+$('list').addEventListener('click',e=>{const c=e.target.closest('[data-s]');if(c){want=c.dataset.s;tab('liq')}}); // 종목을 누르면 그 종목 청산맵
 </script></body></html>
