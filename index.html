@@ -1,0 +1,39 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="거래량 알림"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>거래량 알림</title><style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:480px;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 30px);background:#10171d;color:#e8eef3;font:15px system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1{font-size:24px;margin:0}h2{font-size:16px;margin:22px 0 4px}#st{color:#93a3b1;font-size:13px;margin:4px 0 10px;min-height:18px}
+button{padding:10px 14px;border:0;border-radius:10px;background:#2c3a46;color:#e8eef3;font-weight:700;font-size:14px}button.on{background:#62a8c9;color:#10171d}
+.top{display:flex;gap:8px;margin-bottom:10px}.top button{flex:1}
+.c{background:#19232c;border-left:4px solid #2c3a46;border-radius:10px;padding:9px 12px;margin-bottom:6px}.w{border-color:#f0b429}.h{border-color:#ff6b8b}
+.r{display:flex;justify-content:space-between;align-items:center}em{font-style:normal;font-weight:800;font-size:22px}.w em{color:#f0b429}.h em{color:#ff6b8b}small{color:#93a3b1;margin-left:8px;font-size:12px}
+.g{height:5px;background:#2c3a46;border-radius:3px;position:relative;margin-top:6px}.g i{position:absolute;left:0;height:5px;background:#62a8c9;border-radius:3px}.g u{position:absolute;top:-2px;width:2px;height:9px;background:#93a3b1}
+ul{list-style:none;padding:0;margin:0}li{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid #222e38}
+input{width:100%;padding:11px;margin:6px 0 10px;border-radius:10px;border:1px solid #2c3a46;background:#19232c;color:#e8eef3;font-size:16px}
+summary{padding:14px 0;font-weight:700}#chips button{margin:0 6px 6px 0}
+</style></head><body>
+<h1>거래량 알림</h1><div id="st">불러오는 중…</div>
+<div id="list"></div>
+<h2>최근 24시간 급증</h2><ul id="log"></ul>
+<script>
+const $=i=>document.getElementById(i),API='https://fapi.binance.com/fapi/v1/',COINS=['BTCUSDT','ETHUSDT','ZECUSDT'];
+let tradfi=[],timer,gen=0;
+const name=s=>s.replace(/USDT$/,''),cls=x=>x>=5?'h':x>=3?'w':'';
+async function one(s){const r=await fetch(`${API}klines?symbol=${s}&interval=15m&limit=117`);if(r.status===429||r.status===418)throw'limit';if(!r.ok)return null;
+const k=await r.json(),c=k.pop();if(!c||k.length<20)return null;
+const avg=i=>{let t=0;for(let j=i-20;j<i;j++)t+=+k[j][5];return t/20},hist=[];
+for(let i=Math.max(20,k.length-96);i<k.length;i++){const m=avg(i),x=m?k[i][5]/m:0;if(x>=3&&+k[i][7]>=1e5)hist.push({s,x,t:k[i][0]})}
+const m=avg(k.length);return{s,x:m?c[5]/m:0,hist}}
+function draw(rows){rows.sort((a,b)=>b.x-a.x);
+$('list').innerHTML=rows.slice(0,10).map(({s,x})=>`<div class="c ${cls(x)}"><div class="r"><b>${name(s)}</b><em>${x.toFixed(2)}배</em></div><div class="g"><i style="width:${Math.min(x/6*100,100)}%"></i><u style="left:50%"></u><u style="left:83.3%"></u></div></div>`).join('');
+$('log').innerHTML=rows.flatMap(r=>r.hist).sort((a,b)=>b.t-a.t).slice(0,50).map(h=>`<li><span>${new Date(h.t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}<small>${name(h.s)}</small></span><b style="color:${h.x>=5?'#ff6b8b':'#f0b429'}">${h.x.toFixed(2)}배</b></li>`).join('')||'<li>3배를 넘은 봉이 없어요</li>'}
+async function tick(){clearTimeout(timer);if(!tradfi.length)await symbols();const run=++gen,list=[...COINS,...tradfi],rows=[];let wait=tradfi.length?60000:15000;
+try{for(let i=0;i<list.length;i+=10){const part=await Promise.all(list.slice(i,i+10).map(s=>one(s).catch(e=>{if(e==='limit')throw e;return null})));if(run!==gen)return;rows.push(...part.filter(Boolean));
+if(list.length>10){$('st').textContent=`불러오는 중 ${Math.min(i+10,list.length)}/${list.length}`;await new Promise(r=>setTimeout(r,150));if(run!==gen)return}}
+if(!rows.length&&list.length)throw 0;draw(rows);$('st').textContent=`${tradfi.length?'':'TradFi 목록을 못 받아 코인만 표시해요. '}${rows.length}개 종목, ${new Date().toLocaleTimeString('ko-KR')} 확인`}
+catch(e){if(run!==gen)return;wait=e==='limit'?120000:15000;$('st').textContent=e==='limit'?'바이낸스 요청 제한이에요. 2분 뒤 다시 시도합니다.':'바이낸스에 연결하지 못했어요. 다시 시도합니다.'}
+timer=setTimeout(tick,wait)}
+async function symbols(){try{const d=await(await fetch(API+'exchangeInfo')).json();tradfi=d.symbols.filter(s=>s.contractType==='TRADIFI_PERPETUAL'&&s.status==='TRADING'&&s.symbol.endsWith('USDT')).map(s=>s.symbol)}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(timer);gen++}else tick()});
+setInterval(symbols,3600000);tick();
+</script></body></html>
