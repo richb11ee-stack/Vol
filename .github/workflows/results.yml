@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v5
       - name: 자료를 잘 읽는지 점검
         if: github.event_name != 'schedule'
-        run: python3 .github/scripts/results.py check
+        run: python3 .github/scripts/past.py
       - name: 발표된 결과 받아서 저장
         if: github.event_name != 'push'
         run: python3 .github/scripts/results.py
