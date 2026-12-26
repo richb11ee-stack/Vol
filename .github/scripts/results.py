@@ -127,28 +127,19 @@ def gdp(old):
 
 
 def ism(code, ym):
-    kind, path = ("Manufacturing", "pmi") if code == "ISMM" else ("Services", "services")
-    month = MONTHS[ym[1] - 1]
-    title = rf"{kind} PMI\W{{0,6}}at (\d\d(?:\.\d)?)\s?%"
-    issue = rf"{month} {ym[0]} ISM"
-    try:
-        t = text(f"https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/{path}/{month}/")
-        if re.search(issue, t, re.I):
-            m = re.search(title, t) or re.search(rf"{kind} PMI\W{{0,6}}registered (\d\d(?:\.\d)?) percent", t)
-            q = re.search(rf"{kind} PMI\W{{1,8}}(\d\d\.\d) (\d\d\.\d) [-+]?\d", t)
-            if m and (not q or q[1] == m[1]):
-                a = Decimal(m[1])
-                return [row("지수", a, Decimal(q[2]) if q else None, str)]
-    except Exception as e:
-        print("  ", code, "ISM", str(e)[:120])
+    """ISM이 PR Newswire에 올린 공식 보도자료 제목에서 지수를 읽음"""
+    kind = "Manufacturing" if code == "ISMM" else "Services"
     try:
         t = text("https://www.prnewswire.com/news/institute-for-supply-management/")
-        m = re.search(title + rf"\W{{1,4}}{issue}", t, re.I)
-        if m:
-            return [row("지수", Decimal(m[1]), None, str)]
     except Exception as e:
-        print("  ", code, "PRN", str(e)[:120])
-    return None
+        print("  ", code, str(e)[:120])
+        return None
+
+    def at(y, m):
+        g = re.search(rf"{kind} PMI\W{{0,6}}at (\d\d(?:\.\d)?)\s?%\W{{1,4}}{MONTHS[m - 1]} {y} ISM", t, re.I)
+        return g and Decimal(g[1])
+    a, b = at(*ym), at(*back(ym, 1))
+    return [row("지수", a, b, str)] if a else None
 
 
 def frac(s):
@@ -289,14 +280,7 @@ def check():
         out["GDP"] = gdp([])
     except Exception as e:
         out["GDP"] = str(e)
-    diag = []
-    for u in ("https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/pmi/november/", "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/services/november/", "https://www.prnewswire.com/news/institute-for-supply-management/", "https://www.prnewswire.com/rss/news-releases-list.rss"):
-        try:
-            t = text(u); k = [m.start() for m in re.finditer("PMI", t)]
-            diag.append(f"{u[-40:]} {len(t)} {len(k)} | " + " || ".join(t[max(0, x - 60):x + 90] for x in k[:5]))
-        except Exception as e:
-            diag.append(f"{u[-40:]} {e}")
-    print("::warning title=diag::" + " ##### ".join(diag)[:3500])
+    out["저장 권한"] = "됨" if git("push", "--dry-run", "origin", "HEAD:refs/heads/permission-check").returncode == 0 else "안 됨"
     for code, v in out.items():  # 알림은 한 번에 10개까지만 남음
         print(f"::notice title={code}::{json.dumps(v, ensure_ascii=False)}", flush=True)
 
