@@ -18,10 +18,10 @@ main{min-height:100vh}#liq{position:fixed;z-index:5;inset:0;padding:env(safe-are
 .mv{color:var(--ink);font-weight:600;margin-left:5px;white-space:nowrap}
 .g{position:relative;height:5px;background:var(--line);border-radius:3px;margin-top:9px}.g i{position:absolute;left:0;top:0;height:5px;border-radius:3px;background:var(--k)}.g i:first-child{opacity:.4}.g u{position:absolute;top:-2px;width:2px;height:9px;background:var(--sub)}
 #coins .c{margin-bottom:8px}#coins b{font-size:18px}#coins .x{font-size:25px}
-#dom{display:block;margin-bottom:8px;width:100%;text-align:left;font:15px system-ui,sans-serif}#dom b{font-size:16px}#dom .x{font-size:21px}
+#dom{margin-bottom:8px}.dv{position:relative;height:236px;border-radius:8px;overflow:hidden}.dv .tradingview-widget-container,.dv .tradingview-widget-container__widget{height:100%;width:100%}#domm .au{position:static;width:auto;min-width:30px;height:auto;min-height:38px;border-radius:10px}#domm .au::after{content:none}#dom b{font-size:16px}#dom .x{font-size:21px}
 .sheet{position:fixed;z-index:6;inset:0;padding:calc(env(safe-area-inset-top)*1.3) 0 var(--tab);background:var(--bg);display:flex;flex-direction:column}.sheet .bar{display:flex;justify-content:space-between;align-items:center;padding:8px 14px}.sheet p{margin:0;padding:8px 14px 10px;line-height:1.5}.sheet a{color:var(--ink)}.tv{flex:1;min-height:0;display:grid;place-items:stretch;position:relative}.tv .tradingview-widget-container,.tv .tradingview-widget-container__widget{height:100%;width:100%}.tvmsg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--sub);z-index:-1}
 #nextev{margin-top:14px}#nextev .c{border:1px solid #7a6320;padding:14px}#nextev .l3{border-color:#a53b4d;background:#2a1f29}#nextev .l3 .left{color:#ff7d8f}#nextev .cat{margin:0 0 0 6px}#nextev .n{font-size:20px;font-weight:800;margin:4px 0 2px}#nextev .left{white-space:nowrap;font-size:16px;font-weight:700;color:#ffc940}
-.seg{display:flex;gap:6px;margin-top:10px}.seg button{padding:10px 12px;background:var(--card);color:var(--sub);font-size:13px;min-height:44px;white-space:nowrap}@media(max-width:359px){#stocks .c{padding-left:9px;padding-right:9px}#stocks .r b{font-size:13px}#stocks .x{font-size:15px}.seg{gap:4px}.seg button{padding:10px 8px;font-size:12px}#nextev .left{font-size:14px}}.seg button.on{background:var(--line);color:var(--ink)}.tag.est{background:none;color:var(--sub);border:1px dashed #64747f;font-weight:400}#res{margin-left:auto;color:var(--ink)}
+.seg{display:flex;gap:6px;margin-top:10px}.seg button{padding:10px 12px;background:var(--card);color:var(--sub);font-size:13px;min-height:44px;white-space:nowrap}@media(max-width:359px){.mt{gap:3px!important}.mt button{font-size:12px!important;padding:0 1px!important}#stocks .c{padding-left:9px;padding-right:9px}#stocks .r b{font-size:13px}#stocks .x{font-size:15px}.seg{gap:4px}.seg button{padding:10px 8px;font-size:12px}#nextev .left{font-size:14px}}.seg button.on{background:var(--line);color:var(--ink)}.tag.est{background:none;color:var(--sub);border:1px dashed #64747f;font-weight:400}#res{margin-left:auto;color:var(--ink)}
 .e{--k:#ffc940;display:flex;gap:12px;align-items:flex-start;background:var(--card);border-left:4px solid var(--k);border-radius:10px;padding:10px 12px;margin-bottom:6px}.e.l3{--k:#ff5c72;background:#2a1f29}.e.l1{--k:#4a5a68}.e.done{opacity:.5}.e{word-break:keep-all}.e .tm{width:52px;font-weight:700;font-size:16px}.e b{font-size:16px;margin-right:6px}.e .sub{display:block;line-height:1.45;margin-top:2px}.tag{display:inline-block;background:#ff5c72;color:#10171d;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700;margin-right:2px;white-space:nowrap}
 .cat{display:inline-block;margin-top:5px;font-size:12px;font-weight:700;color:var(--c);border:1px solid var(--c);border-radius:6px;padding:0 6px;line-height:19px}.c1{--c:#b9a2ff}.c2{--c:#ffa463}.c3{--c:#6db5ff}.c4{--c:#45d3cb}.c5{--c:#ff8cc8}.c6{--c:#9aaab8}
 .bad,.good,.dawn{white-space:nowrap}.bad{color:#ff7d8f;font-weight:700}.good{color:#2fe08f;font-weight:700}.dawn{color:#a9b8ff}.d0{color:#10171d;background:#ff5c72;border-radius:6px;padding:1px 7px}.d1{color:#10171d;background:#ffc940;border-radius:6px;padding:1px 7px}
@@ -31,8 +31,8 @@ main{min-height:100vh}#liq{position:fixed;z-index:5;inset:0;padding:env(safe-are
 #stocks{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:dense;gap:8px}#stocks .open{grid-column:1/-1}
 .ch{display:inline-block;width:6px;height:6px;margin:0 0 3px 8px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg)}#stocks .ch{margin:0 3px 3px 0;flex:none}#stocks .r+.r{gap:3px}.open .ch,#stocks .open .ch{transform:rotate(225deg);margin-bottom:-1px}
 h2{display:flex;align-items:center;min-height:32px}.shut{margin-left:auto;padding:7px 11px;font-size:12px;color:var(--sub)}
-.mini{margin-top:12px}.mini svg{display:block;font:10px system-ui,sans-serif;fill:var(--sub)}.mini text{fill:var(--sub)}.mini .tp{fill:var(--ink)}.mini .t5{fill:var(--x5);font-weight:700}
-.mw{height:210px;display:grid;place-items:center;color:var(--sub);font-size:13px}.mt{display:flex;gap:5px;margin-top:8px}.mt button{flex:1;padding:0 4px;min-height:38px;font-size:13px;background:#222f3a;color:var(--sub);white-space:nowrap}.mt .on{background:var(--line);color:var(--ink);box-shadow:inset 0 0 0 1px #4b5d6c}.mt [data-big]{color:var(--ink)}#stocks b{overflow:hidden;text-overflow:ellipsis}#stocks .x{font-size:18px}
+.mini{margin-top:12px;position:relative}.cv{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.cv *{pointer-events:none}.au{position:absolute;right:0;top:167px;width:30px;height:28px;padding:0;font-size:13px;border-radius:8px;background:#222f3a;color:var(--ink);box-shadow:inset 0 0 0 1px #4b5d6c}.au::after{content:'';position:absolute;inset:-9px -4px -6px -14px}.au.on{color:var(--x5);box-shadow:inset 0 0 0 1px #0bfb8655}.mini svg{display:block;font:10px system-ui,sans-serif;fill:var(--sub)}.mini text{fill:var(--sub)}.mini .tp{fill:var(--ink)}.mini .t5{fill:var(--x5);font-weight:700}
+.mw{height:210px;display:grid;place-items:center;color:var(--sub);font-size:13px}.mt{display:flex;gap:4px;margin-top:8px}.mt button{flex:1 1 auto;padding:0 3px;min-width:28px;min-height:38px;font-size:13px;background:#222f3a;color:var(--sub);white-space:nowrap}.mt .on{background:var(--line);color:var(--ink);box-shadow:inset 0 0 0 1px #4b5d6c}.mt [data-big]{color:var(--ink)}#stocks b{overflow:hidden;text-overflow:ellipsis}#stocks .x{font-size:18px}
 .cap{color:var(--sub);font-size:13px;margin:16px 0 6px}.none{color:var(--sub);padding:24px 0;text-align:center}
 .tops{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tops .x{display:block;font-size:21px;margin-top:2px}
 .ev{display:flex;align-items:center;gap:12px;margin-bottom:6px;border-left:4px solid var(--k);border-radius:10px;padding:9px 12px}.ev .sub{display:block}.ev b{font-size:16px}.tm{width:64px;flex:none}.nm{flex:1;min-width:0}.nm .mv{margin:0}.ev .x{font-size:21px}.ev .x .sub{display:inline;font-weight:400}
@@ -42,11 +42,11 @@ details{background:var(--card);border-radius:12px;padding:0 13px;margin-top:8px}
 #set{margin-top:20px}#try{width:100%}[hidden]{display:none!important}
 </style></head><body>
 <header><div><h1>거래량 알림</h1><div id="st">불러오는 중…</div></div><button id="bell">🔔 알람 켜기</button></header>
-<main id="now"><h2>코인<button id="shut1" class="shut" hidden>모두 접기</button></h2><button id="dom" class="c"><span class="r"><b>테더 도미넌스</b><span class="x" id="domx">-</span></span><span class="r"><span id="domv">불러오는 중</span><span>차트 보기 ›</span></span></button>
+<main id="now"><h2>코인<button id="shut1" class="shut" hidden>모두 접기</button></h2><div id="dom" class="c"><div id="domh" role="button" tabindex="0"><div class="r"><b>테더 도미넌스<i class="ch"></i></b><span class="x" id="domx">-</span></div><div class="r"><span id="domv">불러오는 중</span></div></div><div id="domm" class="mini" hidden></div></div>
 <div id="coins"></div>
 <h2>TradFi <span class="sub" id="ord">배수 높은 순</span><button id="shut2" class="shut" hidden>모두 접기</button></h2><div id="stocks"></div>
 <div id="set"><button id="try">🔊 알람 소리 시험하기</button><details id="far"><summary>화면 꺼져도 알림 받기</summary><button id="link">연결 코드 만들기</button><textarea id="code" rows="4" readonly hidden></textarea><button id="copy" hidden>코드 복사</button><p id="msg">집 컴퓨터가 켜져 있을 때 알림이 와요.</p></details>
-<details><summary>숫자 보는 법과 알림 기준</summary><p>종목을 누르면 캔들과 거래량 창이 펼쳐지고, 다시 누르면 접혀요. 여러 개를 같이 열 수 있어요. 거래량은 바이낸스 선물에서 실제로 거래된 금액(USDT)이고, 직전 70개 봉 평균의 3배를 넘은 봉은 초록색 막대와 배수로 나와요. 큰 숫자는 15분이 다 찼을 때의 예상 배수예요. 막대의 진한 부분은 지금까지 쌓인 실제 배수, 연한 부분은 예상 배수예요. 세로선은 3배와 5배예요. 퍼센트는 이번 15분봉의 시작 가격과 비교해요.</p><p id="rule"></p><p>경제지표는 발표 30분 전에 알려주고, 매우 중요한 발표는 5분 전에 한 번 더 알려줘요. "날짜 예상"이 붙은 일정은 알람이 울리지 않아요.</p></details></div></main>
+<details><summary>숫자 보는 법과 알림 기준</summary><p>종목을 누르면 캔들과 거래량 창이 펼쳐지고, 다시 누르면 접혀요. 여러 개를 같이 열 수 있어요. 차트는 옆으로 밀면 지난 봉이 나오고, 두 손가락으로 확대돼요. A를 누르면 최신으로 돌아와요. 거래량은 바이낸스 선물에서 실제로 거래된 금액(USDT)이고, 직전 70개 봉 평균의 3배를 넘은 봉은 초록색 막대와 배수로 나와요. 큰 숫자는 15분이 다 찼을 때의 예상 배수예요. 막대의 진한 부분은 지금까지 쌓인 실제 배수, 연한 부분은 예상 배수예요. 세로선은 3배와 5배예요. 퍼센트는 이번 15분봉의 시작 가격과 비교해요.</p><p id="rule"></p><p>경제지표는 발표 30분 전에 알려주고, 매우 중요한 발표는 5분 전에 한 번 더 알려줘요. "날짜 예상"이 붙은 일정은 알람이 울리지 않아요.</p></details></div></main>
 <main id="past" hidden><h2>최근 24시간 급증</h2><div id="sum"></div><div id="log"></div></main>
 <main id="cal" hidden><div id="nextev"></div><div class="seg"><button data-f="all">전체</button><button data-f="eco">지표</button><button data-f="stock">종목</button><button data-f="big">매우 중요</button><button data-f="res" id="res">결과</button></div><div class="key"><span><i style="background:#ff5c72"></i>매우 중요</span><span><i style="background:#ffc940"></i>중요</span><span><i style="background:#4a5a68"></i>참고</span></div><div id="evs"><p class="none">일정을 불러오는 중이에요</p></div></main>
 <div id="liq" hidden></div><section id="usdt" class="sheet" hidden><div class="bar"><b>테더 도미넌스 <span class="sub">USDT.D</span></b><button id="usdtx">닫기</button></div><div class="tv" id="tv"></div><p class="sub">보통 오르면 코인에서 테더로 돈이 빠지는 흐름, 내리면 코인으로 들어오는 흐름으로 봐요. <a href="https://kr.tradingview.com/symbols/USDT.D/" target="_blank" rel="noopener">트레이딩뷰에서 열기</a></p></section><div id="toast" role="alert" hidden></div><button id="mute" hidden>🔇 여기를 누르면 알람 소리가 켜져요</button>
@@ -79,53 +79,88 @@ async function one(s){const[f,p]=await Promise.all([bars(FUT,s,1),COINS.includes
 const[raw,x]=times(f);return{s,raw,x,spot:p?times(p)[1]:null,t:f.t,usd:+f.c[7],price:f.c[4],v:pct(+f.c[1],+f.c[4]),w:swing(f.c),hist:f.hist,k:[...f.k,f.c]}}
 
 // 작은 캔들 창: 종목을 누르면 카드 안에서 펼쳐짐. 여러 개를 같이 열 수 있고, 연 상태를 기억함
-const TF={'5m':['5분',3e5],'15m':['15분',9e5],'1h':['1시간',36e5],'4h':['4시간',144e5]},more={},bad={};let minis={},fixed=null;
+const TF={'5m':['5분',3e5],'15m':['15분',9e5],'1h':['1시간',36e5],'4h':['4시간',144e5],'1d':['일',864e5],'1w':['주',6048e5]},more={},bad={};let minis={},fixed=null;
 try{for(const[s,t]of Object.entries(JSON.parse(localStorage.getItem('mini'))||{}))if(ALL.includes(s)&&TF[t])minis[s]=t}catch(e){}
 const usd=q=>q>=1e9?(q/1e9).toFixed(2)+'B':q>=1e6?(q/1e6).toFixed(2)+'M':q>=1e3?(q/1e3).toFixed(1)+'K':q.toFixed(0);
+const opened=()=>COINS.filter(s=>minis[s]).length+(domT_?1:0);
 const saveMini=()=>{try{localStorage.setItem('mini',JSON.stringify(minis))}catch(e){}if(last.length)draw(last)};
 async function pull(s){const t=minis[s];if(!t||t==='15m')return;try{const k=await get(`${FUT.replace('15m',t)}${s}USDT&limit=${NB+LEN+1}`);if(k?.length){more[s+t]=k;delete bad[s+t];return true}}catch(e){}bad[s+t]=1;return !more[s+t]}
-function mini(r){const t=minis[r.s],k=t==='15m'?r.k:more[r.s+t],W=Math.min(innerWidth,480)-54,seg=`<div class="mt">${Object.entries(TF).map(([v,[n]])=>`<button data-tf="${v}" class="${v===t?'on':''}">${n}</button>`).join('')}<button data-big="1">크게 ›</button></div>`;
-if(!k?.length)return `<div class="mini"><div class="mw">${bad[r.s+t]?'차트를 못 불러왔어요. 곧 다시 시도해요':'차트를 불러오는 중이에요'}</div>${seg}</div>`;
-const R=58,PH=132,VT=PH+24,VH=38,H=VT+VH+16,P=k.map(b=>[b[0],+b[1],+b[2],+b[3],+b[4],+b[5],+b[7]]),from=Math.max(0,P.length-NB),v=P.slice(from),w=(W-R)/NB,X=i=>(i+.5)*w,
-bb=v.map((_,i)=>{const j=from+i;if(j<19)return null;const c=P.slice(j-19,j+1).map(b=>b[4]),m=c.reduce((a,b)=>a+b)/20,d=Math.sqrt(c.reduce((a,b)=>a+(b-m)**2,0)/20);return[m,m+2*d,m-2*d]}),
-in_=bb.filter(Boolean);let hi=Math.max(...v.map(b=>b[2]),...in_.map(b=>b[1])),lo=Math.min(...v.map(b=>b[3]),...in_.map(b=>b[2]));if(hi===lo){hi*=1.001;lo*=.999}
-const Y=p=>12+(hi-p)/(hi-lo)*(PH-24),vm=Math.max(...v.map(b=>b[5]))||1,dp=(won(r.price).split('.')[1]||'').length,f=p=>p.toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp}),n1=x=>x.toFixed(1),
-line=(j,c)=>{const q=bb.map((b,i)=>b&&`${n1(X(i))},${n1(Y(b[j]))}`).filter(Boolean);return q.length>1?`<polyline points="${q.join(' ')}" fill="none" stroke="${c}" stroke-width="1" opacity=".75"/>`:''},
-px=v[v.length-1][4],py=Math.min(Math.max(Y(px),14),PH-16),up=px>=v[v.length-1][1];
-let g='';for(const q of[.12,.5,.88]){const y=q*PH,p=hi-(y-12)/(PH-24)*(hi-lo);g+=`<path d="M0 ${n1(y)}H${W-R}" stroke="#ffffff12"/>`+(Math.abs(y-py)>24?`<text x="${W}" y="${n1(y+4)}" text-anchor="end">${f(p)}</text>`:'')}
-g+=line(1,'#f6465d')+line(2,'#4fb3d9')+line(0,'#ffa94d');
-// 배수: 어느 시간대든 직전 70봉 평균과 비교. 새로 상장해 봉이 모자라면 20봉부터 계산. 진행 중인 봉은 다 찼을 때로 환산
-const mul=j=>{const n=Math.min(LEN,j);if(n<20)return 0;let a=0;for(let i=j-n;i<j;i++)a+=P[i][5];const x=a?P[j][5]/(a/n):0;return j<P.length-1?x:x/Math.min(1,Math.max(.2,(Date.now()-P[j][0])/TF[t][1]))},hot={};let mark=-9;
-v.forEach((b,i)=>{const x=mul(from+i);if(x>=3&&b[6]>=MIN)hot[b[0]]=x});
-const nx=mul(P.length-1),pq=P[P.length-2];
-g+=`<text x="0" y="${PH+12}">거래량 <tspan class="tp">${usd(v[v.length-1][6])}</tspan>${nx?` <tspan class="${nx>=3?'t5':'tp'}">${nx.toFixed(1)}배</tspan>`:''}${pq?`  직전 봉 <tspan class="tp">${usd(pq[6])}</tspan>`:''}</text><text x="${W}" y="${PH+12}" text-anchor="end">USDT</text>`;
-v.forEach((b,i)=>{const c=b[4]>=b[1]?'#2ebd85':'#f6465d',x=X(i),y=Y(Math.max(b[1],b[4])),h=Math.max(1,Math.abs(Y(b[1])-Y(b[4]))),vh=Math.max(1,b[5]/vm*(VH-9)),z=hot[b[0]];
-g+=`<path d="M${n1(x)} ${n1(Y(b[2]))}V${n1(Y(b[3]))}" stroke="${c}"/><rect x="${n1(x-w*.36)}" y="${n1(y)}" width="${n1(w*.72)}" height="${n1(h)}" fill="${c}"/><rect x="${n1(x-w*.36)}" y="${n1(VT+VH-vh)}" width="${n1(w*.72)}" height="${n1(vh)}" fill="${z?'#0bfb86':c}" opacity="${z?1:.42}"/>`;
-if(z&&i-mark>5){mark=i;g+=`<text x="${n1(Math.min(Math.max(x,12),W-R-12))}" y="${n1(Math.max(VT+VH-vh-3,VT+1))}" text-anchor="middle" class="t5">${z.toFixed(1)}배</text>`}});
-const tag=(i,p,y)=>{const e=i>v.length/2;return `<text x="${n1(X(i)+(e?-5:5))}" y="${n1(y)}" text-anchor="${e?'end':'start'}" class="tp">${e?f(p)+' ─':'─ '+f(p)}</text>`},a=v.reduce((m,b,i)=>b[2]>v[m][2]?i:m,0),z=v.reduce((m,b,i)=>b[3]<v[m][3]?i:m,0);
-const far=(i,p)=>i<v.length-11||Math.abs(Y(p)-Y(px))>11; // 현재가 선과 겹치면 생략
-if(far(a,v[a][2]))g+=tag(a,v[a][2],Y(v[a][2])+1);if(far(z,v[z][3]))g+=tag(z,v[z][3],Y(v[z][3])+7);
-g+=`<path d="M0 ${n1(Y(px))}H${W-R}" stroke="#e8eef3" stroke-dasharray="3 3" opacity=".6"/><rect x="${W-R+3}" y="${n1(py-14)}" width="${R-3}" height="29" rx="4" fill="${up?'#1c7a57':'#a83245'}"/><text x="${W-4}" y="${n1(py-2)}" text-anchor="end" class="tp">${f(px)}</text><text x="${W-4}" y="${n1(py+11)}" text-anchor="end" class="tp cd" data-end="${v[v.length-1][0]+TF[t][1]}"></text>`;
-for(const i of[Math.round(v.length*.12),Math.round(v.length*.5),Math.round(v.length*.88)-1]){const b=v[Math.max(0,i)];if(b)g+=`<text x="${n1(X(i))}" y="${H-2}" text-anchor="middle">${t==='4h'?new Date(b[0]).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}).replace(/\. ?/,'/').replace('.',''):hm(b[0])}</text>`}
-return `<div class="mini"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${nick(r.s)} ${TF[t][0]} 캔들과 거래량">${g}</svg>${seg}</div>`}
+// 보는 위치: off는 최신에서 몇 봉 뒤로 갔는지, n은 화면에 보이는 봉 수. 없으면 최신을 따라감(오토)
+const view={},store={},done={},busy={},RW=58,PH=132,VT=PH+24,VH=38,SH=VT+VH+16,
+boxW=()=>Math.min(innerWidth,480)-54,num7=b=>[b[0],+b[1],+b[2],+b[3],+b[4],+b[5],+b[7]],
+reset=s=>{delete view[s];for(const t in TF)delete store[s+t],delete done[s+t]};
+// 지금 봉들과, 뒤로 넘기며 받아둔 지난 봉들을 하나로 이음
+function chain(r){const t=minis[r.s],key=r.s+t,live=((t==='15m'?r.k:more[key])||[]).map(num7);if(!live.length)return live;let o=store[key];
+if(o&&live[0][0]-o[o.length-1][0]>TF[t][1]*1.5){delete store[key];delete done[key];delete view[r.s];o=null} // 오래 꺼둬서 중간이 비면 처음부터
+if(!o)return live;return store[key]=o.filter(b=>b[0]<live[0][0]).concat(live)}
+async function older(s){const t=minis[s],key=s+t;if(!t||busy[key]||done[key])return;busy[key]=1;
+try{const r=last.find(r=>r.s===s),P=chain(r),k=await get(`${FUT.replace('15m',t)}${s}USDT&limit=499&endTime=${P[0][0]-1}`);
+if(k){if(k.length<499||P.length>4000)done[key]=1;if(minis[s]===t&&view[s]&&k.length){store[key]=k.map(num7).filter(b=>b[0]<P[0][0]).concat(chain(r));paintMini(s)}}}catch(e){}finally{delete busy[key]}}
+function inner(r,P){const t=minis[r.s],iv=TF[t][1],W=boxW(),PW=W-RW,N=P.length,end0=P[N-1][0];let o=view[r.s];
+if(o){o.off+=(end0-o.t)/iv;o.t=end0;o.n=Math.min(Math.max(o.n,15),150);o.off=Math.min(Math.max(o.off,0),Math.max(0,N-Math.min(o.n,20)))}
+const n=o?o.n:NB,off=o?o.off:0,end=N-off,start=end-n,w=PW/n,i0=Math.max(0,Math.floor(start)),i1=Math.min(N,Math.ceil(end)),X=j=>(j+.5-start)*w,v=P.slice(i0,i1),
+n1=x=>x.toFixed(1),dp=(won(r.price).split('.')[1]||'').length,f=p=>p.toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp}),
+bb=v.map((_,i)=>{const j=i0+i;if(j<19)return null;let m=0,d=0;for(let q=j-19;q<=j;q++)m+=P[q][4];m/=20;for(let q=j-19;q<=j;q++)d+=(P[q][4]-m)**2;d=2*Math.sqrt(d/20);return[m,m+d,m-d]});
+let hi=-Infinity,lo=Infinity,vm=0,a=0,z=0;v.forEach((b,i)=>{hi=Math.max(hi,b[2],bb[i]?bb[i][1]:0);lo=Math.min(lo,b[3],bb[i]?bb[i][2]:Infinity);vm=Math.max(vm,b[5]);if(b[2]>v[a][2])a=i;if(b[3]<v[z][3])z=i});if(hi===lo){hi*=1.001;lo*=.999}
+const Y=p=>12+(hi-p)/(hi-lo)*(PH-24),lastb=P[N-1],px=lastb[4],yy=Y(px),seen=yy>2&&yy<PH-2,py=Math.min(Math.max(yy,14),PH-16),
+line=(q,c)=>{const l=bb.map((b,i)=>b&&`${n1(X(i0+i))},${n1(Y(b[q]))}`).filter(Boolean);return l.length>1?`<polyline points="${l.join(' ')}" fill="none" stroke="${c}" opacity=".75"/>`:''},
+// 배수: 어느 시간대든 직전 70봉 평균과 비교. 봉이 모자라면 20봉부터 계산. 진행 중인 봉은 다 찼을 때로 환산
+mul=j=>{const n=Math.min(LEN,j);if(n<20)return 0;let a=0;for(let i=j-n;i<j;i++)a+=P[i][5];const x=a?P[j][5]/(a/n):0;return j<N-1?x:x/Math.min(1,Math.max(.2,(Date.now()-P[j][0])/iv))},
+md=t=>{const d=new Date(t);return d.getMonth()+1+'/'+d.getDate()},ym=t=>{const d=new Date(t);return d.getFullYear()+'.'+(d.getMonth()+1)};
+let g='',c='';const big=[];
+for(const q of[.12,.5,.88]){const y=q*PH,p=hi-(y-12)/(PH-24)*(hi-lo);g+=`<path d="M0 ${n1(y)}H${PW}" stroke="#ffffff12"/>`+(Math.abs(y-py)>24?`<text x="${W}" y="${n1(y+4)}" text-anchor="end">${f(p)}</text>`:'')}
+// 거래량 숫자: 평소에는 지금 봉, 지난 차트를 볼 때는 화면 맨 오른쪽 봉
+const e=Math.max(0,off>=1?Math.min(N-1,Math.round(end)-1):N-1),nx=mul(e),pq=P[e-1];
+g+=`<text x="0" y="${PH+12}">${off>=1?`<tspan class="tp">${t==='1w'?new Date(P[e][0]).getFullYear()+'/':''}${md(P[e][0])}${iv<864e5?' '+hm(P[e][0]):''}</tspan> `:''}거래량 <tspan class="tp">${usd(P[e][6])}</tspan>${nx?` <tspan class="${nx>=3?'t5':'tp'}">${nx.toFixed(1)}배</tspan>`:''}${pq&&off<1?`  직전 봉 <tspan class="tp">${usd(pq[6])}</tspan>`:''}</text><text x="${W}" y="${PH+12}" text-anchor="end">USDT</text>`;
+c+=line(1,'#f6465d')+line(2,'#4fb3d9')+line(0,'#ffa94d');let lab='';
+v.forEach((b,i)=>{const k=b[4]>=b[1]?'#2ebd85':'#f6465d',x=X(i0+i),y=Y(Math.max(b[1],b[4])),h=Math.max(1,Math.abs(Y(b[1])-Y(b[4]))),vh=Math.max(1,vm?b[5]/vm*(VH-9):0),m=mul(i0+i),hot=m>=3&&b[6]>=MIN,x0=n1(x-w*.36),ww=n1(w*.72);
+c+=`<path d="M${n1(x)} ${n1(Y(b[2]))}V${n1(Y(b[3]))}" stroke="${k}"/><rect x="${x0}" y="${n1(y)}" width="${ww}" height="${n1(h)}" fill="${k}"/><rect x="${x0}" y="${n1(VT+VH-vh)}" width="${ww}" height="${n1(vh)}" fill="${hot?'#0bfb86':k}" opacity="${hot?1:.42}"/>`;
+if(hot)big.push([m,Math.min(Math.max(x,12),PW-12),VT+VH-vh])});
+const put_=[];for(const[m,x,top]of big.sort((a,b)=>b[0]-a[0])){if(put_.some(q=>Math.abs(q-x)<32))continue;put_.push(x);lab+=`<text x="${n1(x)}" y="${n1(Math.max(top-3,VT+1))}" text-anchor="middle" class="t5">${m.toFixed(1)}배</text>`}
+const tag=(i,p,y)=>{const x=X(i0+i),r=x>PW/2;if(x<0||x>PW||seen&&off<1&&x>PW*.75&&Math.abs(Y(p)-yy)<11)return'';return `<text x="${n1(x+(r?-5:5))}" y="${n1(y)}" text-anchor="${r?'end':'start'}" class="tp">${r?f(p)+' ─':'─ '+f(p)}</text>`};
+lab+=tag(a,v[a][2],Y(v[a][2])+1)+tag(z,v[z][3],Y(v[z][3])+7);
+if(seen)c+=`<path d="M0 ${n1(yy)}H${PW}" stroke="#e8eef3" stroke-dasharray="3 3" opacity=".6"/>`;
+g+=`<svg x="0" y="0" width="${PW}" height="${VT+VH+1}">${c}${lab}</svg><rect x="${PW+3}" y="${n1(py-14)}" width="${RW-3}" height="29" rx="4" fill="${px>=lastb[1]?'#1c7a57':'#a83245'}"/><text x="${W-4}" y="${n1(py-2)}" text-anchor="end" class="tp">${f(px)}</text><text x="${W-4}" y="${n1(py+11)}" text-anchor="end" class="tp cd" data-end="${end0+iv}"></text>`;
+const step=({'5m':[6,12,24,48,96],'15m':[8,16,32,64],'1h':[6,12,24,48],'4h':[6,12,18,30,60],'1d':[7,14,28,56],'1w':[8,13,26,52]})[t].find(s=>s>=n/3.4)||60;
+v.forEach((b,i)=>{const x=X(i0+i);if(Math.round((b[0]+324e5)/iv)%step||x<17||x>PW-4)return;const q=hm(b[0]);g+=`<text x="${n1(x)}" y="${SH-2}" text-anchor="middle">${t==='1w'?ym(b[0]):t==='4h'||t==='1d'||q==='00:00'?md(b[0]):q}</text>`});
+return g}
+const iv_=t=>t==='1d'||t==='1w'?'봉':'';
+function mini(r){const t=minis[r.s],P=chain(r),W=boxW(),seg=`<div class="mt">${Object.entries(TF).map(([v,[n]])=>`<button data-tf="${v}" class="${v===t?'on':''}">${n}</button>`).join('')}<button data-big="1">크게 ›</button></div>`;
+if(!P.length)return `<div class="mini"><div class="mw">${bad[r.s+t]?'차트를 못 불러왔어요. 곧 다시 시도해요':'차트를 불러오는 중이에요'}</div>${seg}</div>`;
+return `<div class="mini"><svg class="cv" width="${W}" height="${SH}" viewBox="0 0 ${W} ${SH}" role="img" aria-label="${nick(r.s)} ${TF[t][0]}${iv_(t)} 캔들과 거래량">${inner(r,P)}</svg><button data-now="1" class="au${view[r.s]?'':' on'}" aria-label="최신으로">A</button>${seg}</div>`}
+// 손가락을 움직이는 동안에는 그 창의 그림만 다시 그림
+const boxOf=s=>document.querySelector(`#coins [data-s="${s}"] .mini,#stocks [data-s="${s}"] .mini`);
+function paintMini(s){const m=boxOf(s),r=last.find(r=>r.s===s);if(!m||!r)return;const v=m.querySelector('.cv'),P=chain(r);if(!v||!P.length)return;v.innerHTML=inner(r,P);m.querySelector('.au').className='au'+(view[s]?'':' on');clock();
+const q=view[s];if(q&&P.length-q.off-q.n<LEN+30)older(s)}
+// 한 손가락은 좌우 이동, 두 손가락은 확대와 축소. 위아래로 밀면 화면이 그대로 스크롤됨
+const grab={p:new Map(),s:null,at:0,raf:0,late:null},held=()=>grab.p.size&&Date.now()-grab.at<2e4;
+function base(){const q=view[grab.s],a=[...grab.p.values()],r=last.find(r=>r.s===grab.s),P=chain(r);const n=q?q.n:NB,off=q?q.off:0,x=a.reduce((t,b)=>t+b,0)/a.length;grab.b={n,off,x,d:a.length>1?Math.max(20,Math.abs(a[0]-a[1])):0,t:P[P.length-1][0],r:P.length}}
+function letgo(e){if(!grab.p.delete(e.pointerId))return;if(grab.p.size)return base();const q=view[grab.s];if(q&&q.off<.5){q.off=0;if(Math.abs(q.n-NB)<1)delete view[grab.s]}grab.s=null;cancelAnimationFrame(grab.raf);grab.raf=0;draw(grab.late||last);grab.late=null}
+for(const id of['coins','stocks'])$(id).addEventListener('pointerdown',e=>{if(!e.target.closest('.cv')||e.button>0)return;const s=e.target.closest('[data-s]').dataset.s;if(grab.p.size&&(grab.s!==s||!held())){grab.p.clear()}if(grab.p.size>1)return;
+grab.s=s;grab.at=Date.now();grab.p.set(e.pointerId,e.clientX);try{e.target.setPointerCapture(e.pointerId)}catch(x){}base()});
+addEventListener('pointermove',e=>{if(!grab.p.has(e.pointerId))return;grab.p.set(e.pointerId,e.clientX);grab.at=Date.now();const b=grab.b,a=[...grab.p.values()],x=a.reduce((t,b)=>t+b,0)/a.length;if(!view[grab.s]&&a.length<2&&Math.abs(x-b.x)<5)return;
+const PW=boxW()-RW,left=boxOf(grab.s)?.getBoundingClientRect().left||0,n=b.d&&a.length>1?Math.min(150,Math.max(15,b.n*b.d/Math.max(20,Math.abs(a[0]-a[1])))):b.n,f=1-(b.x-left)/PW,at=b.off+f*b.n; // 손가락 밑에 있던 봉이 손가락을 따라오게 함
+view[grab.s]={n,off:at-(1-(x-left)/PW)*n,t:b.t};if(!grab.raf)grab.raf=requestAnimationFrame(()=>{grab.raf=0;if(grab.s)paintMini(grab.s)})});
+addEventListener('pointerup',letgo);addEventListener('pointercancel',letgo);
 // 봉이 끝날 때까지 남은 시간
-function clock(){for(const e of document.querySelectorAll('.cd')){const m=Math.max(0,Math.floor((e.dataset.end-Date.now())/1e3)),q=x=>String(x).padStart(2,'0'),h=Math.floor(m/3600);e.textContent=(h?h+':':'')+q(Math.floor(m%3600/60))+':'+q(m%60)}}
+function clock(){for(const e of document.querySelectorAll('.cd')){const m=Math.max(0,Math.floor((e.dataset.end-Date.now())/1e3)),q=x=>String(x).padStart(2,'0'),h=Math.floor(m/3600);e.textContent=h>23?`${Math.floor(h/24)}일 ${h%24}시간`:(h?h+':':'')+q(Math.floor(m%3600/60))+':'+q(m%60)}}
 setInterval(()=>{if(!document.hidden&&!$('now').hidden)clock()},1e3);
 let wideW=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wideW){wideW=innerWidth;if(Object.keys(minis).length&&last.length)draw(last)}});
-for(const[id,l]of[['shut1',COINS],['shut2',STOCKS]])$(id).onclick=()=>{for(const s of l)delete minis[s];saveMini()};
+for(const[id,l]of[['shut1',COINS],['shut2',STOCKS]])$(id).onclick=()=>{for(const s of l){delete minis[s];reset(s)}if(id==='shut1'&&domT_){domT_='';domMini()}saveMini()};
 for(const id of['coins','stocks'])$(id).onclick=e=>{const c=e.target.closest('[data-s]');if(!c)return;const s=c.dataset.s,b=e.target.closest('button');
 if(b?.dataset.big){want=s;return tab('liq')}
-if(b?.dataset.tf){minis[s]=b.dataset.tf;saveMini();return pull(s).then(ok=>{if(ok)draw(last)})}
+if(b?.dataset.now){delete view[s];return draw(last)}
+if(b?.dataset.tf){reset(s);minis[s]=b.dataset.tf;saveMini();return pull(s).then(ok=>{if(ok)draw(last)})}
 if(e.target.closest('.mini'))return; // 차트를 만지다가 닫히지 않게 함
-if(minis[s])delete minis[s];else minis[s]='15m';saveMini()};
+if(minis[s]){delete minis[s];reset(s)}else minis[s]='15m';saveMini()};
 
 const wide=x=>Math.min(x/6*100,100).toFixed(1),bar=r=>`<div class="g"><i style="width:${wide(r.x)}%"></i><i style="width:${wide(r.raw)}%"></i><u style="left:50%"></u><u style="left:83.3%"></u></div>`,
 card=(r,note)=>`<div class="c ${cls(r.x)}${minis[r.s]?' open':''}" data-s="${r.s}"><div class="r"><b style="white-space:nowrap">${nick(r.s)}${note?'<i class="ch"></i>':''}</b><span class="x">${r.x.toFixed(r.x<10?2:1)}배</span></div><div class="r"><span>${won(r.price)}${move(r.v)}</span>${note||'<i class="ch"></i>'}</div>${bar(r)}${minis[r.s]?mini(r):''}</div>`;
-function draw(rows){put('coins',COINS.map(s=>rows.find(r=>r.s===s)).filter(Boolean).map(r=>card(r,`<span>실제 ${r.raw.toFixed(1)}배${r.spot===null?'':`, 현물 ${r.spot.toFixed(1)}배`}</span>`)).join(''));
+function draw(rows){if(held()){grab.late=rows;last=rows;return}put('coins',COINS.map(s=>rows.find(r=>r.s===s)).filter(Boolean).map(r=>card(r,`<span>실제 ${r.raw.toFixed(1)}배${r.spot===null?'':`, 현물 ${r.spot.toFixed(1)}배`}</span>`)).join(''));
 const st=rows.filter(r=>!COINS.includes(r.s)).sort((a,b)=>b.x-a.x),n=l=>l.filter(s=>minis[s]).length;
 // 펼쳐 보는 동안에는 순서를 고정해서 보던 창이 움직이지 않게 함
 if(n(STOCKS)){fixed??=st.map(r=>r.s);const at=r=>{const i=fixed.indexOf(r.s);return i<0?99:i};st.sort((a,b)=>at(a)-at(b))}else fixed=null;
-$('ord').textContent=fixed?'보는 동안 순서 고정':'배수 높은 순';$('shut1').hidden=n(COINS)<2;$('shut2').hidden=n(STOCKS)<2;
+$('ord').textContent=fixed?'보는 동안 순서 고정':'배수 높은 순';$('shut1').hidden=opened()<2;$('shut2').hidden=n(STOCKS)<2;
 put('stocks',st.map(r=>card(r,'')).join(''));clock();history(rows)}
 
 const hm=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}),
@@ -158,13 +193,21 @@ try{localStorage.setItem('dom',JSON.stringify(d))}catch(e){}}catch(e){}
 if(d){const m=Math.round((Date.now()-d.t)/6e4),w=d.v===null?'':Math.abs(d.v).toFixed(2);$('domx').textContent=d.x.toFixed(2)+'%';$('domv').innerHTML=(w===''?'':`24시간 <span class="mv">${w==='0.00'?'보합':d.v>0?'▲':'▼'} ${w}%p</span>`)+(m>5?` ${m<60?m+'분':Math.floor(m/60)+'시간'} 전 값`:'')}
 else{$('domx').textContent='-';$('domv').textContent='숫자를 못 불러왔어요'}
 domT=setTimeout(dom,18e4)}
-let tvOn=false;const shut=()=>{$('usdt').hidden=true};$('usdtx').onclick=shut;
-$('dom').onclick=()=>{$('usdt').hidden=false;if(tvOn)return;tvOn=true;
-$('tv').innerHTML='<div class="tvmsg">차트를 불러오는 중이에요.<br>오래 걸리면 아래 링크로 열어보세요.</div><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';
+// 테더 도미넌스 캔들은 바이낸스에 없어서 트레이딩뷰 차트를 넣음. 불러오는 중 글씨는 차트가 뜨면 지움
+const TVI={'5m':'5','15m':'15','1h':'60','4h':'240','1d':'D','1w':'W'};
+function tvChart(box,t,small){box.innerHTML='<div class="tvmsg">차트를 불러오는 중이에요.</div><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';const msg=box.firstChild;
+box.addEventListener('load',e=>{if(e.target.tagName==='IFRAME')msg.remove()},{capture:true,once:false});
 const c=document.createElement('script');c.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';c.async=true;
-c.textContent=JSON.stringify({autosize:true,symbol:'CRYPTOCAP:USDT.D',interval:'15',timezone:'Asia/Seoul',theme:'dark',style:'1',locale:'kr',backgroundColor:'#10171d',hide_side_toolbar:true,allow_symbol_change:false,save_image:false,calendar:false});
-c.onerror=()=>{tvOn=false;$('tv').firstChild.textContent='차트를 불러오지 못했어요. 아래 링크로 열어보세요.'};$('tv').lastChild.append(c)};
-dom();document.addEventListener('visibilitychange',()=>{if(!document.hidden)dom()});
+c.textContent=JSON.stringify({autosize:true,symbol:'CRYPTOCAP:USDT.D',interval:TVI[t],timezone:'Asia/Seoul',theme:'dark',style:'1',locale:'kr',backgroundColor:small?'#19232c':'#10171d',hide_side_toolbar:true,hide_top_toolbar:!!small,hide_legend:!!small,hide_volume:true,allow_symbol_change:false,save_image:false,calendar:false,studies:['STD;Bollinger_Bands']});
+c.onerror=()=>{msg.textContent='차트를 불러오지 못했어요. 인터넷을 확인하고 A를 눌러 주세요.';if(!small)tvOn=''};box.lastChild.append(c)}
+let tvOn='',domT_='';try{const t=localStorage.getItem('minidom');if(TVI[t])domT_=t}catch(e){}
+const shut=()=>{$('usdt').hidden=true};$('usdtx').onclick=shut;
+function domMini(){const o=!!domT_,m=$('domm');try{localStorage.setItem('minidom',domT_)}catch(e){}$('dom').classList.toggle('open',o);m.hidden=!o;$('shut1').hidden=opened()<2;if(!o){m.innerHTML='';return}
+m.innerHTML=`<div class="dv"></div><div class="mt">${Object.entries(TF).map(([v,[n]])=>`<button data-tf="${v}" class="${v===domT_?'on':''}">${n}</button>`).join('')}<button data-now="1" class="au" aria-label="최신으로">A</button><button data-big="1">크게 ›</button></div>`;tvChart(m.firstChild,domT_,true)}
+$('domh').onclick=()=>{domT_=domT_?'':'15m';domMini()};
+$('domm').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tf){domT_=b.dataset.tf;return domMini()}if(b.dataset.now)return domMini();
+$('usdt').hidden=false;if(tvOn!==domT_){tvOn=domT_;tvChart($('tv'),domT_)}};
+if(domT_)domMini();dom();document.addEventListener('visibilitychange',()=>{if(!document.hidden)dom()});
 
 // 경제지표 일정: events.json 하나를 앱과 컴퓨터가 같이 씀. 시간은 모두 한국 시간
 let EV=null,later=[],pick='all',moreEv=false;const evSent={},KST={timeZone:'Asia/Seoul'},
