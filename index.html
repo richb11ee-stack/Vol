@@ -31,7 +31,7 @@ main{min-height:100vh}#liq{position:fixed;z-index:5;inset:0;padding:calc(env(saf
 #stocks{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:dense;gap:8px}#stocks .open{grid-column:1/-1}
 .ch{display:inline-block;width:6px;height:6px;margin:0 0 3px 8px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg)}#stocks .ch{margin:0 3px 3px 0;flex:none}#stocks .r+.r{gap:3px}.open .ch,#stocks .open .ch{transform:rotate(225deg);margin-bottom:-1px}
 h2{display:flex;align-items:center;min-height:32px}.shut{margin-left:auto;padding:7px 11px;font-size:12px;color:var(--sub)}
-.mini{margin-top:12px;position:relative}.cv{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.cv.hold{touch-action:none}.cv *{pointer-events:none}.mini .ck{fill:#10171d;font-weight:700}.au{position:absolute;right:0;top:167px;width:30px;height:28px;padding:0;font-size:13px;border-radius:8px;background:#222f3a;color:var(--ink);box-shadow:inset 0 0 0 1px #4b5d6c}.au::after{content:'';position:absolute;inset:-9px -4px -6px -14px}.au.on{color:var(--x5);box-shadow:inset 0 0 0 1px #0bfb8655}.mini svg{display:block;font:10px system-ui,sans-serif;fill:var(--sub)}.mini text{fill:var(--sub)}.mini .tp{fill:var(--ink)}.mini .t5{fill:var(--x5);font-weight:700}
+.mini{margin-top:12px;position:relative}.cv{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.cv.hold{touch-action:none}.ax{position:absolute;right:0;top:0;width:58px;height:134px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.cv *{pointer-events:none}.mini .ck{fill:#10171d;font-weight:700}.au{position:absolute;right:0;top:167px;width:30px;height:28px;padding:0;font-size:13px;border-radius:8px;background:#222f3a;color:var(--ink);box-shadow:inset 0 0 0 1px #4b5d6c}.au::after{content:'';position:absolute;inset:-9px -4px -6px -14px}.au.on{color:var(--x5);box-shadow:inset 0 0 0 1px #0bfb8655}.mini svg{display:block;font:10px system-ui,sans-serif;fill:var(--sub)}.mini text{fill:var(--sub)}.mini .tp{fill:var(--ink)}.mini .t5{fill:var(--x5);font-weight:700}
 .mw{height:210px;display:grid;place-items:center;color:var(--sub);font-size:13px}.mt{display:flex;gap:4px;margin-top:8px}.mt button{flex:1 1 auto;padding:0 3px;min-width:28px;min-height:38px;font-size:13px;background:#222f3a;color:var(--sub);white-space:nowrap}.mt .on{background:var(--line);color:var(--ink);box-shadow:inset 0 0 0 1px #4b5d6c}.mt [data-big]{color:var(--ink)}#stocks b{overflow:hidden;text-overflow:ellipsis}#stocks .x{font-size:18px}
 .cap{color:var(--sub);font-size:13px;margin:16px 0 6px}.none{color:var(--sub);padding:24px 0;text-align:center}
 .tops{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tops .x{display:block;font-size:21px;margin-top:2px}
@@ -46,7 +46,7 @@ details{background:var(--card);border-radius:12px;padding:0 13px;margin-top:8px}
 <div id="coins"></div>
 <h2>TradFi <span class="sub" id="ord">배수 높은 순</span><button id="shut2" class="shut" hidden>모두 접기</button></h2><div id="stocks"></div>
 <div id="set"><button id="try">🔊 알람 소리 시험하기</button><details id="far"><summary>화면 꺼져도 알림 받기</summary><button id="link">연결 코드 만들기</button><textarea id="code" rows="4" readonly hidden></textarea><button id="copy" hidden>코드 복사</button><p id="msg">집 컴퓨터가 켜져 있을 때 알림이 와요.</p></details>
-<details><summary>숫자 보는 법과 알림 기준</summary><p>종목을 누르면 캔들과 거래량 창이 펼쳐지고, 다시 누르면 접혀요. 여러 개를 같이 열 수 있어요. 차트는 옆으로 밀면 지난 봉이 나오고, 두 손가락으로 확대돼요. 차트를 톡 누르면 십자선이 나와서, 그 높이의 가격과 지금 가격에서 몇 퍼센트인지 보여요. 다시 톡 누르면 꺼져요. A를 누르면 최신으로 돌아와요. 차트 탭에서 그은 선은 여기에도 똑같이 나와요. 거래량은 바이낸스 선물에서 실제로 거래된 금액(USDT)이고, 직전 70개 봉 평균의 3배를 넘은 봉은 초록색 막대와 배수로 나와요. 가격과 거래량은 바이낸스 실시간 연결로 1초마다 바뀌어요. 큰 숫자는 15분이 다 찼을 때의 예상 배수예요. 막대의 진한 부분은 지금까지 쌓인 실제 배수, 연한 부분은 예상 배수예요. 세로선은 3배와 5배예요. 퍼센트는 이번 15분봉의 시작 가격과 비교해요.</p><p id="rule"></p><p>경제지표는 발표 30분 전에 알려주고, 매우 중요한 발표는 5분 전에 한 번 더 알려줘요. "날짜 예상"이 붙은 일정은 알람이 울리지 않아요.</p></details></div></main>
+<details><summary>숫자 보는 법과 알림 기준</summary><p>종목을 누르면 캔들과 거래량 창이 펼쳐지고, 다시 누르면 접혀요. 여러 개를 같이 열 수 있어요. 차트는 옆으로 밀면 지난 봉이 나오고, 두 손가락으로 확대돼요. 차트를 톡 누르면 십자선이 나와서, 그 높이의 가격과 지금 가격에서 몇 퍼센트인지 보여요. 다시 톡 누르면 꺼져요. 오른쪽 가격 숫자를 위아래로 끌면 세로로 늘어나거나 줄어들고, 그다음부터는 차트를 위아래로도 옮길 수 있어요. A를 누르면 원래대로 돌아와요. 차트 탭에서 그은 선은 여기에도 똑같이 나와요. 거래량은 바이낸스 선물에서 실제로 거래된 금액(USDT)이고, 직전 70개 봉 평균의 3배를 넘은 봉은 초록색 막대와 배수로 나와요. 가격과 거래량은 바이낸스 실시간 연결로 1초마다 바뀌어요. 큰 숫자는 15분이 다 찼을 때의 예상 배수예요. 막대의 진한 부분은 지금까지 쌓인 실제 배수, 연한 부분은 예상 배수예요. 세로선은 3배와 5배예요. 퍼센트는 이번 15분봉의 시작 가격과 비교해요.</p><p id="rule"></p><p>경제지표는 발표 30분 전에 알려주고, 매우 중요한 발표는 5분 전에 한 번 더 알려줘요. "날짜 예상"이 붙은 일정은 알람이 울리지 않아요.</p></details></div></main>
 <main id="past" hidden><h2>최근 24시간 급증</h2><div id="sum"></div><div id="log"></div></main>
 <main id="cal" hidden><div id="nextev"></div><div class="seg"><button data-f="all">전체</button><button data-f="eco">지표</button><button data-f="stock">종목</button><button data-f="big">매우 중요</button><button data-f="res" id="res">결과</button></div><div class="key"><span><i style="background:#ff5c72"></i>매우 중요</span><span><i style="background:#ffc940"></i>중요</span><span><i style="background:#4a5a68"></i>참고</span></div><div id="evs"><p class="none">일정을 불러오는 중이에요</p></div></main>
 <div id="liq" hidden></div><section id="usdt" class="sheet" hidden><div class="bar"><b>테더 도미넌스 <span class="sub">USDT.D</span></b><button id="usdtx">닫기</button></div><div class="tv" id="tv"></div><p class="sub">보통 오르면 코인에서 테더로 돈이 빠지는 흐름, 내리면 코인으로 들어오는 흐름으로 봐요. <a href="https://kr.tradingview.com/symbols/USDT.D/" target="_blank" rel="noopener">트레이딩뷰에서 열기</a></p></section><div id="toast" role="alert" hidden></div><button id="mute" hidden>🔇 여기를 누르면 알람 소리가 켜져요</button>
@@ -88,9 +88,9 @@ const opened=()=>COINS.filter(s=>minis[s]).length+(domT_?1:0);
 const saveMini=()=>{try{localStorage.setItem('mini',JSON.stringify(minis))}catch(e){}if(last.length)draw(last);subs()};
 async function pull(s){const t=minis[s];if(!t||t==='15m')return;try{const k=await get(`${FUT.replace('15m',t)}${s}USDT&limit=${NB+LEN+1}`);if(k?.length){const o=more[s+t]?.at(-1);k[k.length-1]=fresher(o,k[k.length-1]);more[s+t]=k;delete bad[s+t];return true}}catch(e){}bad[s+t]=1;return !more[s+t]}
 // 보는 위치: off는 최신에서 몇 봉 뒤로 갔는지, n은 화면에 보이는 봉 수. 없으면 최신을 따라감(오토)
-const view={},cross={},store={},done={},busy={},RW=58,PH=132,VT=PH+24,VH=38,SH=VT+VH+16,
+const view={},cross={},yv={},yr={},store={},done={},busy={},RW=58,PH=132,VT=PH+24,VH=38,SH=VT+VH+16,
 boxW=()=>Math.min(innerWidth,480)-54,num7=b=>[b[0],+b[1],+b[2],+b[3],+b[4],+b[5],+b[7]],
-reset=s=>{delete view[s];delete cross[s];for(const t in TF)delete store[s+t],delete done[s+t]};
+reset=s=>{delete view[s];delete cross[s];delete yv[s];for(const t in TF)delete store[s+t],delete done[s+t]};
 // 지금 봉들과, 뒤로 넘기며 받아둔 지난 봉들을 하나로 이음
 function chain(r){const t=minis[r.s],key=r.s+t,live=((t==='15m'?r.k:more[key])||[]).map(num7);if(!live.length)return live;let o=store[key];
 if(o&&live[0][0]-o[o.length-1][0]>TF[t][1]*1.5){delete store[key];delete done[key];delete view[r.s];o=null} // 오래 꺼둬서 중간이 비면 처음부터
@@ -118,27 +118,27 @@ if(o){o.off+=(end0-o.t)/iv;o.t=end0;o.n=Math.min(Math.max(o.n,15),150);o.off=Mat
 const n=o?o.n:NB,off=o?o.off:0,end=N-off,start=end-n,w=PW/n,i0=Math.max(0,Math.floor(start)),i1=Math.min(N,Math.ceil(end)),X=j=>(j+.5-start)*w,v=P.slice(i0,i1),
 n1=x=>x.toFixed(1),dp=(won(r.price).split('.')[1]||'').length,f=p=>p.toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp}),
 bb=v.map((_,i)=>{const j=i0+i;if(j<19)return null;let m=0,d=0;for(let q=j-19;q<=j;q++)m+=P[q][4];m/=20;for(let q=j-19;q<=j;q++)d+=(P[q][4]-m)**2;d=2*Math.sqrt(d/20);return[m,m+d,m-d]});
-let hi=-Infinity,lo=Infinity,vm=0,a=0,z=0;v.forEach((b,i)=>{hi=Math.max(hi,b[2],bb[i]?bb[i][1]:0);lo=Math.min(lo,b[3],bb[i]?bb[i][2]:Infinity);vm=Math.max(vm,b[5]);if(b[2]>v[a][2])a=i;if(b[3]<v[z][3])z=i});if(hi===lo){hi*=1.001;lo*=.999}
+let hi=-Infinity,lo=Infinity,vm=0,a=0,z=0;v.forEach((b,i)=>{hi=Math.max(hi,b[2],bb[i]?bb[i][1]:0);lo=Math.min(lo,b[3],bb[i]?bb[i][2]:Infinity);vm=Math.max(vm,b[5]);if(b[2]>v[a][2])a=i;if(b[3]<v[z][3])z=i});if(hi===lo){hi*=1.001;lo*=.999}if(yv[r.s])[lo,hi]=yv[r.s];yr[r.s]=[lo,hi];
 const Y=p=>12+(hi-p)/(hi-lo)*(PH-24),lastb=P[N-1],px=lastb[4],yy=Y(px),seen=yy>2&&yy<PH-2,py=Math.min(Math.max(yy,14),PH-16),
 line=(q,c)=>{const l=bb.map((b,i)=>b&&`${n1(X(i0+i))},${n1(Y(b[q]))}`).filter(Boolean);return l.length>1?`<polyline points="${l.join(' ')}" fill="none" stroke="${c}" opacity=".75"/>`:''},
 // 배수: 어느 시간대든 직전 70봉 평균과 비교. 봉이 모자라면 20봉부터 계산. 진행 중인 봉은 다 찼을 때로 환산
 mul=j=>{const n=Math.min(LEN,j);if(n<20)return 0;let a=0;for(let i=j-n;i<j;i++)a+=P[i][5];const x=a?P[j][5]/(a/n):0;return j<N-1?x:x/Math.min(1,Math.max(.2,(Date.now()-P[j][0])/iv))},
 md=t=>{const d=new Date(t);return d.getMonth()+1+'/'+d.getDate()},ym=t=>{const d=new Date(t);return d.getFullYear()+'.'+(d.getMonth()+1)};
-let g='',c='';const big=[];
+let g='',c='',vol='';const big=[];
 for(const q of[.12,.5,.88]){const y=q*PH,p=hi-(y-12)/(PH-24)*(hi-lo);g+=`<path d="M0 ${n1(y)}H${PW}" stroke="#ffffff12"/>`+(Math.abs(y-py)>24?`<text x="${W}" y="${n1(y+4)}" text-anchor="end">${f(p)}</text>`:'')}
 // 거래량 숫자: 평소에는 지금 봉, 지난 차트를 볼 때는 화면 맨 오른쪽 봉
 const cr=cross[r.s],cj=cr?Math.min(i1-1,Math.max(i0,Math.floor(start+Math.min(cr.x,PW-1)/w))):-1,e=cr?cj:Math.max(0,off>=1?Math.min(N-1,Math.round(end)-1):N-1),nx=mul(e),pq=P[e-1],bv=pct(P[e][1],P[e][4]);
 g+=`<text x="0" y="${PH+12}">${off>=1&&!cr?`<tspan class="tp">${t==='1w'?new Date(P[e][0]).getFullYear()+'/':''}${md(P[e][0])}${iv<864e5?' '+hm(P[e][0]):''}</tspan> `:''}거래량 <tspan class="tp">${usd(P[e][6])}</tspan>${nx?` <tspan class="${nx>=3?'t5':'tp'}">${nx.toFixed(1)}배</tspan>`:''}${cr?`  이 봉 <tspan class="tp" style="fill:${bv<0?'#ff7d8f':'#2fe08f'}">${bv<0?'▼':'▲'} ${Math.abs(bv).toFixed(2)}%</tspan>`:pq&&off<1?`  직전 봉 <tspan class="tp">${usd(pq[6])}</tspan>`:''}</text><text x="${W}" y="${PH+12}" text-anchor="end">USDT</text>`;
 c+=line(1,'#f6465d')+line(2,'#4fb3d9')+line(0,'#ffa94d');let lab='';
 v.forEach((b,i)=>{const k=b[4]>=b[1]?'#2ebd85':'#f6465d',x=X(i0+i),y=Y(Math.max(b[1],b[4])),h=Math.max(1,Math.abs(Y(b[1])-Y(b[4]))),vh=Math.max(1,vm?b[5]/vm*(VH-9):0),m=mul(i0+i),hot=m>=3&&b[6]>=MIN,x0=n1(x-w*.36),ww=n1(w*.72);
-c+=`<path d="M${n1(x)} ${n1(Y(b[2]))}V${n1(Y(b[3]))}" stroke="${k}"/><rect x="${x0}" y="${n1(y)}" width="${ww}" height="${n1(h)}" fill="${k}"/><rect x="${x0}" y="${n1(VT+VH-vh)}" width="${ww}" height="${n1(vh)}" fill="${hot?'#0bfb86':k}" opacity="${hot?1:.42}"/>`;
+c+=`<path d="M${n1(x)} ${n1(Y(b[2]))}V${n1(Y(b[3]))}" stroke="${k}"/><rect x="${x0}" y="${n1(y)}" width="${ww}" height="${n1(h)}" fill="${k}"/>`;vol+=`<rect x="${x0}" y="${n1(VT+VH-vh)}" width="${ww}" height="${n1(vh)}" fill="${hot?'#0bfb86':k}" opacity="${hot?1:.42}"/>`;
 if(hot)big.push([m,Math.min(Math.max(x,12),PW-12),VT+VH-vh])});
 const put_=[];for(const[m,x,top]of big.sort((a,b)=>b[0]-a[0])){if(put_.some(q=>Math.abs(q-x)<32))continue;put_.push(x);lab+=`<text x="${n1(x)}" y="${n1(Math.max(top-3,VT+1))}" text-anchor="middle" class="t5">${m.toFixed(1)}배</text>`}
-const r_=r,tag=(i,p,y)=>{const x=X(i0+i),r=x>PW/2;if(x<0||x>PW||cross[r_.s]&&Math.abs(y-3-cross[r_.s].y)<10||seen&&off<1&&x>PW*.75&&Math.abs(Y(p)-yy)<11)return'';return `<text x="${n1(x+(r?-5:5))}" y="${n1(y)}" text-anchor="${r?'end':'start'}" class="tp">${r?f(p)+' ─':'─ '+f(p)}</text>`};
+const r_=r,tag=(i,p,y)=>{const x=X(i0+i),r=x>PW/2;if(x<0||x>PW||y<6||y>PH||cross[r_.s]&&Math.abs(y-3-cross[r_.s].y)<10||seen&&off<1&&x>PW*.75&&Math.abs(Y(p)-yy)<11)return'';return `<text x="${n1(x+(r?-5:5))}" y="${n1(y)}" text-anchor="${r?'end':'start'}" class="tp">${r?f(p)+' ─':'─ '+f(p)}</text>`};
 lab+=tag(a,v[a][2],Y(v[a][2])+1)+tag(z,v[z][3],Y(v[z][3])+7);
 if(seen)c+=`<path d="M0 ${n1(yy)}H${PW}" stroke="#e8eef3" stroke-dasharray="3 3" opacity=".6"/>`;
 for(const d of LN[r.s]||[])if(d.k==='h'){const y=Y(d.p[0][1]);if(y>7&&y<PH-7&&Math.abs(y-py)>22)g+=`<rect x="${PW+3}" y="${n1(y-7.5)}" width="${RW-3}" height="15" rx="4" fill="${d.c}"/><text x="${W-4}" y="${n1(y+3.5)}" text-anchor="end" class="ck">${f(d.p[0][1])}</text>`}
-g+=`<svg x="0" y="0" width="${PW}" height="${VT+VH+1}">${c}${drawn(r.s,P,iv,X,Y,PW,[v[a][2],v[z][3]])}${lab}</svg><rect x="${PW+3}" y="${n1(py-14)}" width="${RW-3}" height="29" rx="4" fill="${px>=lastb[1]?'#1c7a57':'#a83245'}"/><text x="${W-4}" y="${n1(py-2)}" text-anchor="end" class="tp">${f(px)}</text><text x="${W-4}" y="${n1(py+11)}" text-anchor="end" class="tp cd" data-end="${end0+iv}"></text>`;
+g+=`<svg x="0" y="0" width="${PW}" height="${PH}">${c}</svg><svg x="0" y="0" width="${PW}" height="${VT+VH+1}">${vol}${drawn(r.s,P,iv,X,Y,PW,[v[a][2],v[z][3]])}${lab}</svg><rect x="${PW+3}" y="${n1(py-14)}" width="${RW-3}" height="29" rx="4" fill="${px>=lastb[1]?'#1c7a57':'#a83245'}"/><text x="${W-4}" y="${n1(py-2)}" text-anchor="end" class="tp">${f(px)}</text><text x="${W-4}" y="${n1(py+11)}" text-anchor="end" class="tp cd" data-end="${end0+iv}"></text>`;
 const step=({'5m':[6,12,24,48,96],'15m':[8,16,32,64],'1h':[6,12,24,48],'4h':[6,12,18,30,60],'1d':[7,14,28,56],'1w':[8,13,26,52]})[t].find(s=>s>=n/3.4)||60;
 v.forEach((b,i)=>{const x=X(i0+i);if(Math.round((b[0]+324e5)/iv)%step||x<17||x>PW-4)return;const q=hm(b[0]);g+=`<text x="${n1(x)}" y="${SH-2}" text-anchor="middle">${t==='1w'?ym(b[0]):t==='4h'||t==='1d'||q==='00:00'?md(b[0]):q}</text>`});
 // 십자선: 손가락 높이의 가격과, 지금 가격에서 거기까지 몇 %인지
@@ -148,26 +148,29 @@ return g}
 const iv_=t=>t==='1d'||t==='1w'?'봉':'';
 function mini(r){const t=minis[r.s],P=chain(r),W=boxW(),seg=`<div class="mt">${Object.entries(TF).map(([v,[n]])=>`<button data-tf="${v}" class="${v===t?'on':''}">${n}</button>`).join('')}<button data-big="1">크게 ›</button></div>`;
 if(!P.length)return `<div class="mini"><div class="mw">${bad[r.s+t]?'차트를 못 불러왔어요. 곧 다시 시도해요':'차트를 불러오는 중이에요'}</div>${seg}</div>`;
-return `<div class="mini"><svg class="cv${cross[r.s]?' hold':''}" width="${W}" height="${SH}" viewBox="0 0 ${W} ${SH}" role="img" aria-label="${nick(r.s)} ${TF[t][0]}${iv_(t)} 캔들과 거래량">${inner(r,P)}</svg><button data-now="1" class="au${view[r.s]?'':' on'}" aria-label="최신으로">A</button>${seg}</div>`}
+return `<div class="mini"><svg class="cv${cross[r.s]||yv[r.s]?' hold':''}" width="${W}" height="${SH}" viewBox="0 0 ${W} ${SH}" role="img" aria-label="${nick(r.s)} ${TF[t][0]}${iv_(t)} 캔들과 거래량">${inner(r,P)}</svg><i class="ax"></i><button data-now="1" class="au${view[r.s]||yv[r.s]?'':' on'}" aria-label="최신으로">A</button>${seg}</div>`}
 // 손가락을 움직이는 동안에는 그 창의 그림만 다시 그림
 const boxOf=s=>document.querySelector(`#coins [data-s="${s}"] .mini,#stocks [data-s="${s}"] .mini`);
-function paintMini(s){const m=boxOf(s),r=last.find(r=>r.s===s);if(!m||!r)return;const v=m.querySelector('.cv'),P=chain(r);if(!v||!P.length)return;v.innerHTML=inner(r,P);v.setAttribute('class','cv'+(cross[s]?' hold':''));m.querySelector('.au').className='au'+(view[s]?'':' on');clock();
+function paintMini(s){const m=boxOf(s),r=last.find(r=>r.s===s);if(!m||!r)return;const v=m.querySelector('.cv'),P=chain(r);if(!v||!P.length)return;v.innerHTML=inner(r,P);v.setAttribute('class','cv'+(cross[s]||yv[s]?' hold':''));m.querySelector('.au').className='au'+(view[s]||yv[s]?'':' on');clock();
 const q=view[s];if(q&&P.length-q.off-q.n<LEN+30)older(s)}
 // 한 손가락은 좌우 이동, 두 손가락은 확대와 축소. 위아래로 밀면 화면이 그대로 스크롤됨
 const grab={p:new Map(),s:null,c:null,moved:false,hold:0,at:0,raf:0,late:null},held=()=>grab.p.size&&Date.now()-grab.at<2e4;
-function base(){const q=view[grab.s],a=[...grab.p.values()],r=last.find(r=>r.s===grab.s),P=chain(r);const n=q?q.n:NB,off=q?q.off:0,x=a.reduce((t,b)=>t+b,0)/a.length;grab.b={n,off,x,d:a.length>1?Math.max(20,Math.abs(a[0]-a[1])):0,t:P[P.length-1][0],r:P.length}}
+function base(){const q=view[grab.s],a=[...grab.p.values()],r=last.find(r=>r.s===grab.s),P=chain(r);const n=q?q.n:NB,off=q?q.off:0,x=a.reduce((t,b)=>t+b,0)/a.length;grab.b={n,off,x,d:a.length>1?Math.max(20,Math.abs(a[0]-a[1])):0,t:P[P.length-1][0],r:P.length,y:yv[grab.s]}}
 const cut=()=>{clearTimeout(grab.hold);grab.hold=0},spot=(e,s)=>{const b=boxOf(s).querySelector('.cv').getBoundingClientRect();return{x:Math.min(Math.max(e.clientX-b.left,0),boxW()-RW-1),y:Math.min(Math.max(e.clientY-b.top,2),PH-2)}};
 function letgo(e){if(!grab.p.delete(e.pointerId))return;cut();if(grab.p.size){grab.c=null;return base()}
 if(e.type==='pointerup'&&!grab.moved&&!grab.multi){if(grab.c&&!grab.fresh)delete cross[grab.s];else if(!grab.c&&e.clientX-boxOf(grab.s).querySelector('.cv').getBoundingClientRect().left<boxW()-RW)cross[grab.s]=spot(e,grab.s)}grab.c=null;const q=view[grab.s];if(q&&q.off<.5){q.off=0;if(Math.abs(q.n-NB)<1)delete view[grab.s]}grab.s=null;cancelAnimationFrame(grab.raf);grab.raf=0;draw(grab.late||last);grab.late=null}
-for(const id of['coins','stocks'])$(id).addEventListener('pointerdown',e=>{if(!e.target.closest('.cv')||e.button>0)return;const s=e.target.closest('[data-s]').dataset.s;if(grab.p.size&&(grab.s!==s||!held())){grab.p.clear()}if(grab.p.size>1)return;
-grab.s=s;grab.at=Date.now();grab.p.set(e.pointerId,e.clientX);try{e.target.setPointerCapture(e.pointerId)}catch(x){}base();cut();
-if(grab.p.size>1){grab.multi=true;grab.c=null;return}grab.multi=grab.moved=grab.fresh=false;grab.sx=e.clientX;grab.sy=e.clientY;grab.c=cross[s]?{...cross[s]}:null;
-if(!grab.c)grab.hold=setTimeout(()=>{if(grab.s!==s||grab.moved||grab.p.size!==1)return;grab.c={...(cross[s]=spot(e,s))};grab.fresh=true;paintMini(s)},380)});
+for(const id of['coins','stocks'])$(id).addEventListener('pointerdown',e=>{const ax=!!e.target.closest('.ax');if(!ax&&!e.target.closest('.cv')||e.button>0)return;const s=e.target.closest('[data-s]').dataset.s;if(grab.p.size&&(grab.s!==s||!held())){grab.p.clear()}if(grab.p.size>1)return;
+grab.s=s;grab.at=Date.now();grab.p.set(e.pointerId,e.clientX);try{e.target.setPointerCapture(e.pointerId)}catch(x){}base();cut();if(grab.p.size<2)grab.ax=ax?yr[s]:null;else if(grab.ax){grab.p.delete(e.pointerId);return}
+if(grab.p.size>1){grab.multi=true;grab.c=null;return}grab.multi=grab.moved=grab.fresh=false;grab.sx=e.clientX;grab.sy=e.clientY;grab.c=cross[s]&&!ax?{...cross[s]}:null;
+if(!grab.c&&!ax)grab.hold=setTimeout(()=>{if(grab.s!==s||grab.moved||grab.p.size!==1)return;grab.c={...(cross[s]=spot(e,s))};grab.fresh=true;paintMini(s)},380)});
 // 십자선을 옮기는 동안에는 화면이 스크롤되지 않게 함
-for(const id of['coins','stocks'])$(id).addEventListener('touchmove',e=>{if(grab.c&&e.cancelable)e.preventDefault()},{passive:false});
+for(const id of['coins','stocks'])$(id).addEventListener('touchmove',e=>{if((grab.c||grab.ax||yv[grab.s])&&e.cancelable)e.preventDefault()},{passive:false});
 addEventListener('pointermove',e=>{if(!grab.p.has(e.pointerId))return;grab.p.set(e.pointerId,e.clientX);grab.at=Date.now();const dx=e.clientX-grab.sx,dy=e.clientY-grab.sy;if(!grab.moved&&Math.hypot(dx,dy)>6){grab.moved=true;cut()}
+const again=()=>{if(!grab.raf)grab.raf=requestAnimationFrame(()=>{grab.raf=0;if(grab.s)paintMini(grab.s)})};
+// 가격 칸을 위아래로 끌면 세로로 늘어나고 줄어듦. 그 뒤로는 차트를 위아래로도 옮길 수 있음
+if(grab.ax){if(!grab.moved)return;const[l,h]=grab.ax,m=(l+h)/2,q=Math.max(m*4e-4,Math.min(m*.6,(h-l)/2*Math.exp(dy/70)));yv[grab.s]=[m-q,m+q];return again()}
 if(grab.c&&grab.p.size===1){if(!grab.moved)return;cross[grab.s]={x:Math.min(Math.max(grab.c.x+dx,0),boxW()-RW-1),y:Math.min(Math.max(grab.c.y+dy,2),PH-2)};if(!grab.raf)grab.raf=requestAnimationFrame(()=>{grab.raf=0;if(grab.s)paintMini(grab.s)});return}
-const b=grab.b,a=[...grab.p.values()],x=a.reduce((t,b)=>t+b,0)/a.length;if(!view[grab.s]&&a.length<2&&Math.abs(x-b.x)<5)return;
+const b=grab.b,a=[...grab.p.values()],x=a.reduce((t,b)=>t+b,0)/a.length;if(b.y&&a.length<2){b.cy??=e.clientY;const q=(e.clientY-b.cy)/(PH-24)*(b.y[1]-b.y[0]);yv[grab.s]=[b.y[0]+q,b.y[1]+q]}if(!yv[grab.s]&&!view[grab.s]&&a.length<2&&Math.abs(x-b.x)<5)return;
 const PW=boxW()-RW,left=boxOf(grab.s)?.getBoundingClientRect().left||0,n=b.d&&a.length>1?Math.min(150,Math.max(15,b.n*b.d/Math.max(20,Math.abs(a[0]-a[1])))):b.n,f=1-(b.x-left)/PW,at=b.off+f*b.n; // 손가락 밑에 있던 봉이 손가락을 따라오게 함
 view[grab.s]={n,off:at-(1-(x-left)/PW)*n,t:b.t};if(!grab.raf)grab.raf=requestAnimationFrame(()=>{grab.raf=0;if(grab.s)paintMini(grab.s)})});
 addEventListener('pointerup',letgo);addEventListener('pointercancel',letgo);
@@ -178,7 +181,7 @@ let wideW=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wideW){wideW
 for(const[id,l]of[['shut1',COINS],['shut2',STOCKS]])$(id).onclick=()=>{for(const s of l){delete minis[s];reset(s)}if(id==='shut1'&&domT_){domT_='';domMini()}saveMini()};
 for(const id of['coins','stocks'])$(id).onclick=e=>{const c=e.target.closest('[data-s]');if(!c)return;const s=c.dataset.s,b=e.target.closest('button');
 if(b?.dataset.big){want=s;return tab('liq')}
-if(b?.dataset.now){delete view[s];delete cross[s];return draw(last)}
+if(b?.dataset.now){delete view[s];delete cross[s];delete yv[s];return draw(last)}
 if(b?.dataset.tf){reset(s);minis[s]=b.dataset.tf;saveMini();return pull(s).then(ok=>{if(ok)draw(last)})}
 if(e.target.closest('.mini'))return; // 차트를 만지다가 닫히지 않게 함
 if(minis[s]){delete minis[s];reset(s)}else minis[s]='15m';saveMini()};
@@ -248,7 +251,7 @@ const TVI={'5m':'5','15m':'15','1h':'60','4h':'240','1d':'D','1w':'W'};
 function tvChart(box,t,small){box.innerHTML='<div class="tvmsg">차트를 불러오는 중이에요.</div><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';const msg=box.firstChild;
 box.addEventListener('load',e=>{if(e.target.tagName==='IFRAME')msg.remove()},{capture:true,once:false});
 const c=document.createElement('script');c.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';c.async=true;
-c.textContent=JSON.stringify({autosize:true,symbol:'CRYPTOCAP:USDT.D',interval:TVI[t],timezone:'Asia/Seoul',theme:'dark',style:'1',locale:'kr',backgroundColor:small?'#19232c':'#10171d',hide_side_toolbar:true,hide_top_toolbar:!!small,hide_legend:!!small,hide_volume:true,allow_symbol_change:false,save_image:false,calendar:false,studies:['STD;Bollinger_Bands']});
+c.textContent=JSON.stringify({autosize:true,symbol:'CRYPTOCAP:USDT.D',interval:TVI[t],timezone:'Asia/Seoul',theme:'dark',style:'1',locale:'kr',backgroundColor:small?'#19232c':'#10171d',hide_side_toolbar:true,hide_top_toolbar:!!small,hide_legend:!!small,hide_volume:true,allow_symbol_change:false,save_image:false,calendar:false,studies:small?[]:['STD;Bollinger_Bands']});
 c.onerror=()=>{msg.textContent='차트를 불러오지 못했어요. 인터넷을 확인하고 A를 눌러 주세요.';if(!small)tvOn=''};box.lastChild.append(c)}
 let tvOn='',domT_='';try{const t=localStorage.getItem('minidom');if(TVI[t])domT_=t}catch(e){}
 const shut=()=>{$('usdt').hidden=true};$('usdtx').onclick=shut;
