@@ -18,6 +18,8 @@ main{min-height:100vh}#liq{position:fixed;z-index:5;inset:0;padding:env(safe-are
 .mv{color:var(--ink);font-weight:600;margin-left:5px;white-space:nowrap}
 .g{position:relative;height:5px;background:var(--line);border-radius:3px;margin-top:9px}.g i{position:absolute;left:0;top:0;height:5px;border-radius:3px;background:var(--k)}.g i:first-child{opacity:.4}.g u{position:absolute;top:-2px;width:2px;height:9px;background:var(--sub)}
 #coins .c{margin-bottom:8px}#coins b{font-size:18px}#coins .x{font-size:25px}
+#dom{display:block;margin-bottom:8px;width:100%;text-align:left;font:15px system-ui,sans-serif}#dom b{font-size:16px}#dom .x{font-size:21px}
+#usdt{position:fixed;z-index:6;inset:0;padding:env(safe-area-inset-top) 0 var(--tab);background:var(--bg);display:flex;flex-direction:column}#usdt .bar{display:flex;justify-content:space-between;align-items:center;padding:8px 14px}#usdt p{margin:0;padding:8px 14px 10px;line-height:1.5}#usdt a{color:var(--ink)}#tv{flex:1;min-height:0;display:grid;place-items:stretch;position:relative}#tv .tradingview-widget-container,#tv .tradingview-widget-container__widget{height:100%;width:100%}#tvmsg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--sub);z-index:-1}
 #stocks{display:grid;grid-template-columns:1fr 1fr;gap:8px}#stocks b{overflow:hidden;text-overflow:ellipsis}#stocks .x{font-size:18px}
 .cap{color:var(--sub);font-size:13px;margin:16px 0 6px}.none{color:var(--sub);padding:24px 0;text-align:center}
 .tops{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tops .x{display:block;font-size:21px;margin-top:2px}
@@ -28,23 +30,25 @@ details{background:var(--card);border-radius:12px;padding:0 13px;margin-top:8px}
 #set{margin-top:20px}#try{width:100%}[hidden]{display:none!important}
 </style></head><body>
 <header><div><h1>거래량 알림</h1><div id="st">불러오는 중…</div></div><button id="bell">🔔 알람 켜기</button></header>
-<main id="now"><h2>코인</h2><div id="coins"></div>
+<main id="now"><h2>코인</h2><button id="dom" class="c"><span class="r"><b>테더 도미넌스</b><span class="x" id="domx">-</span></span><span class="r"><span id="domv">불러오는 중</span><span>차트 보기 ›</span></span></button>
+<div id="coins"></div>
 <h2>TradFi <span class="sub">배수 높은 순</span></h2><div id="stocks"></div>
 <div id="set"><button id="try">🔊 알람 소리 시험하기</button><details id="far"><summary>화면 꺼져도 알림 받기</summary><button id="link">연결 코드 만들기</button><textarea id="code" rows="4" readonly hidden></textarea><button id="copy" hidden>코드 복사</button><p id="msg">집 컴퓨터가 켜져 있을 때 알림이 와요.</p></details>
 <details><summary>숫자 보는 법과 알림 기준</summary><p>큰 숫자는 15분이 다 찼을 때의 예상 배수예요. 막대의 진한 부분은 지금까지 쌓인 실제 배수, 연한 부분은 예상 배수예요. 세로선은 3배와 5배예요. 퍼센트는 이번 15분봉의 시작 가격과 비교해요.</p><p id="rule"></p></details></div></main>
 <main id="past" hidden><div id="sum"></div><div id="log"></div></main>
-<div id="liq" hidden></div><div id="toast" role="alert" hidden></div><button id="mute" hidden>🔇 여기를 누르면 알람 소리가 켜져요</button>
+<div id="liq" hidden></div><section id="usdt" hidden><div class="bar"><b>테더 도미넌스 <span class="sub">USDT.D</span></b><button id="usdtx">닫기</button></div><div id="tv"></div><p class="sub">보통 오르면 코인에서 테더로 돈이 빠지는 흐름, 내리면 코인으로 들어오는 흐름으로 봐요. <a href="https://kr.tradingview.com/symbols/USDT.D/" target="_blank" rel="noopener">트레이딩뷰에서 열기</a></p></section><div id="toast" role="alert" hidden></div><button id="mute" hidden>🔇 여기를 누르면 알람 소리가 켜져요</button>
 <nav id="tabs"><button data-t="now" aria-pressed="true">거래량</button><button data-t="past" aria-pressed="false" id="t2">24시간 급증</button><button data-t="liq" aria-pressed="false">청산맵</button></nav>
 <script>
 const COINS=['BTC','ETH','ZEC'],STOCKS=['QQQ','ANT','SOXL','XAU','SNDK','NVDA','XAG','MU','KORU','SKHYNIX','MSTR','BZ','SPCX','CL','INTC','AMD','TSLA','META'],ALL=[...COINS,...STOCKS];
 const LEN=70,BAR=9e5,MIN=1e5; // 평균 낼 봉 개수, 15분, 최소 거래대금
 // 알림 변동률 기준(%). 컴퓨터의 server.py와 같게 유지
-const MOVE={BTC:.5,ETH:.5},need=s=>MOVE[s]||1;
+const MOVE={BTC:.3,ETH:.3},need=s=>MOVE[s]||1;
 const NICK={QQQ:'나스닥100'},nick=s=>NICK[s]||s; // 화면에 보일 이름
 const FUT='https://fapi.binance.com/fapi/v1/klines?interval=15m&symbol=',SPOT='https://data-api.binance.vision/api/v3/klines?interval=15m&symbol=';
 const $=i=>document.getElementById(i),cls=x=>x>=5?'h':x>=3?'w':'',
 put=(id,h)=>{const e=$(id);if(e._h!==h){e._h=h;e.innerHTML=h}}, // 바뀐 부분만 다시 그림
 pct=(o,c)=>o?(c/o-1)*100:0,
+swing=k=>Math.max(pct(+k[1],+k[2]),-pct(+k[1],+k[3])), // 봉 시작가에서 위나 아래로 가장 멀리 간 폭(%)
 move=v=>{const t=Math.abs(v).toFixed(2);return `<span class="mv">${t==='0.00'?'보합':v>0?'▲':'▼'} ${t}%</span>`},
 won=p=>{const[a,d='']=String(p).split('.'),z=d.replace(/0+$/,'');return Number(a).toLocaleString('en-US')+(z?'.'+z:'')};
 let timer,gen=0,cool=false,beat=Date.now(),all=false,last=[];const cache={};
@@ -55,11 +59,11 @@ async function bars(api,s,days){const key=api+s,url=`${api}${s}USDT&limit=`,q=ca
 if(q){const k=await get(url+1);if(!k||!k[0])return null;if(k[0][0]===q.t)return{...q,c:k[0]}}
 const k=await get(url+(LEN+1+days*96)),c=k&&k.pop();if(!c||k.length<LEN)return null;
 const avg=i=>{let t=0;for(let j=i-LEN;j<i;j++)t+=+k[j][5];return t/LEN},hist=[];
-if(days)for(let i=Math.max(LEN,k.length-96);i<k.length;i++){const m=avg(i),x=m?k[i][5]/m:0;if(x>=3&&+k[i][7]>=MIN)hist.push({s,x,t:k[i][0],o:+k[i][1],c:+k[i][4]})}
+if(days)for(let i=Math.max(LEN,k.length-96);i<k.length;i++){const m=avg(i),x=m?k[i][5]/m:0;if(x>=3&&+k[i][7]>=MIN)hist.push({s,x,t:k[i][0],o:+k[i][1],c:+k[i][4],w:swing(k[i])})}
 cache[key]={t:c[0],m:avg(k.length),hist};return{...cache[key],c}}
 const times=b=>{const raw=b.m?b.c[5]/b.m:0;return[raw,raw/Math.min(1,Math.max(.2,(Date.now()-b.t)/BAR))]}; // [실제, 예상]
 async function one(s){const[f,p]=await Promise.all([bars(FUT,s,1),COINS.includes(s)?bars(SPOT,s,0).catch(()=>null):null]);if(!f)return null;
-const[raw,x]=times(f);return{s,raw,x,spot:p?times(p)[1]:null,t:f.t,usd:+f.c[7],price:f.c[4],v:pct(+f.c[1],+f.c[4]),hist:f.hist}}
+const[raw,x]=times(f);return{s,raw,x,spot:p?times(p)[1]:null,t:f.t,usd:+f.c[7],price:f.c[4],v:pct(+f.c[1],+f.c[4]),w:swing(f.c),hist:f.hist}}
 
 const wide=x=>Math.min(x/6*100,100).toFixed(1),bar=r=>`<div class="g"><i style="width:${wide(r.x)}%"></i><i style="width:${wide(r.raw)}%"></i><u style="left:50%"></u><u style="left:83.3%"></u></div>`,
 card=(r,note)=>`<div class="c ${cls(r.x)}" data-s="${r.s}"><div class="r"><b>${nick(r.s)}</b><span class="x">${r.x.toFixed(2)}배</span></div><div class="r"><span>${won(r.price)}${move(r.v)}</span>${note}</div>${bar(r)}</div>`;
@@ -79,13 +83,30 @@ for(const e of all?ev:ev.slice(0,12)){const d=new Date(e.t).toDateString();if(d!
 h+=`<div class="c ev ${cls(e.x)}" data-s="${e.s}"><div class="tm"><b>${hm(e.t)}</b><span class="sub">${ago(e.t)}</span></div><div class="nm"><b>${nick(e.s)}</b><span class="sub">${move(pct(e.o,e.c))}${e.n>1?`, ${e.n*15}분 동안`:''}</span></div><div class="x">${e.n>1?'<span class="sub">최고</span> ':''}${e.x.toFixed(1)}배</div></div>`}
 if(ev.length>12)h+=`<button id="more">${all?'접기':`${ev.length-12}개 더 보기`}</button>`;put('log',h)}
 $('log').onclick=e=>{if(e.target.id==='more'){all=!all;history(last)}};
-{const by={};for(const s of ALL)(by[need(s)]??=[]).push(s);$('rule').innerHTML='알림은 예상 3배 이상, 실제 1배 이상이면서 아래만큼 움직였을 때 울려요.<br>'+Object.entries(by).sort((a,b)=>a[0]-b[0]).map(([p,l])=>`<b>${p}% 이상</b> ${l.map(nick).join(', ')}`).join('<br>')}
+{const by={};for(const s of ALL)(by[need(s)]??=[]).push(s);$('rule').innerHTML='알림은 예상 3배 이상, 실제 1배 이상이면서, 이번 봉에서 위나 아래로 한 번이라도 아래만큼 움직였을 때 울려요.<br>'+Object.entries(by).sort((a,b)=>a[0]-b[0]).map(([p,l])=>`<b>${p}% 이상</b> ${l.map(nick).join(', ')}`).join('<br>')}
 
 async function tick(){beat=Date.now();clearTimeout(timer);const run=++gen;let wait=15000;
 try{const rows=(await Promise.all(ALL.map(s=>one(s).catch(e=>{if(e==='limit')throw e;return null})))).filter(Boolean);if(run!==gen)return;if(!rows.length)throw 0;
 draw(rows);alarm(rows);const miss=ALL.filter(s=>!rows.some(r=>r.s===s));$('st').textContent=`${new Date().toLocaleTimeString('ko-KR')} 확인${miss.length?', 못 불러옴: '+miss.map(nick).join(', '):''}`}
 catch(e){if(run!==gen)return;if(e==='limit'){wait=120000;cool=true;setTimeout(()=>cool=false,wait)}$('st').textContent=e==='limit'?'바이낸스 요청 제한, 2분 뒤 다시 시도해요':'연결하지 못했어요. 다시 시도해요'}
 timer=setTimeout(tick,wait)}
+
+// 테더 도미넌스: 숫자는 코인게코(3분마다), 차트는 트레이딩뷰
+let domT;async function dom(){clearTimeout(domT);if(document.hidden)return;
+let d;try{d=JSON.parse(localStorage.getItem('dom'))}catch(e){}
+if(!d||Date.now()-d.t>17e4)try{const G='https://api.coingecko.com/api/v3/',[a,b]=await Promise.all([get(G+'global'),get(G+'coins/markets?vs_currency=usd&ids=tether').catch(()=>null)]),g=a.data,x=g.market_cap_percentage.usdt,u=b?.[0]?.market_cap_change_percentage_24h,m=g.market_cap_change_percentage_24h_usd;
+if(!(x>0))throw 0;d={t:Date.now(),x,v:typeof u==='number'&&typeof m==='number'?x-x*(1+m/100)/(1+u/100):null}; // 24시간 전 비중을 되짚어 차이를 구함
+try{localStorage.setItem('dom',JSON.stringify(d))}catch(e){}}catch(e){}
+if(d){const m=Math.round((Date.now()-d.t)/6e4),w=d.v===null?'':Math.abs(d.v).toFixed(2);$('domx').textContent=d.x.toFixed(2)+'%';$('domv').innerHTML=(w===''?'':`24시간 <span class="mv">${w==='0.00'?'보합':d.v>0?'▲':'▼'} ${w}%p</span>`)+(m>5?` ${m<60?m+'분':Math.floor(m/60)+'시간'} 전 값`:'')}
+else{$('domx').textContent='-';$('domv').textContent='숫자를 못 불러왔어요'}
+domT=setTimeout(dom,18e4)}
+let tvOn=false;const shut=()=>$('usdt').hidden=true;$('usdtx').onclick=shut;
+$('dom').onclick=()=>{$('usdt').hidden=false;if(tvOn)return;tvOn=true;
+$('tv').innerHTML='<div id="tvmsg">차트를 불러오는 중이에요.<br>오래 걸리면 아래 링크로 열어보세요.</div><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';
+const c=document.createElement('script');c.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';c.async=true;
+c.textContent=JSON.stringify({autosize:true,symbol:'CRYPTOCAP:USDT.D',interval:'15',timezone:'Asia/Seoul',theme:'dark',style:'1',locale:'kr',backgroundColor:'#10171d',hide_side_toolbar:true,allow_symbol_change:false,save_image:false,calendar:false});
+c.onerror=()=>{tvOn=false;$('tvmsg').textContent='차트를 불러오지 못했어요. 아래 링크로 열어보세요.'};$('tv').lastChild.append(c)};
+dom();document.addEventListener('visibilitychange',()=>{if(!document.hidden)dom()});
 
 // 소리 알람
 var ac,on=false,lock;const sent={};
@@ -111,8 +132,8 @@ $('mute').onclick=start;
 $('try').onclick=async()=>{on=true;hello=true;keep('1');await start();toast([[3,3.2,'BTC']]);speak(['BTC3'])};
 document.addEventListener('touchend',wake);document.addEventListener('click',wake);
 // 진행 중인 봉과, 확인 사이에 막 끝난 직전 봉까지 살펴서 놓치지 않음. 배수와 변동률 기준을 모두 넘어야 울림
-function alarm(rows){if(!on)return;const say=[],seen=(s,t,x,raw,v)=>{const lv=x>=5?5:x>=3?3:0,k=s+'|'+t;if(!lv||raw<1||+Math.abs(v).toFixed(2)<need(s)||sent[k]>=lv)return;sent[k]=lv;say.push([lv,x,s])};
-for(const r of rows){const h=r.hist.find(h=>h.t===r.t-BAR);if(h&&Date.now()-r.t<45e3)seen(r.s,h.t,h.x,h.x,pct(h.o,h.c));if(r.usd>=MIN)seen(r.s,r.t,r.x,r.raw,r.v)}
+function alarm(rows){if(!on)return;const say=[],seen=(s,t,x,raw,w)=>{const lv=x>=5?5:x>=3?3:0,k=s+'|'+t;if(!lv||raw<1||+w.toFixed(2)<need(s)||sent[k]>=lv)return;sent[k]=lv;say.push([lv,x,s])};
+for(const r of rows){const h=r.hist.find(h=>h.t===r.t-BAR);if(h&&Date.now()-r.t<45e3)seen(r.s,h.t,h.x,h.x,h.w);if(r.usd>=MIN)seen(r.s,r.t,r.x,r.raw,r.w)}
 for(const k in sent)if(Date.now()-k.split('|')[1]>36e5)delete sent[k];
 if(!say.length)return;say.sort((a,b)=>b[0]-a[0]||b[1]-a[1]);toast(say);speak(say.map(v=>v[2]+v[0]))}
 let hideT;function toast(v){$('toast').innerHTML=v.slice(0,4).map(([l,x,n])=>`<button data-s="${n}" class="${l===5?'h':'w'}"><b>${nick(n)}</b> ${x.toFixed(1)}배</button>`).join('');$('toast').hidden=false;clearTimeout(hideT);hideT=setTimeout(()=>$('toast').hidden=true,12000)}
@@ -143,7 +164,7 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').va
 // 탭: 청산맵은 처음 누를 때 불러오고, 거래량 감시와 알람은 어느 탭에서든 계속 돌아감
 let frame,ok=false,want;
 const tell=()=>{if(ok)frame.contentWindow.postMessage({show:!$('liq').hidden,sym:want},location.origin);want=undefined};
-function tab(t){// 청산맵은 덮어서 보여줌. 뒤 화면까지 숨기면 아이폰이 화면 높이를 작게 잡아 아래가 잘림
+function tab(t){shut();// 청산맵은 덮어서 보여줌. 뒤 화면까지 숨기면 아이폰이 화면 높이를 작게 잡아 아래가 잘림
 const q=t==='liq';$('liq').hidden=!q;for(const n of['now','past']){$(n).inert=q;if(!q)$(n).hidden=n!==t}for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t===t);document.querySelector('header').inert=q;scrollTo(0,0);
 if(frame)return ok&&tell();if(t!=='liq')return;
 frame=document.createElement('iframe');frame.title='청산맵';frame.src='btc.html?v=13';frame.onload=()=>{ok=true;frame.contentDocument?.addEventListener('touchend',wake);tell()};$('liq').append(frame)}
