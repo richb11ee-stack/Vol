@@ -61,7 +61,7 @@ a{color:var(--ink)}
 <p class="note" id="src"></p>
 </main>
 <script>{
-const $=i=>document.getElementById(i),API='https://fapi.binance.com',COINS=['BTC','ETH','ZEC'],GOODS=['XAU','XAG','BZ','CL'],SYMS=[...COINS,'QQQ','ANT','SOXL','XAU','SNDK','NVDA','XAG','MU','KORU','SKHYNIX','MSTR','BZ','SPCX','CL','INTC','AMD','TSLA','META'];
+const $=i=>document.getElementById(i),API='https://fapi.binance.com',COINS=['BTC','ETH','ZEC'],GOODS=['XAU','XAG','BZ','CL'],SYMS=[...COINS,'QQQ','ANT','SOXL','XAU','SNDK','NVDA','XAG','MU','KORU','SKHYNIX','MSTR','BZ','SPCX','CL','INTC','AMD','TSLA','META','GOOGL','AMZN','ORCL'];
 const TF={'5m':['5분',3e5,.018],'15m':['15분',9e5,.026],'1h':['1시간',36e5,.045],'4h':['4시간',144e5,.09],'1d':['1일',864e5,0,'1d',365],'1w':['1주',6048e5,0,'1w',200]},IV=t=>TF[t][3]||t,CNT=t=>TF[t][4]||499,LONG_TF=t=>t==='1d'||t==='1w',view=()=>({n:50,off:0,y:null});
 /* 코인과 원자재는 100배까지, 주식은 25배까지로 계산 */
 const HI=[[100,.2],[50,.3],[25,.3],[10,.2]],LO=[[25,.2],[20,.3],[10,.3],[5,.2]];
