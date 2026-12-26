@@ -27,7 +27,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--hot)}
 #wrap{position:relative;flex:1!important;min-height:0;border-block:1px solid var(--line)}
 #c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #tip{position:absolute;left:8px;top:6px;font-size:13px;line-height:1.45;background:#10171df2;padding:3px 7px;border-radius:6px;pointer-events:none}
-#now{position:absolute;right:6px;bottom:32px;width:44px;min-height:44px;padding:0;background:#222f3a;color:var(--ink);border-color:#4b5d6c;font-weight:600}#tfs button{padding:0 1px}@media(max-width:350px){#tfs{gap:4px!important}#tfs button{font-size:12.5px}}#bb{position:absolute;right:56px;bottom:32px;width:44px;min-height:44px;padding:0;background:#222f3ae6;color:var(--sub);border-color:#4b5d6c;font-weight:600}#bb.on{color:#0bfb86;border-color:#0bfb8655}#now.on{color:#0bfb86;border-color:#0bfb8655}
+#now{position:absolute;right:6px;bottom:32px;width:44px;min-height:44px;padding:0;background:#222f3a;color:var(--ink);border-color:#4b5d6c;font-weight:600}#tfs button{padding:0 1px}@media(max-width:350px){#tfs{gap:4px!important}#tfs button{font-size:12.5px}}.pr{display:flex;align-items:center;gap:2px}#fav{flex:none;width:44px;height:44px;min-height:0;margin:-6px 0;padding:0;border:0;display:grid;place-items:center;fill:none;stroke:#8d98b3}#fav,#fav[aria-pressed=true]{background:none}#fav[aria-pressed=true]{fill:#ffc940;stroke:#ffc940}#fav:active svg{transform:scale(.85)}#syms .st{color:#ffc940;font-size:11px;font-style:normal;margin-right:3px}#bb{position:absolute;right:56px;bottom:32px;width:44px;min-height:44px;padding:0;background:#222f3ae6;color:var(--sub);border-color:#4b5d6c;font-weight:600}#bb.on{color:#0bfb86;border-color:#0bfb8655}#now.on{color:#0bfb86;border-color:#0bfb8655}
 #dt{position:absolute;right:6px;bottom:101px;display:flex;gap:2px;max-width:calc(100% - 16px)}#dt button{flex:none;width:44px;min-height:44px;padding:0;display:grid;place-items:center;color:var(--ink);background:#1a222bf2;border-color:#3a4553}#dt.open{left:8px;right:8px;background:#1a222bf7;border:1px solid #3a4553;border-radius:10px;padding:1px}#dt.open button{flex:1 1 0;width:auto;border:0;background:none}#dt.open button[aria-pressed=true]{background:#2f6df0;color:#fff}#dt [data-a=mag][aria-pressed=true]{background:#5b4a12!important;color:#ffe45c!important}#dt .tx{flex:1.5 1 0!important;font-weight:600;font-size:14px}#dt i{width:20px;height:20px;border-radius:50%;display:block}#dt.open button[aria-pressed=true] i{box-shadow:0 0 0 2px #10171d,0 0 0 4px #fff}#dt.open button:has(i)[aria-pressed=true]{background:none}
 #hint{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:#ffe45c;color:#10171d;font-size:13px;font-weight:600;padding:4px 12px;border-radius:14px;white-space:nowrap;pointer-events:none}
 #msg{z-index:3;position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:#10171de0;color:var(--sub);gap:12px}
@@ -50,7 +50,7 @@ a{color:var(--ink)}
 .em body{padding-top:0}</style><script>if(window!==top)document.documentElement.className='em'</script></head><body><main>
 <nav id="syms" aria-label="종목"></nav>
 <div id="first">
-<header><div><small id="nm"></small><div id="px">-</div></div><div><div id="chg"></div><div id="st">연결 중</div></div></header>
+<header><div><small id="nm"></small><div class="pr"><div id="px">-</div><button id="fav" aria-label="즐겨찾기" aria-pressed="false"><svg viewBox="0 0 24 24" width="26" height="26" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8Z"/></svg></button></div></div><div><div id="chg"></div><div id="st">연결 중</div></div></header>
 <div class="row" id="tfs" aria-label="봉 간격과 기간"></div>
 <div id="wrap"><canvas id="c" aria-label="캔들 차트와 예상 청산 구간"></canvas><div id="tip"></div><button id="now" class="on" aria-label="최신으로">A</button><button id="bb" aria-label="볼린저 밴드">B</button><div id="hint" hidden></div><div id="dt"></div><div id="msg">불러오는 중</div></div>
 </div>
@@ -58,7 +58,7 @@ a{color:var(--ink)}
 <h2>방금 터진 청산</h2><div id="liqs"><p style="color:var(--sub)">앱을 켠 뒤 발생한 청산이 여기에 쌓여요</p></div>
 <details><summary>청산 구간 더 보기</summary><div id="zones"></div></details>
 <details><summary>레버리지 고르기</summary><div class="row" id="levs" aria-label="레버리지"></div></details>
-<details><summary>보는 방법</summary><p class="note">위쪽 구간에 닿으면 숏이, 아래쪽 구간에 닿으면 롱이 강제로 정리될 수 있어요. 많이 몰렸다고 가격이 꼭 그쪽으로 가는 건 아니에요.</p><p class="note">한 손가락: 이동(왼쪽 끝까지 가면 지난 차트를 더 불러와요). 두 손가락: 확대. 길게 누른 채 움직이기: 봉마다 가격과 거래량 확인. 오른쪽 가격 끌기: 세로 확대. 한 번 탭: 가격 확인. 1일과 1주 차트의 청산 구간은 최근 약 80일치로 계산해요. Vol 막대가 밝은 초록이고 x3.0처럼 숫자가 붙으면 직전 70개 봉 평균보다 3배 이상 터진 봉이에요. 봉은 바이낸스처럼 초록이 상승, 빨강이 하락이에요. 두 번 탭: 처음 화면.</p><p class="note">B: 볼린저 밴드를 켜고 꺼요. A: 최신으로 돌아와요.</p><p class="note">그리기: 오른쪽 아래 연필을 누르고 도구를 고른 뒤, 시작점에서 끝점까지 끌어 주세요. 자석이 노란색이면 가까운 고점과 저점에 저절로 붙어요. 그린 선을 누르면 끝점을 끌어 옮기거나 색을 바꾸고 지울 수 있어요. 그리는 중에 차트를 옮기려면 두 손가락을 쓰세요. 선은 이 폰에 저장되고, 거래량 탭의 작은 차트에도 똑같이 나와요.</p></details>
+<details><summary>보는 방법</summary><p class="note">위쪽 구간에 닿으면 숏이, 아래쪽 구간에 닿으면 롱이 강제로 정리될 수 있어요. 많이 몰렸다고 가격이 꼭 그쪽으로 가는 건 아니에요.</p><p class="note">한 손가락: 이동(왼쪽 끝까지 가면 지난 차트를 더 불러와요). 두 손가락: 확대. 길게 누른 채 움직이기: 봉마다 가격과 거래량 확인. 오른쪽 가격 끌기: 세로 확대. 한 번 탭: 가격 확인. 1일과 1주 차트의 청산 구간은 최근 약 80일치로 계산해요. Vol 막대가 밝은 초록이고 x3.0처럼 숫자가 붙으면 직전 70개 봉 평균보다 3배 이상 터진 봉이에요. 봉은 바이낸스처럼 초록이 상승, 빨강이 하락이에요. 두 번 탭: 처음 화면.</p><p class="note">별: 즐겨찾기예요. 누른 순서대로 거래량 탭과 위쪽 종목 버튼에서 맨 앞에 나와요. B: 볼린저 밴드를 켜고 꺼요. A: 최신으로 돌아와요.</p><p class="note">그리기: 오른쪽 아래 연필을 누르고 도구를 고른 뒤, 시작점에서 끝점까지 끌어 주세요. 자석이 노란색이면 가까운 고점과 저점에 저절로 붙어요. 그린 선을 누르면 끝점을 끌어 옮기거나 색을 바꾸고 지울 수 있어요. 그리는 중에 차트를 옮기려면 두 손가락을 쓰세요. 선은 이 폰에 저장되고, 거래량 탭의 작은 차트에도 똑같이 나와요.</p></details>
 <a class="cg" href="https://coinank.com/chart/derivatives/liq-heat-map/btcusdt/1d" target="_blank" rel="noopener">코인앵크(CoinAnk) 원본 청산맵 열기</a>
 <p class="note" id="src"></p>
 </main>
@@ -236,8 +236,12 @@ $('levs').onclick=e=>{const l=+e.target.dataset.l;if(!l)return;if(!off.delete(l)
 const marks=()=>{for(const b of $('tfs').children)b.setAttribute('aria-pressed',b.dataset.k===tf);
   const box=$('syms');for(const b of box.querySelectorAll('button')){const q=b.dataset.s===sym;b.setAttribute('aria-pressed',q);
     if(q){const l=b.offsetLeft-16,r=b.offsetLeft+b.offsetWidth+16;if(l<box.scrollLeft)box.scrollTo({left:l-50,behavior:'smooth'});else if(r>box.scrollLeft+box.clientWidth)box.scrollTo({left:r+50-box.clientWidth,behavior:'smooth'})}}
-  $('nm').textContent=S()+' 바이낸스 선물';const cg=document.querySelector('.cg');cg.hidden=!COINS.includes(sym);cg.href=`https://coinank.com/chart/derivatives/liq-heat-map/${S().toLowerCase()}/1d`};
-const picks=()=>{$('syms').innerHTML=SYMS.map((k,i)=>(i===COINS.length?'<hr>':'')+`<button data-s="${k}">${k==='QQQ'?'나스닥100':k}</button>`).join('');marks()};
+  $('fav').setAttribute('aria-pressed',favs.includes(sym));$('nm').textContent=S()+' 바이낸스 선물';const cg=document.querySelector('.cg');cg.hidden=!COINS.includes(sym);cg.href=`https://coinank.com/chart/derivatives/liq-heat-map/${S().toLowerCase()}/1d`};
+/* 즐겨찾기: 누른 순서대로 앞에 옴. 코인은 코인끼리, 미국주식 쪽은 그쪽끼리. 거래량 탭도 같은 순서를 씀 */
+let favs=[];try{const j=JSON.parse(localStorage.fav||'[]');if(Array.isArray(j))favs=[...new Set(j)].filter(s=>SYMS.includes(s))}catch(e){}
+const front=l=>[...favs.filter(s=>l.includes(s)),...l.filter(s=>!favs.includes(s))];
+const picks=()=>{const L=[...front(SYMS.slice(0,COINS.length)),...front(SYMS.slice(COINS.length))];$('syms').innerHTML=L.map((k,i)=>(i===COINS.length?'<hr>':'')+`<button data-s="${k}">${favs.includes(k)?'<i class="st">★</i>':''}${k==='QQQ'?'나스닥100':k}</button>`).join('');marks()};
+$('fav').onclick=()=>{favs=favs.includes(sym)?favs.filter(s=>s!==sym):[...favs,sym];try{localStorage.fav=JSON.stringify(favs);if(parent!==window)parent.postMessage('fav',location.origin)}catch(e){}picks()};
 const pick=k=>{if(SYMS.includes(k)&&k!==sym)change(k,tf)};
 press($('syms'),'s',k=>{if(k)pick(k)});
 
