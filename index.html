@@ -136,14 +136,14 @@ let day='',h='';for(const e of moreEv?list:list.filter(e=>e.t<end)){const d=dk(e
 h+=`<div class="e l${e.l} ${e.t<now&&e.l>1&&e.k!=='BOJ'&&!e.a?'done':''}"${e.s?` data-s="${e.s}"`:''}><div class="tm">${ht(e)}<br>${cat(e)}</div><div class="nm"><b>${e.n}</b>${e.l===3?'<span class="tag">매우 중요</span>':''}${e.e?'<span class="tag est">날짜 예상</span>':''}${[e.p,night(e)].filter(Boolean).length?`<span class="sub" style="color:var(--ink)">${e.p||''}${e.p&&night(e)?', ':''}<span class="dawn">${night(e)}</span></span>`:''}<span class="sub">${tint(e.d)}</span></div></div>`}
 const lt=pick==='all'||pick==='stock'?later:[];if(!list.length)h='<p class="none">남은 일정이 없어요. events.json을 새로 바꿔주세요.</p>';else if(list.some(e=>e.t>=end))h+=`<button id="moreev" style="width:100%">${moreEv?'접기':'이후 일정 더 보기'}</button>`;if(lt.length)h+='<div class="cap">날짜가 아직 안 정해진 일정</div>'+lt.map(([s,n,d])=>`<div class="e l1" data-s="${s}"><div class="tm">미정</div><div class="nm"><b>${n}</b><span class="sub">${d}</span></div></div>`).join('');put('evs',h)}
 for(const b of document.querySelectorAll('[data-f]'))b.onclick=()=>{pick=b.dataset.f;cal()};
-$('evs').onclick=e=>{if(e.target.id==='moreev'){moreEv=!moreEv;return cal()}const c=e.target.closest('[data-s]');if(c){want=c.dataset.s;tab('liq')}};
+$('evs').onclick=e=>{if(e.target.id==='moreres'){moreRes=!moreRes;cal();if(!moreRes)scrollTo(0,0);return}if(e.target.id==='moreev'){moreEv=!moreEv;return cal()}const c=e.target.closest('[data-s]');if(c){want=c.dataset.s;tab('liq')}};
 // 매우 중요는 30분·5분 전, 중요는 30분 전에 한 번
 function evAlarm(){if(!on||!EV)return;const now=Date.now();for(const m of[30,5]){const hit=EV.filter(e=>e.l>(m===5?2:1)&&!e.e&&!e.a&&now>=e.t-m*6e4&&now<e.t-m*6e4+18e4&&!evSent[e.t+e.k+m]);if(!hit.length)continue;for(const e of hit)evSent[e.t+e.k+m]=1;
 show('e',`<button class="evt">⏰ ${m}분 뒤 ${hit.map(e=>e.n).join(', ')}</button>`,20);speak(['EV'+m])}}
 setInterval(()=>{if(document.hidden)return;evAlarm();cal()},1e4);setInterval(loadEv,216e5);loadEv();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadEv();setTimeout(evAlarm,500)}});
 // 발표 결과: results.json에서 받아 카드로 보여주고, 새 결과가 나오면 한 번 알림
-let RES=[],resAt=0;const RAW='https://raw.githubusercontent.com/richb11ee-stack/Vol/main/results.json';
+let RES=[],resAt=0,moreRes=false;const RAW='https://raw.githubusercontent.com/richb11ee-stack/Vol/main/results.json';
 let told;try{told=JSON.parse(localStorage.getItem('told'))}catch(e){}
 const rk=r=>r.t+r.k,arrow=d=>d>0?'<span class="up">▲</span> ':d<0?'<span class="dn">▼</span> ':'';
 async function loadRes(){resAt=Date.now();const pull=u=>fetch(u,{cache:'no-cache',signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw 0;return r.json()});
@@ -160,7 +160,7 @@ dir=v=>!v||v[2]==null?null:v[3],
 heat=(v,d)=>(d===null?'':d<0?`오르는 속도가 느려져서 ${G('금리 부담이 줄어드는 쪽')}이에요. `:d>0?`오르는 속도가 빨라져서 ${B('금리 부담이 커지는 쪽')}이에요. `:'오르는 속도는 지난번과 같아요. ')+(v>2.4?'연준이 바라는 2%보다는 아직 높아요.':v>=1.6?'연준이 바라는 2%에 가까워요.':'연준이 바라는 2%보다 낮아요.'),
 rate=(d,who)=>d>0?`${who} 금리를 올렸어요. 돈 빌리는 값이 비싸져서 보통 코인과 주식에 ${B('부담')}이에요.`:d<0?`${who} 금리를 내렸어요. 돈 빌리는 값이 싸져서 보통 코인과 주식에 ${G('도움')}이 돼요.`:`${who} 금리를 그대로 뒀어요. 앞으로 올릴지 내릴지 힌트가 더 중요해요.`,
 pmi=(v,d,n)=>`50보다 ${v>50?'높아서 '+n+' 경기가 '+G('커지는 중'):v<50?'낮아서 '+n+' 경기가 '+B('줄어드는 중'):'높지도 낮지도 않아서 '+n+' 경기가 제자리걸음'}이에요.`+(d>0?' 지난번보다 힘이 더 붙었어요.':d<0?' 지난번보다는 힘이 조금 빠졌어요.':''),
-EXPL={CPI:v=>`생활 물가가 1년 전보다 ${num(v[0])}% 비싸졌다는 뜻이에요. ${heat(num(v[0]),dir(v[0]))}`,
+EXPL={CPI:v=>`생활 물가가 1년 전보다 ${num(v[0])}% 비싸졌다는 뜻이에요. ${heat(num(v[0]),dir(v[0]))}`+(dir(v[2])&&dir(v[0])!==null&&dir(v[2])!==dir(v[0])?` 다만 먹거리와 기름값을 뺀 근원은 ${dir(v[2])>0?B('더 올랐어요'):G('덜 올랐어요')}.`:''),
 PCE:v=>{const a=dir(v[0]),b=dir(v[1]),g=v[2];return(a!==null&&b!==null&&a*b<0?`전체 물가는 ${a<0?'덜':'더'} 오르는데, 먹거리와 기름값을 뺀 근원은 ${b>0?B('더 올랐어요'):G('덜 올랐어요')}. 연준은 근원을 더 눈여겨봐요.`:`물가가 1년 전보다 ${num(v[0])}% 올랐다는 뜻이에요. ${heat(num(v[0]),a)}`)+(g&&/GDP/.test(g[0])?` 경제는 1년에 ${Math.abs(num(g))}%씩 ${num(g)<0?B('줄어드는'):'크는'} 속도예요.`:'')},
 PPI:v=>`회사들이 물건을 팔 때 받는 값이 1년 전보다 ${num(v[0])}% 올랐어요. 높으면 나중에 ${B('소비자물가까지 오를 수')} 있어요.`,
 RETAIL:v=>{const n=num(v[0]);return n>0?`사람들이 지난달보다 돈을 ${G('더 썼어요')}. 경기가 버티고 있다는 신호예요.`:n<0?`사람들이 지난달보다 돈을 ${B('덜 썼어요')}. 경기가 식는다는 신호일 수 있어요.`:'사람들이 쓴 돈이 지난달과 거의 같아요. 소비가 늘지 않고 멈춘 모습이에요.'},
@@ -170,9 +170,10 @@ ISMM:v=>pmi(num(v[0]),dir(v[0]),'제조업'),ISMS:v=>pmi(num(v[0]),dir(v[0]),'�
 JOLTS:v=>'회사들이 사람을 구하고 있는 빈자리 수예요. '+(dir(v[0])>0?'지난번보다 늘어서 일손이 더 부족해졌어요.':dir(v[0])<0?'지난번보다 줄어서 사람을 덜 구하고 있어요.':'많을수록 일손이 부족하다는 뜻이에요.')},
 expl=r=>{try{return r.d||EXPL[r.k]?.(r.v)||''}catch(e){return ''}};
 function results(){put('nextev','');const now=Date.now(),today=dk(now);let day='',h='';
-for(const r of RES){const d=dk(r.t),k=kind(r.k),l=r.l||k?.l||2;if(d!==day){day=d;const g=Math.round((Date.parse(today)-Date.parse(d))/864e5);h+=`<div class="cap">${dl(r.t)} <b class="${g===0?'d0':''}">${g===0?'오늘':g===1?'어제':g+'일 전'}</b></div>`}
-const[a,...b]=r.v,was=v=>v[2]==null?'':`<span class="was">${v[3]===0?'지난번과 같음':'지난번 '+v[2]}</span>`;
+for(const r of moreRes?RES:RES.slice(0,10)){const d=dk(r.t),k=kind(r.k),l=r.l||k?.l||2;if(d!==day){day=d;const g=Math.round((Date.parse(today)-Date.parse(d))/864e5);h+=`<div class="cap">${dl(r.t)} <b class="${g===0?'d0':''}">${g===0?'오늘':g===1?'어제':g+'일 전'}</b></div>`}
+const[a,...b]=r.v,was=v=>v[2]==null?'':`<span class="was">${v[1]===v[2]?'지난번과 같음':'지난번 '+v[2]}</span>`;
 h+=`<div class="e l${l}"${r.s?` data-s="${r.s}"`:''}><div class="tm">${ht({...r})}<br>${cat(r)}</div><div class="nm"><b>${rn(r)}</b><span class="sub" style="color:var(--ink)">${r.p}</span><div class="val"><span class="was">${a[0]}</span><strong>${arrow(a[3])}${a[1]}</strong>${was(a)}</div>${b.map(v=>`<div class="row"><span>${v[0]}</span><b>${arrow(v[3])}${v[1]}</b>${was(v)}</div>`).join('')}${expl(r)?`<div class="why">💡 ${expl(r)}</div>`:''}</div></div>`}
+if(RES.length>10)h+=`<button id="moreres" style="width:100%">${moreRes?'접기':`지난 결과 ${RES.length-10}개 더 보기`}</button>`;
 put('evs',h?h+'<p class="none" style="text-align:left">▲▼는 지난번보다 오르거나 내렸다는 뜻이에요. 💡는 보통 이렇게 본다는 설명이에요. 시장이 미리 예상한 숫자와 다르면 가격은 반대로 움직일 수 있어요.</p>':'<p class="none">아직 나온 결과가 없어요</p>')}
 setInterval(()=>{if(!document.hidden)resTick()},15e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)resTick()});loadRes();
 

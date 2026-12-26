@@ -64,6 +64,8 @@ def pct(s, ym, n):
 
 
 def row(label, a, b, fmt):
+    if a is None:  # 발표되지 않은 숫자
+        return None
     return [label, fmt(a), None if b is None else fmt(b), way(a, b)]
 
 
@@ -102,7 +104,7 @@ def stats(code, ym, only=None):
         out = [row("1년 전보다", pct(s[a], ym, 12), pct(s[a], p, 12), plain), row("지난달보다", pct(s[m], ym, 1), pct(s[m], p, 1), signed)]
         if code == "CPI":
             out.append(row("근원 (1년 전보다)", pct(s["core"], ym, 12), pct(s["core"], p, 12), plain))
-        return out
+        return [x for x in out if x]
     if code == "PCE":
         return [row(l, pct(s[n], ym, 12), pct(s[n], p, 12), plain) for l, n in (("PCE 물가", "pce"), ("근원 PCE", "pce_core"))]
     if code == "RETAIL":
@@ -185,7 +187,7 @@ def read(code, note, ms, old):
         return r and [r[1], r[0]]
     ym = months(note, day)
     v = ism(code, ym) if code.startswith("ISM") else stats(code, ym)
-    if not v or any(x[1] is None or "None" in x[1] for x in v):
+    if not v or None in v:
         return None
     if code.startswith("ISM") and v[0][2] is None:  # 지난번 값을 못 읽으면 저장된 직전 결과로 채움
         last = next((r[3][0][1] for r in old if r[1] == code), None)
@@ -251,7 +253,10 @@ def run():
             continue
         old, new = load()[1]["results"], []
         for t, code, note in [e for e in todo if e[0] <= now]:
-            v = read(code, note, t, old)
+            try:
+                v = read(code, note, t, old)
+            except Exception as e:  # 하나가 잘못돼도 나머지는 계속
+                v = print("  ", code, "오류", str(e)[:200])
             print(datetime.now(timezone.utc).strftime("%H:%M:%S"), code, v, flush=True)
             if v:
                 new.append([t, code, *v])
