@@ -9,7 +9,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px}h1
 button{border:0;border-radius:10px;background:var(--line);color:var(--ink);font:700 14px system-ui,sans-serif;padding:11px 14px;touch-action:manipulation}
 #bell{flex:none}#bell.on{background:var(--x5);color:var(--bg)}#bell.wait{background:#3a3420;color:#ffd866}
 #tabs{position:fixed;z-index:9;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:var(--sb);touch-action:none}#tabs button{flex:1;min-height:52px;border-radius:0;background:none;color:var(--sub);padding:0 4px}#tabs button[aria-pressed=true]{color:var(--x5);box-shadow:inset 0 3px var(--x5)}
-main{min-height:100vh}#liq{position:fixed;z-index:5;inset:0;padding:env(safe-area-inset-top) 0 var(--tab);background:var(--bg)}#liq iframe{width:100%;height:100%;border:0;display:block}
+main{min-height:100vh}#liq{position:fixed;z-index:5;inset:0;padding:calc(env(safe-area-inset-top)*1.3) 0 var(--tab);background:var(--bg)}#liq iframe{width:100%;height:100%;border:0;display:block}
 #toast{position:fixed;z-index:10;left:12px;right:12px;top:calc(66px + env(safe-area-inset-top));display:flex;flex-wrap:wrap;gap:6px}#toast button{flex:1 1 40%;min-height:48px;font-size:17px;color:var(--bg);background:var(--x3);box-shadow:0 4px 18px #000a}#toast .h{background:var(--x5)}
 #mute{position:fixed;z-index:9;left:12px;right:12px;bottom:calc(8px + var(--tab));min-height:46px;background:#ffd866;color:var(--bg);font-size:15px}
 .c{background:var(--card);border-radius:12px;padding:11px 13px;min-width:0;--k:var(--blue)}.w{--k:var(--x3)}.h{--k:var(--x5)}
@@ -46,7 +46,7 @@ details{background:var(--card);border-radius:12px;padding:0 13px;margin-top:8px}
 <div id="coins"></div>
 <h2>TradFi <span class="sub" id="ord">배수 높은 순</span><button id="shut2" class="shut" hidden>모두 접기</button></h2><div id="stocks"></div>
 <div id="set"><button id="try">🔊 알람 소리 시험하기</button><details id="far"><summary>화면 꺼져도 알림 받기</summary><button id="link">연결 코드 만들기</button><textarea id="code" rows="4" readonly hidden></textarea><button id="copy" hidden>코드 복사</button><p id="msg">집 컴퓨터가 켜져 있을 때 알림이 와요.</p></details>
-<details><summary>숫자 보는 법과 알림 기준</summary><p>종목을 누르면 캔들과 거래량 창이 펼쳐지고, 다시 누르면 접혀요. 여러 개를 같이 열 수 있어요. 차트는 옆으로 밀면 지난 봉이 나오고, 두 손가락으로 확대돼요. 차트를 톡 누르면 십자선이 나와서, 그 높이의 가격과 지금 가격에서 몇 퍼센트인지 보여요. 다시 톡 누르면 꺼져요. A를 누르면 최신으로 돌아와요. 거래량은 바이낸스 선물에서 실제로 거래된 금액(USDT)이고, 직전 70개 봉 평균의 3배를 넘은 봉은 초록색 막대와 배수로 나와요. 가격과 거래량은 바이낸스 실시간 연결로 1초마다 바뀌어요. 큰 숫자는 15분이 다 찼을 때의 예상 배수예요. 막대의 진한 부분은 지금까지 쌓인 실제 배수, 연한 부분은 예상 배수예요. 세로선은 3배와 5배예요. 퍼센트는 이번 15분봉의 시작 가격과 비교해요.</p><p id="rule"></p><p>경제지표는 발표 30분 전에 알려주고, 매우 중요한 발표는 5분 전에 한 번 더 알려줘요. "날짜 예상"이 붙은 일정은 알람이 울리지 않아요.</p></details></div></main>
+<details><summary>숫자 보는 법과 알림 기준</summary><p>종목을 누르면 캔들과 거래량 창이 펼쳐지고, 다시 누르면 접혀요. 여러 개를 같이 열 수 있어요. 차트는 옆으로 밀면 지난 봉이 나오고, 두 손가락으로 확대돼요. 차트를 톡 누르면 십자선이 나와서, 그 높이의 가격과 지금 가격에서 몇 퍼센트인지 보여요. 다시 톡 누르면 꺼져요. A를 누르면 최신으로 돌아와요. 차트 탭에서 그은 선은 여기에도 똑같이 나와요. 거래량은 바이낸스 선물에서 실제로 거래된 금액(USDT)이고, 직전 70개 봉 평균의 3배를 넘은 봉은 초록색 막대와 배수로 나와요. 가격과 거래량은 바이낸스 실시간 연결로 1초마다 바뀌어요. 큰 숫자는 15분이 다 찼을 때의 예상 배수예요. 막대의 진한 부분은 지금까지 쌓인 실제 배수, 연한 부분은 예상 배수예요. 세로선은 3배와 5배예요. 퍼센트는 이번 15분봉의 시작 가격과 비교해요.</p><p id="rule"></p><p>경제지표는 발표 30분 전에 알려주고, 매우 중요한 발표는 5분 전에 한 번 더 알려줘요. "날짜 예상"이 붙은 일정은 알람이 울리지 않아요.</p></details></div></main>
 <main id="past" hidden><h2>최근 24시간 급증</h2><div id="sum"></div><div id="log"></div></main>
 <main id="cal" hidden><div id="nextev"></div><div class="seg"><button data-f="all">전체</button><button data-f="eco">지표</button><button data-f="stock">종목</button><button data-f="big">매우 중요</button><button data-f="res" id="res">결과</button></div><div class="key"><span><i style="background:#ff5c72"></i>매우 중요</span><span><i style="background:#ffc940"></i>중요</span><span><i style="background:#4a5a68"></i>참고</span></div><div id="evs"><p class="none">일정을 불러오는 중이에요</p></div></main>
 <div id="liq" hidden></div><section id="usdt" class="sheet" hidden><div class="bar"><b>테더 도미넌스 <span class="sub">USDT.D</span></b><button id="usdtx">닫기</button></div><div class="tv" id="tv"></div><p class="sub">보통 오르면 코인에서 테더로 돈이 빠지는 흐름, 내리면 코인으로 들어오는 흐름으로 봐요. <a href="https://kr.tradingview.com/symbols/USDT.D/" target="_blank" rel="noopener">트레이딩뷰에서 열기</a></p></section><div id="toast" role="alert" hidden></div><button id="mute" hidden>🔇 여기를 누르면 알람 소리가 켜져요</button>
@@ -98,6 +98,21 @@ if(!o)return live;return store[key]=o.filter(b=>b[0]<live[0][0]).concat(live)}
 async function older(s){const t=minis[s],key=s+t;if(!t||busy[key]||done[key])return;busy[key]=1;
 try{const r=last.find(r=>r.s===s),P=chain(r),k=await get(`${FUT.replace('15m',t)}${s}USDT&limit=499&endTime=${P[0][0]-1}`);
 if(k){if(k.length<499||P.length>4000)done[key]=1;if(minis[s]===t&&view[s]&&k.length){store[key]=k.map(num7).filter(b=>b[0]<P[0][0]).concat(chain(r));paintMini(s)}}}catch(e){}finally{delete busy[key]}}
+// 큰 차트에서 그린 선을 작은 차트에도 그림. 점은 [시간, 가격]이라 봉 간격이 달라도 같은 자리
+const KIND={rect:2,line:2,range:2,fib:2,h:1},FIB=[0,.382,.5,.618,1,1.382,1.618];let LN={};
+function readLines(){LN={};try{const j=JSON.parse(localStorage.getItem('lines'))||{};for(const s of ALL)if(Array.isArray(j[s]))LN[s]=j[s].filter(d=>KIND[d?.k]&&Array.isArray(d.p)&&d.p.length===KIND[d.k]&&d.p.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))&&(d.k==='range'||d.k==='fib'||/^#[0-9a-f]{6}$/i.test(d.c)))}catch(e){}}
+readLines();const relines=()=>{readLines();for(const s in minis)paintMini(s)};
+addEventListener('message',e=>{if(e.origin===location.origin&&e.data==='lines')relines()});addEventListener('storage',e=>{if(!e.key||e.key==='lines')relines()});
+function drawn(s,P,iv,X,Y,PW,top){const N=P.length,q=v=>Math.max(-9999,Math.min(9999,v)).toFixed(1),at=t=>{if(t<P[0][0])return Math.floor((t-P[0][0])/iv);if(t>=P[N-1][0])return N-1+Math.floor((t-P[N-1][0])/iv);let a=0,b=N-1;while(a<b){const m=(a+b+1)>>1;if(P[m][0]<=t)a=m;else b=m-1}return a},
+word=(t,x,y,c,a='middle')=>`<text x="${q(x)}" y="${q(y)}" text-anchor="${a}" style="fill:${c};font-weight:600;paint-order:stroke" stroke="#1a222b" stroke-width="3">${t}</text>`;let o='';
+for(const d of LN[s]||[]){const[p,z]=d.p.map(p=>[X(at(p[0])),Y(p[1])]),c=d.c;if(d.k==='h'){o+=`<path d="M0 ${q(p[1])}H${PW}" stroke="${c}" stroke-width=".9" opacity=".75"/>`;continue}
+const l=Math.min(p[0],z[0]),w=Math.abs(p[0]-z[0]),t=Math.min(p[1],z[1]),h=Math.abs(p[1]-z[1]),R=l+w;if(R<0&&d.k!=='fib'||l>PW)continue;
+if(d.k==='line')o+=`<path d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${z[0].toFixed(1)} ${z[1].toFixed(1)}" stroke="${c}" stroke-width=".9" opacity=".8" stroke-linecap="round"/>`;
+if(d.k==='rect')o+=`<path d="M${q(l)} ${q(t)}H${q(R)}V${q(t+h)}H${q(l)}Z" fill="${c}" fill-opacity=".11" stroke="${c}" stroke-opacity=".75" stroke-width=".9"/>`;
+if(d.k==='range'){const v=pct(d.p[0][1],d.p[1][1]),k=v>=0?'#2ebd85':'#f6465d',m=(l+R)/2,s=v>=0?1:-1;o+=`<path d="M${q(l)} ${q(t)}H${q(R)}V${q(t+h)}H${q(l)}Z" fill="${k}" fill-opacity=".17"/><path d="M${q(l)} ${q(t)}H${q(R)}M${q(l)} ${q(t+h)}H${q(R)}M${q(m)} ${q(p[1])}V${q(z[1])}${h>10?`M${q(m-3.5)} ${q(z[1]+5*s)}L${q(m)} ${q(z[1])}L${q(m+3.5)} ${q(z[1]+5*s)}`:''}" fill="none" stroke="${k}" stroke-width=".9" opacity=".85"/>`+word((v>=0?'+':'')+v.toFixed(2)+'%',Math.max(22,Math.min(PW-22,m)),Math.max(10,Math.min(PH-3,z[1]+(s>0?-4:12))),k)}
+if(d.k==='fib'){let u=-99;const lv=FIB.map(r=>[r,z[1]+(p[1]-z[1])*r]).sort((a,b)=>a[1]-b[1]),far=l>42;for(const[r,y]of lv){o+=`<path d="M${q(l)} ${q(y)}H${q(R)}" stroke="#b4b9c4" opacity=".85"/>`;const n=Math.max(y,u+9);if(y<5||y>PH-2||n-y>4||r===1&&top.includes(d.p[0][1])||!r&&top.includes(d.p[1][1]))continue;u=n;o+=word((r*100).toFixed(1)+'%',far?l-4:Math.max(2,Math.min(PW-34,R+4)),n+3.2,'#a9aeb9',far?'end':'start')}}
+}
+return o&&`<svg x="0" y="0" width="${PW}" height="${PH}">${o}</svg>`}
 function inner(r,P){const t=minis[r.s],iv=TF[t][1],W=boxW(),PW=W-RW,N=P.length,end0=P[N-1][0];let o=view[r.s];
 if(o){o.off+=(end0-o.t)/iv;o.t=end0;o.n=Math.min(Math.max(o.n,15),150);o.off=Math.min(Math.max(o.off,0),Math.max(0,N-Math.min(o.n,20)))}
 const n=o?o.n:NB,off=o?o.off:0,end=N-off,start=end-n,w=PW/n,i0=Math.max(0,Math.floor(start)),i1=Math.min(N,Math.ceil(end)),X=j=>(j+.5-start)*w,v=P.slice(i0,i1),
@@ -122,7 +137,8 @@ const put_=[];for(const[m,x,top]of big.sort((a,b)=>b[0]-a[0])){if(put_.some(q=>M
 const r_=r,tag=(i,p,y)=>{const x=X(i0+i),r=x>PW/2;if(x<0||x>PW||cross[r_.s]&&Math.abs(y-3-cross[r_.s].y)<10||seen&&off<1&&x>PW*.75&&Math.abs(Y(p)-yy)<11)return'';return `<text x="${n1(x+(r?-5:5))}" y="${n1(y)}" text-anchor="${r?'end':'start'}" class="tp">${r?f(p)+' ─':'─ '+f(p)}</text>`};
 lab+=tag(a,v[a][2],Y(v[a][2])+1)+tag(z,v[z][3],Y(v[z][3])+7);
 if(seen)c+=`<path d="M0 ${n1(yy)}H${PW}" stroke="#e8eef3" stroke-dasharray="3 3" opacity=".6"/>`;
-g+=`<svg x="0" y="0" width="${PW}" height="${VT+VH+1}">${c}${lab}</svg><rect x="${PW+3}" y="${n1(py-14)}" width="${RW-3}" height="29" rx="4" fill="${px>=lastb[1]?'#1c7a57':'#a83245'}"/><text x="${W-4}" y="${n1(py-2)}" text-anchor="end" class="tp">${f(px)}</text><text x="${W-4}" y="${n1(py+11)}" text-anchor="end" class="tp cd" data-end="${end0+iv}"></text>`;
+for(const d of LN[r.s]||[])if(d.k==='h'){const y=Y(d.p[0][1]);if(y>7&&y<PH-7&&Math.abs(y-py)>22)g+=`<rect x="${PW+3}" y="${n1(y-7.5)}" width="${RW-3}" height="15" rx="4" fill="${d.c}"/><text x="${W-4}" y="${n1(y+3.5)}" text-anchor="end" class="ck">${f(d.p[0][1])}</text>`}
+g+=`<svg x="0" y="0" width="${PW}" height="${VT+VH+1}">${c}${drawn(r.s,P,iv,X,Y,PW,[v[a][2],v[z][3]])}${lab}</svg><rect x="${PW+3}" y="${n1(py-14)}" width="${RW-3}" height="29" rx="4" fill="${px>=lastb[1]?'#1c7a57':'#a83245'}"/><text x="${W-4}" y="${n1(py-2)}" text-anchor="end" class="tp">${f(px)}</text><text x="${W-4}" y="${n1(py+11)}" text-anchor="end" class="tp cd" data-end="${end0+iv}"></text>`;
 const step=({'5m':[6,12,24,48,96],'15m':[8,16,32,64],'1h':[6,12,24,48],'4h':[6,12,18,30,60],'1d':[7,14,28,56],'1w':[8,13,26,52]})[t].find(s=>s>=n/3.4)||60;
 v.forEach((b,i)=>{const x=X(i0+i);if(Math.round((b[0]+324e5)/iv)%step||x<17||x>PW-4)return;const q=hm(b[0]);g+=`<text x="${n1(x)}" y="${SH-2}" text-anchor="middle">${t==='1w'?ym(b[0]):t==='4h'||t==='1d'||q==='00:00'?md(b[0]):q}</text>`});
 // 십자선: 손가락 높이의 가격과, 지금 가격에서 거기까지 몇 %인지
@@ -367,7 +383,7 @@ const tell=()=>{if(ok)frame.contentWindow.postMessage({show:!$('liq').hidden,sym
 function tab(t){shut();// 청산맵은 덮어서 보여줌. 뒤 화면까지 숨기면 아이폰이 화면 높이를 작게 잡아 아래가 잘림
 const q=t==='liq';$('liq').hidden=!q;for(const n of['now','past','cal']){$(n).inert=q;if(!q)$(n).hidden=n!==t}for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t===t);document.querySelector('header').inert=q;if(t==='cal')cal();scrollTo(0,0);
 if(frame)return ok&&tell();if(t!=='liq')return;
-frame=document.createElement('iframe');frame.title='청산맵';frame.src='btc.html?v=15';frame.onload=()=>{ok=true;frame.contentDocument?.addEventListener('touchend',wake);tell()};$('liq').append(frame)}
+frame=document.createElement('iframe');frame.title='청산맵';frame.src='btc.html?v=16';frame.onload=()=>{ok=true;frame.contentDocument?.addEventListener('touchend',wake);tell()};$('liq').append(frame)}
 $('tabs').onclick=e=>{const t=e.target.dataset.t;if(t)tab(t)};
 for(const id of['log','toast'])$(id).addEventListener('click',e=>{const c=e.target.closest('[data-s]');if(c){quiet();want=c.dataset.s;tab('liq')}else if(e.target.closest('.evt')){pick=e.target.closest('[data-r]')?'res':'all';quiet();tab('cal')}}); // 종목을 누르면 그 종목 청산맵
 </script>
