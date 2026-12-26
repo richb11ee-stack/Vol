@@ -31,7 +31,7 @@ main{min-height:100vh}#liq{position:fixed;z-index:5;inset:0;padding:calc(env(saf
 #stocks{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:dense;gap:8px}#stocks .open{grid-column:1/-1}
 .ch{display:inline-block;width:6px;height:6px;margin:0 0 3px 8px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg)}#stocks .ch{margin:0 3px 3px 0;flex:none}#stocks .r+.r{gap:3px}.open .ch,#stocks .open .ch{transform:rotate(225deg);margin-bottom:-1px}
 h2{display:flex;align-items:center;min-height:32px}.shut{margin-left:auto;padding:7px 11px;font-size:12px;color:var(--sub)}
-.mini{margin-top:12px;position:relative}.cv{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.cv.hold{touch-action:none}.ax,.px{position:absolute;right:0;top:0;width:58px;height:134px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.px{left:0;right:58px;width:auto;touch-action:pan-y}.px.on{touch-action:none}.cv *{pointer-events:none}.mini .ck{fill:#10171d;font-weight:700}.au{position:absolute;right:0;top:167px;width:30px;height:28px;padding:0;font-size:13px;border-radius:8px;background:#222f3a;color:var(--ink);box-shadow:inset 0 0 0 1px #4b5d6c}.au::after{content:'';position:absolute;inset:-5px -10px -8px -18px}.shut,.mt button{position:relative}.shut::after{content:'';position:absolute;inset:-8px -8px}.mt button:not(.au)::after{content:'';position:absolute;inset:-3px -2px -5px}button:active{filter:brightness(1.4)}.bb{position:absolute;right:0;top:135px;width:30px;height:27px;padding:0;font-size:13px;border-radius:8px;background:#222f3a;color:var(--sub);box-shadow:inset 0 0 0 1px #4b5d6c}.bb::after{content:'';position:absolute;inset:-11px -10px -1px -18px}.bb.on{color:var(--x5);box-shadow:inset 0 0 0 1px #0bfb8655}.au.on{color:var(--x5);box-shadow:inset 0 0 0 1px #0bfb8655}.mini svg{display:block;font:10px system-ui,sans-serif;fill:var(--sub)}.mini text{fill:var(--sub)}.mini .tp{fill:var(--ink)}.mini .t5{fill:var(--x5);font-weight:700}
+.mini{margin-top:12px;position:relative}.cv{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.cv.hold{touch-action:none}.ax,.px{position:absolute;right:0;top:0;width:58px;height:134px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.px{left:0;right:58px;width:auto;touch-action:pan-y}.px.on{touch-action:none}.cv *{pointer-events:none}.mini .ck{fill:#10171d;font-weight:700}.au{position:absolute;right:0;top:167px;width:30px;height:28px;padding:0;font-size:13px;border-radius:8px;background:#222f3a;color:var(--ink);box-shadow:inset 0 0 0 1px #4b5d6c}.au::after{content:'';position:absolute;inset:-5px -10px -8px -18px}.shut,.mt button{position:relative}.shut::after{content:'';position:absolute;inset:-8px -8px}.mt button:not(.au)::after{content:'';position:absolute;inset:-3px -2px -5px}button:active{filter:brightness(1.4)}.bb{position:absolute;right:0;top:135px;width:30px;height:27px;padding:0;font-size:13px;border-radius:8px;background:#222f3a;color:var(--sub);box-shadow:inset 0 0 0 1px #4b5d6c}.bb::after{content:'';position:absolute;inset:-11px -10px -1px -18px}.bb.on{color:var(--x5);box-shadow:inset 0 0 0 1px #0bfb8655}#th{flex-wrap:wrap;row-gap:4px}#th .shut{margin:0 0 0 8px;padding:7px 9px}#us{margin-left:auto;padding-left:8px;flex:none;display:flex;align-items:baseline;gap:7px;white-space:nowrap;font-size:14px;color:var(--c)}#us b{flex:none}#us b::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:5px;vertical-align:1px}#us small{font-size:12.5px;font-weight:400;color:var(--sub)}.au.on{color:var(--x5);box-shadow:inset 0 0 0 1px #0bfb8655}.mini svg{display:block;font:10px system-ui,sans-serif;fill:var(--sub)}.mini text{fill:var(--sub)}.mini .tp{fill:var(--ink)}.mini .t5{fill:var(--x5);font-weight:700}
 .mw{height:210px;display:grid;place-items:center;color:var(--sub);font-size:13px}.mt{display:flex;gap:4px;margin-top:8px}.mt button{flex:1 1 auto;padding:0 3px;min-width:28px;min-height:38px;font-size:13px;background:#222f3a;color:var(--sub);white-space:nowrap}.mt .on{background:var(--line);color:var(--ink);box-shadow:inset 0 0 0 1px #4b5d6c}.mt [data-big]{color:var(--ink)}#stocks b{overflow:hidden;text-overflow:ellipsis}#stocks .x{font-size:18px}
 .cap{color:var(--sub);font-size:13px;margin:16px 0 6px}.none{color:var(--sub);padding:24px 0;text-align:center}
 .tops{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tops .x{display:block;font-size:21px;margin-top:2px}
@@ -44,7 +44,7 @@ details{background:var(--card);border-radius:12px;padding:0 13px;margin-top:8px}
 <header><div><h1>거래량 알림</h1><div id="st">불러오는 중…</div></div><button id="bell">🔔 알람 켜기</button></header>
 <main id="now"><h2>코인<button id="shut1" class="shut" hidden>모두 접기</button></h2><div id="dom" class="c"><div id="domh" role="button" tabindex="0"><div class="r"><b>테더 도미넌스<i class="ch"></i></b><span class="x" id="domx">-</span></div><div class="r"><span id="domv">불러오는 중</span></div></div><div id="domm" class="mini" hidden></div></div>
 <div id="coins"></div>
-<h2>TradFi <span class="sub" id="ord">배수 높은 순</span><button id="shut2" class="shut" hidden>모두 접기</button></h2><div id="stocks"></div>
+<h2 id="th">TradFi<button id="shut2" class="shut" hidden>모두 접기</button><span id="us" role="status"></span></h2><div id="stocks"></div>
 <div id="set"><button id="try">🔊 알람 소리 시험하기</button><details id="far"><summary>화면 꺼져도 알림 받기</summary><button id="link">연결 코드 만들기</button><textarea id="code" rows="4" readonly hidden></textarea><button id="copy" hidden>코드 복사</button><p id="msg">집 컴퓨터가 켜져 있을 때 알림이 와요.</p></details>
 <details><summary>숫자 보는 법과 알림 기준</summary><p>종목을 누르면 캔들과 거래량 창이 펼쳐지고, 다시 누르면 접혀요. 여러 개를 같이 열 수 있어요. 차트는 옆으로 밀기 시작하면 움직이고, 손을 떼기 전까지 위아래로도 따라와요. 두 손가락으로 확대돼요. 왼쪽으로 밀면 오른쪽에 빈 공간이 생겨요. 위아래로 밀면 화면이 내려가요. 차트를 톡 누르면 십자선이 나와서, 그 높이의 가격과 지금 가격에서 몇 퍼센트인지 보여요. 다시 톡 누르면 꺼져요. 오른쪽 가격 숫자를 위아래로 끌면 세로로 늘어나거나 줄어들어요. A를 누르면 원래대로 돌아와요. B를 누르면 볼린저 밴드를 켜고 꺼요. 차트 탭에서 그은 선은 여기에도 똑같이 나와요. 거래량은 바이낸스 선물에서 실제로 거래된 금액(USDT)이고, 직전 70개 봉 평균의 3배를 넘은 봉은 초록색 막대와 배수로 나와요. 가격과 거래량은 바이낸스 실시간 연결로 1초마다 바뀌어요. 큰 숫자는 15분이 다 찼을 때의 예상 배수예요. 막대의 진한 부분은 지금까지 쌓인 실제 배수, 연한 부분은 예상 배수예요. 세로선은 3배와 5배예요. 퍼센트는 이번 15분봉의 시작 가격과 비교해요.</p><p id="rule"></p><p>경제지표는 발표 30분 전에 알려주고, 매우 중요한 발표는 5분 전에 한 번 더 알려줘요. "날짜 예상"이 붙은 일정은 알람이 울리지 않아요.</p></details></div></main>
 <main id="past" hidden><h2>최근 24시간 급증</h2><div id="sum"></div><div id="log"></div></main>
@@ -81,8 +81,10 @@ async function one(s){const[f,p]=await Promise.all([bars(FUT,s,1),COINS.includes
 const[raw,x]=times(f);return{s,raw,x,spot:p?times(p)[1]:null,t:f.t,usd:+f.c[7],price:f.c[4],v:pct(+f.c[1],+f.c[4]),w:swing(f.c),hist:f.hist,k:[...f.k,f.c]}}
 
 // 작은 캔들 창: 종목을 누르면 카드 안에서 펼쳐짐. 여러 개를 같이 열 수 있고, 연 상태를 기억함
-const TF={'5m':['5분',3e5],'15m':['15분',9e5],'1h':['1시간',36e5],'4h':['4시간',144e5],'1d':['일',864e5],'1w':['주',6048e5]},more={},bad={};let minis={},fixed=false,rank=null;
+const TF={'5m':['5분',3e5],'15m':['15분',9e5],'1h':['1시간',36e5],'4h':['4시간',144e5],'1d':['일',864e5],'1w':['주',6048e5],'1M':['월',26298e5]},more={},bad={};let minis={},fixed=false,rank=null;
 try{for(const[s,t]of Object.entries(JSON.parse(localStorage.getItem('mini'))||{}))if(ALL.includes(s)&&TF[t])minis[s]=t}catch(e){}
+// 달마다 길이가 달라서 월봉은 달력으로 계산
+const mon=t=>{const d=new Date(t);return d.getUTCFullYear()*12+d.getUTCMonth()},nxt=(t,tf,n=1)=>tf==='1M'?Date.UTC(Math.floor((mon(t)+n)/12),(mon(t)+n)%12):t+n*TF[tf][1];
 const usd=q=>q>=1e9?(q/1e9).toFixed(2)+'B':q>=1e6?(q/1e6).toFixed(2)+'M':q>=1e3?(q/1e3).toFixed(1)+'K':q.toFixed(0);
 const opened=()=>COINS.filter(s=>minis[s]).length+(domT_?1:0);
 const saveMini=()=>{try{localStorage.setItem('mini',JSON.stringify(minis))}catch(e){}if(last.length)draw(last);subs()};
@@ -92,7 +94,7 @@ const view={},cross={},yv={},yr={},store={},done={},busy={},RW=58,PH=132,VT=PH+2
 boxW=()=>Math.min(innerWidth,480)-54,num7=b=>[b[0],+b[1],+b[2],+b[3],+b[4],+b[5],+b[7]],
 reset=s=>{delete view[s];delete cross[s];delete yv[s];for(const t in TF)delete store[s+t],delete done[s+t]};
 // 지금 봉들과, 뒤로 넘기며 받아둔 지난 봉들을 하나로 이음
-function chain(r){const t=minis[r.s],key=r.s+t,live=((t==='15m'?r.k:more[key])||[]).map(num7);if(!live.length)return live;if(t!=='15m'){const b=live.at(-1),p=+r.price;if(r.t>=b[0]&&r.t<b[0]+TF[t][1]&&p>0){b[4]=p;b[2]=Math.max(b[2],p);b[3]=Math.min(b[3],p)}}let o=store[key];
+function chain(r){const t=minis[r.s],key=r.s+t,live=((t==='15m'?r.k:more[key])||[]).map(num7);if(!live.length)return live;if(t!=='15m'){const b=live.at(-1),p=+r.price;if(r.t>=b[0]&&r.t<nxt(b[0],t)&&p>0){b[4]=p;b[2]=Math.max(b[2],p);b[3]=Math.min(b[3],p)}}let o=store[key];
 if(o&&live[0][0]-o[o.length-1][0]>TF[t][1]*1.5){delete store[key];delete done[key];delete view[r.s];o=null} // 오래 꺼둬서 중간이 비면 처음부터
 if(!o)return live;return store[key]=o.filter(b=>b[0]<live[0][0]).concat(live)}
 async function older(s){const t=minis[s],key=s+t;if(!t||busy[key]||done[key])return;busy[key]=1;
@@ -103,7 +105,7 @@ const KIND={rect:2,line:2,range:2,fib:2,h:1},FIB=[0,.382,.5,.618,1,1.382,1.618];
 function readLines(){LN={};try{const j=JSON.parse(localStorage.getItem('lines'))||{};for(const s of ALL)if(Array.isArray(j[s]))LN[s]=j[s].filter(d=>KIND[d?.k]&&Array.isArray(d.p)&&d.p.length===KIND[d.k]&&d.p.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))&&(d.k==='range'||d.k==='fib'||/^#[0-9a-f]{6}$/i.test(d.c)))}catch(e){}}
 readLines();const relines=()=>{readLines();for(const s in minis)paintMini(s)};
 addEventListener('message',e=>{if(e.origin===location.origin&&e.data==='lines')relines()});addEventListener('storage',e=>{if(!e.key||e.key==='lines')relines()});
-function drawn(s,P,iv,X,Y,PW,top){const N=P.length,q=v=>Math.max(-9999,Math.min(9999,v)).toFixed(1),at=t=>{if(t<P[0][0])return Math.floor((t-P[0][0])/iv);if(t>=P[N-1][0])return N-1+Math.floor((t-P[N-1][0])/iv);let a=0,b=N-1;while(a<b){const m=(a+b+1)>>1;if(P[m][0]<=t)a=m;else b=m-1}return a},
+function drawn(s,P,iv,X,Y,PW,top){const N=P.length,q=v=>Math.max(-9999,Math.min(9999,v)).toFixed(1),at=t=>{const M=iv===TF['1M'][1],gap=b=>M?mon(t)-mon(b):Math.floor((t-b)/iv);if(t<P[0][0])return gap(P[0][0]);if(t>=P[N-1][0])return N-1+gap(P[N-1][0]);let a=0,b=N-1;while(a<b){const m=(a+b+1)>>1;if(P[m][0]<=t)a=m;else b=m-1}return a},
 word=(t,x,y,c,a='middle')=>`<text x="${q(x)}" y="${q(y)}" text-anchor="${a}" style="fill:${c};font-weight:600;paint-order:stroke" stroke="#1a222b" stroke-width="3">${t}</text>`;let o='';
 for(const d of LN[s]||[]){const[p,z]=d.p.map(p=>[X(at(p[0])),Y(p[1])]),c=d.c;if(d.k==='h'){o+=`<path d="M0 ${q(p[1])}H${PW}" stroke="${c}" stroke-width=".9" opacity=".75"/>`;continue}
 const l=Math.min(p[0],z[0]),w=Math.abs(p[0]-z[0]),t=Math.min(p[1],z[1]),h=Math.abs(p[1]-z[1]),R=l+w;if(R<0&&d.k!=='fib'||l>PW)continue;
@@ -114,7 +116,7 @@ if(d.k==='fib'){let u=-99;const lv=FIB.map(r=>[r,z[1]+(p[1]-z[1])*r]).sort((a,b)
 }
 return o&&`<svg x="0" y="0" width="${PW}" height="${PH}">${o}</svg>`}
 function inner(r,P){const t=minis[r.s],iv=TF[t][1],W=boxW(),PW=W-RW,N=P.length,end0=P[N-1][0];let o=view[r.s];
-if(o){if(o.off>0)o.off+=(end0-o.t)/iv;o.t=end0;o.n=Math.min(Math.max(o.n,15),150);o.off=Math.min(Math.max(o.off,-o.n*.6),Math.max(0,N-Math.min(o.n,20)))}
+if(o){if(o.off>0)o.off+=Math.round((end0-o.t)/iv);o.t=end0;o.n=Math.min(Math.max(o.n,15),150);o.off=Math.min(Math.max(o.off,-o.n*.6),Math.max(0,N-Math.min(o.n,20)))}
 const n=o?o.n:NB,off=o?o.off:0,end=N-off,start=end-n,w=PW/n,i0=Math.max(0,Math.floor(start)),i1=Math.min(N,Math.ceil(end)),X=j=>(j+.5-start)*w,v=P.slice(i0,i1),
 n1=x=>x.toFixed(1),dp=(won(r.price).split('.')[1]||'').length,f=p=>p.toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp}),
 bb=v.map((_,i)=>{const j=i0+i;if(!bbOn||j<19)return null;let m=0,d=0;for(let q=j-19;q<=j;q++)m+=P[q][4];m/=20;for(let q=j-19;q<=j;q++)d+=(P[q][4]-m)**2;d=2*Math.sqrt(d/20);return[m,m+d,m-d]});
@@ -122,7 +124,7 @@ let hi=-Infinity,lo=Infinity,vm=0,a=0,z=0;v.forEach((b,i)=>{hi=Math.max(hi,b[2],
 const Y=p=>12+(hi-p)/(hi-lo)*(PH-24),lastb=P[N-1],px=lastb[4],yy=Y(px),seen=yy>2&&yy<PH-2,py=Math.min(Math.max(yy,14),PH-16),
 line=(q,c)=>{const l=bb.map((b,i)=>b&&`${n1(X(i0+i))},${n1(Y(b[q]))}`).filter(Boolean);return l.length>1?`<polyline points="${l.join(' ')}" fill="none" stroke="${c}" opacity=".75"/>`:''},
 // 배수: 어느 시간대든 직전 70봉 평균과 비교. 봉이 모자라면 20봉부터 계산. 진행 중인 봉은 다 찼을 때로 환산
-mul=j=>{const n=Math.min(LEN,j);if(n<20)return 0;let a=0;for(let i=j-n;i<j;i++)a+=P[i][5];const x=a?P[j][5]/(a/n):0;return j<N-1?x:x/Math.min(1,Math.max(.2,(Date.now()-P[j][0])/iv))},
+mul=j=>{const n=Math.min(LEN,j);if(n<20)return 0;let a=0;for(let i=j-n;i<j;i++)a+=P[i][5];const x=a?P[j][5]/(a/n):0;return j<N-1?x:x/Math.min(1,Math.max(.2,(Date.now()-P[j][0])/(nxt(P[j][0],t)-P[j][0])))},
 md=t=>{const d=new Date(t);return d.getMonth()+1+'/'+d.getDate()},ym=t=>{const d=new Date(t);return d.getFullYear()+'.'+(d.getMonth()+1)};
 let g='',c='',vol='';const big=[];
 for(const q of[.12,.5,.88]){const y=q*PH,p=hi-(y-12)/(PH-24)*(hi-lo);g+=`<path d="M0 ${n1(y)}H${PW}" stroke="#ffffff12"/>`+(Math.abs(y-py)>24?`<text x="${W}" y="${n1(y+4)}" text-anchor="end">${f(p)}</text>`:'')}
@@ -138,14 +140,14 @@ const r_=r,tag=(i,p,y)=>{const x=X(i0+i),r=x>PW/2;if(x<0||x>PW||y<6||y>PH||cross
 lab+=tag(a,v[a][2],Y(v[a][2])+1)+tag(z,v[z][3],Y(v[z][3])+7);
 if(seen)c+=`<path d="M0 ${n1(yy)}H${PW}" stroke="#e8eef3" stroke-dasharray="3 3" opacity=".6"/>`;
 for(const d of LN[r.s]||[])if(d.k==='h'){const y=Y(d.p[0][1]);if(y>7&&y<PH-7&&Math.abs(y-py)>22)g+=`<rect x="${PW+3}" y="${n1(y-7.5)}" width="${RW-3}" height="15" rx="4" fill="${d.c}"/><text x="${W-4}" y="${n1(y+3.5)}" text-anchor="end" class="ck">${f(d.p[0][1])}</text>`}
-g+=`<svg x="0" y="0" width="${PW}" height="${PH}">${c}</svg><svg x="0" y="0" width="${PW}" height="${VT+VH+1}">${vol}${drawn(r.s,P,iv,X,Y,PW,[v[a][2],v[z][3]])}${lab}</svg><rect x="${PW+3}" y="${n1(py-14)}" width="${RW-3}" height="29" rx="4" fill="${px>=lastb[1]?'#1c7a57':'#a83245'}"/><text x="${W-4}" y="${n1(py-2)}" text-anchor="end" class="tp">${f(px)}</text><text x="${W-4}" y="${n1(py+11)}" text-anchor="end" class="tp cd" data-end="${end0+iv}"></text>`;
-const step=({'5m':[6,12,24,48,96],'15m':[8,16,32,64],'1h':[6,12,24,48],'4h':[6,12,18,30,60],'1d':[7,14,28,56],'1w':[8,13,26,52]})[t].find(s=>s>=n/3.4)||60;
-[...v,...Array.from({length:Math.max(0,Math.ceil(end)-N)},(_,i)=>[end0+(i+1)*iv])].forEach((b,i)=>{const x=X(i0+i);if(Math.round((b[0]+324e5)/iv)%step||x<17||x>PW-4)return;const q=hm(b[0]);g+=`<text x="${n1(x)}" y="${SH-2}" text-anchor="middle">${t==='1w'?ym(b[0]):t==='4h'||t==='1d'||q==='00:00'?md(b[0]):q}</text>`});
+g+=`<svg x="0" y="0" width="${PW}" height="${PH}">${c}</svg><svg x="0" y="0" width="${PW}" height="${VT+VH+1}">${vol}${drawn(r.s,P,iv,X,Y,PW,[v[a][2],v[z][3]])}${lab}</svg><rect x="${PW+3}" y="${n1(py-14)}" width="${RW-3}" height="29" rx="4" fill="${px>=lastb[1]?'#1c7a57':'#a83245'}"/><text x="${W-4}" y="${n1(py-2)}" text-anchor="end" class="tp">${f(px)}</text><text x="${W-4}" y="${n1(py+11)}" text-anchor="end" class="tp cd" data-end="${nxt(end0,t)}"></text>`;
+const step=({'5m':[6,12,24,48,96],'15m':[8,16,32,64],'1h':[6,12,24,48],'4h':[6,12,18,30,60],'1d':[7,14,28,56],'1w':[8,13,26,52],'1M':[6,12,24,60]})[t].find(s=>s>=n/(t==='1M'?4:3.4))||60;
+[...v,...Array.from({length:Math.max(0,Math.ceil(end)-N)},(_,i)=>[nxt(end0,t,i+1)])].forEach((b,i)=>{const x=X(i0+i);if((t==='1M'?mon(b[0]):Math.round((b[0]+324e5)/iv))%step||x<17||x>PW-4)return;const q=hm(b[0]);g+=`<text x="${n1(x)}" y="${SH-2}" text-anchor="middle">${t==='1w'||t==='1M'?ym(b[0]):t==='4h'||t==='1d'||q==='00:00'?md(b[0]):q}</text>`});
 // 십자선: 손가락 높이의 가격과, 지금 가격에서 거기까지 몇 %인지
-if(cr){const x=Math.min(Math.max(X(cj),0),PW),y=Math.min(Math.max(cr.y,2),PH-2),p=hi-(y-12)/(PH-24)*(hi-lo),d=(p/px-1)*100,D=new Date(P[cj][0]),two=v=>String(v).padStart(2,'0'),when=(iv>=864e5?D.getFullYear()+'/':'')+md(P[cj][0])+(iv<864e5?' '+two(D.getHours())+':'+two(D.getMinutes()):''),tw=when.length*6.3+12,tx=Math.min(Math.max(x-tw/2,0),W-tw),ty=Math.min(Math.max(y-15,0),PH-30);
+if(cr){const x=Math.min(Math.max(X(cj),0),PW),y=Math.min(Math.max(cr.y,2),PH-2),p=hi-(y-12)/(PH-24)*(hi-lo),d=(p/px-1)*100,D=new Date(P[cj][0]),two=v=>String(v).padStart(2,'0'),when=t==='1M'?D.getFullYear()+'/'+(D.getMonth()+1):(iv>=864e5?D.getFullYear()+'/':'')+md(P[cj][0])+(iv<864e5?' '+two(D.getHours())+':'+two(D.getMinutes()):''),tw=when.length*6.3+12,tx=Math.min(Math.max(x-tw/2,0),W-tw),ty=Math.min(Math.max(y-15,0),PH-30);
 g+=`<path d="M${n1(x)} 0V${VT+VH}M0 ${n1(y)}H${PW}" stroke="#e8eef3" stroke-dasharray="4 3" fill="none"/><circle cx="${n1(x)}" cy="${n1(y)}" r="4" fill="#fff" stroke="#10171d" stroke-width="1.5"/><rect x="${PW+1}" y="${n1(ty)}" width="${RW-1}" height="30" rx="4" fill="#e8eef3"/><text x="${W-4}" y="${n1(ty+12.5)}" text-anchor="end" class="ck">${f(p)}</text><text x="${W-4}" y="${n1(ty+25.5)}" text-anchor="end" class="ck">${d>0?'+':''}${d.toFixed(2)}%</text><rect x="${n1(tx)}" y="${SH-15}" width="${n1(tw)}" height="15" rx="4" fill="#e8eef3"/><text x="${n1(tx+tw/2)}" y="${SH-4}" text-anchor="middle" class="ck">${when}</text>`}
 return g}
-const iv_=t=>t==='1d'||t==='1w'?'봉':'';
+const iv_=t=>t==='1d'||t==='1w'||t==='1M'?'봉':'';
 let bbOn=true;try{bbOn=localStorage.getItem('bb')!=='0'}catch(e){} // 볼린저 밴드 켜고 끄기, 모든 작은 창에 같이 적용하고 기억함
 const free=s=>!!cross[s];
 function mini(r){const t=minis[r.s],P=chain(r),W=boxW(),seg=`<div class="mt">${Object.entries(TF).map(([v,[n]])=>`<button data-tf="${v}" class="${v===t?'on':''}">${n}</button>`).join('')}</div>`;
@@ -184,9 +186,24 @@ document.addEventListener('touchstart',()=>{},{passive:true}); // 아이폰에�
 addEventListener('pointerup',letgo);addEventListener('pointercancel',letgo);
 // 손 떼는 신호를 놓쳐도 화면이 막히지 않게 정리
 for(const n of['touchend','touchcancel'])addEventListener(n,e=>{if(e.touches.length||!grab.p.size)return;setTimeout(()=>{if(!grab.p.size)return;cut();grab.p.clear();grab.s=grab.c=grab.ax=null;grab.px=grab.ver=grab.multi=false;fresh_();draw(grab.late||last);grab.late=null},50)});
+// 미국 주식시장 상태. 뉴욕 시간으로 계산해서 서머타임은 저절로 맞음. 휴장일은 뉴욕증권거래소 공식 일정(2026~2028)
+const OFF={'2026-01-01':'새해','2026-01-19':'마틴 루서 킹 데이','2026-02-16':'대통령의 날','2026-04-03':'성금요일','2026-05-25':'메모리얼 데이','2026-06-19':'준틴스','2026-07-03':'독립기념일','2026-09-07':'노동절','2026-11-26':'추수감사절','2026-12-25':'크리스마스',
+'2027-01-01':'새해','2027-01-18':'마틴 루서 킹 데이','2027-02-15':'대통령의 날','2027-03-26':'성금요일','2027-05-31':'메모리얼 데이','2027-06-18':'준틴스','2027-07-05':'독립기념일','2027-09-06':'노동절','2027-11-25':'추수감사절','2027-12-24':'크리스마스',
+'2028-01-17':'마틴 루서 킹 데이','2028-02-21':'대통령의 날','2028-04-14':'성금요일','2028-05-29':'메모리얼 데이','2028-06-19':'준틴스','2028-07-04':'독립기념일','2028-09-04':'노동절','2028-11-23':'추수감사절','2028-12-25':'크리스마스'},
+HALF=['2026-11-27','2026-12-24','2027-11-26','2028-07-03','2028-11-24'],NY=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',weekday:'short'}),
+ny=t=>{const p={};for(const x of NY.formatToParts(t))p[x.type]=x.value;return{d:`${p.year}-${p.month}-${p.day}`,w:/^(Sat|Sun)/.test(p.weekday),m:+p.hour*60+ +p.minute}},
+shutDay=q=>q.w?'주말':OFF[q.d]||'';
+function market(t){const q=ny(t),why=shutDay(q),end=HALF.includes(q.d)?780:960,left=m=>{const v=Math.max(1,m-q.m),h=Math.floor(v/60);return((h?h+'시간 ':'')+(v%60?v%60+'분':'')).trim()};
+const next=()=>{for(let i=0;i<12;i++){const u=t+i*864e5,z=ny(u);if(shutDay(z)||!i&&z.m>=570)continue;const o=new Date(Math.floor(u/6e4)*6e4+(570-z.m)*6e4),a=new Date(t),n=Math.round((new Date(o).setHours(0,0,0,0)-a.setHours(0,0,0,0))/864e5);return`${n===0?'오늘':n===1?'내일':'일월화수목금토'[o.getDay()]+'요일'} ${hm(+o)} 오픈`}return''};
+if(why)return['미장 휴장','#a7b4be',`${why}, ${next()}`];
+if(q.m>=570&&q.m<end)return['미장 오픈','#0bfb86',`${end===780?'조기 ':''}마감까지 ${left(end)}`];
+if(q.m>=240&&q.m<570)return['프리장','#ffc940',`미장 오픈까지 ${left(570)}`];
+if(q.m>=end&&q.m<end+240)return['애프터장','#ff9f5a',next()];
+return['미장 마감','#ff6b8b',next()]}
+function usState(){const[a,c,b]=market(Date.now()),e=$('us');e.style.setProperty('--c',c);put('us',`<b>${a}</b><small>${b}</small>`)}
 // 봉이 끝날 때까지 남은 시간
 function clock(){for(const e of document.querySelectorAll('.cd')){const m=Math.max(0,Math.floor((e.dataset.end-Date.now())/1e3)),q=x=>String(x).padStart(2,'0'),h=Math.floor(m/3600);e.textContent=h>23?`${Math.floor(h/24)}일 ${h%24}시간`:(h?h+':':'')+q(Math.floor(m%3600/60))+':'+q(m%60)}}
-setInterval(()=>{if(!document.hidden&&!$('now').hidden)clock()},1e3);
+setInterval(()=>{if(!document.hidden&&!$('now').hidden){clock();usState()}},1e3);
 let wideW=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wideW){wideW=innerWidth;if(Object.keys(minis).length&&last.length)draw(last)}});
 for(const[id,l]of[['shut1',COINS],['shut2',STOCKS]])$(id).onclick=()=>{for(const s of l){delete minis[s];reset(s)}if(id==='shut1'&&domT_){domT_='';domMini()}saveMini()};
 for(const id of['coins','stocks'])$(id).onclick=e=>{const c=e.target.closest('[data-s]');if(!c)return;const s=c.dataset.s,b=e.target.closest('button');
@@ -202,7 +219,7 @@ function draw(rows,re){if(held()){grab.late=rows;last=rows;return}put('coins',CO
 const st=rows.filter(r=>!COINS.includes(r.s)).sort((a,b)=>b.x-a.x),n=l=>l.filter(s=>minis[s]).length;
 // 숫자는 1초마다 바뀌어도 순서는 15초에 한 번만 다시 정렬해서, 누르려던 카드가 갑자기 움직이지 않게 함
 fixed=n(STOCKS)>0;if(!fixed&&re||!rank)rank=st.map(r=>r.s);const at=r=>{const i=rank.indexOf(r.s);return i<0?99:i};st.sort((a,b)=>at(a)-at(b));
-$('ord').textContent=fixed?'보는 동안 순서 고정':'배수 높은 순';$('shut1').hidden=opened()<2;$('shut2').hidden=n(STOCKS)<2;
+$('shut1').hidden=opened()<2;$('shut2').hidden=n(STOCKS)<2;
 put('stocks',st.map(r=>card(r,'')).join(''));clock();history(rows)}
 
 const hm=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}),
@@ -259,7 +276,7 @@ if(d){const m=Math.round((Date.now()-d.t)/6e4),w=d.v===null?'':Math.abs(d.v).toF
 else{$('domx').textContent='-';$('domv').textContent='숫자를 못 불러왔어요'}
 domT=setTimeout(dom,18e4)}
 // 테더 도미넌스 캔들은 바이낸스에 없어서 트레이딩뷰 차트를 넣음. 불러오는 중 글씨는 차트가 뜨면 지움
-const TVI={'5m':'5','15m':'15','1h':'60','4h':'240','1d':'D','1w':'W'};
+const TVI={'5m':'5','15m':'15','1h':'60','4h':'240','1d':'D','1w':'W','1M':'M'};
 function tvChart(box,t,small){box.innerHTML='<div class="tvmsg">차트를 불러오는 중이에요.</div><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';const msg=box.firstChild;
 box.addEventListener('load',e=>{if(e.target.tagName==='IFRAME')msg.remove()},{capture:true,once:false});
 const c=document.createElement('script');c.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';c.async=true;
@@ -374,7 +391,7 @@ for(const ev of['pageshow','focus'])addEventListener(ev,()=>{if(on&&!live()){ac?
 try{on=localStorage.getItem('bell')==='1'}catch(e){}
 if(on){ready();awake();bell()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(timer);gen++;return}if(on){awake();ac?.resume().catch(()=>{});setTimeout(bell,300)}tick()});
-tick();
+usState();tick();
 
 // 컴퓨터 알림 연결
 const PUB='BCgH-LBq1o0RNfqmWufnWeRuseWK4yuHI-96z-kYbB3uwNnu6DwzL7v-MxZE1BoiJvFrNBmVkUyQdmCb-tXA4F4',b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -398,7 +415,7 @@ const tell=()=>{if(ok)frame.contentWindow.postMessage({show:!$('liq').hidden,sym
 function tab(t){shut();// 청산맵은 덮어서 보여줌. 뒤 화면까지 숨기면 아이폰이 화면 높이를 작게 잡아 아래가 잘림
 const q=t==='liq';$('liq').hidden=!q;for(const n of['now','past','cal']){$(n).inert=q;if(!q)$(n).hidden=n!==t}for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t===t);document.querySelector('header').inert=q;if(t==='cal')cal();scrollTo(0,0);
 if(frame)return ok&&tell();if(t!=='liq')return;
-frame=document.createElement('iframe');frame.title='청산맵';frame.src='btc.html?v=17';frame.onload=()=>{ok=true;frame.contentDocument?.addEventListener('touchend',wake);tell()};$('liq').append(frame)}
+frame=document.createElement('iframe');frame.title='청산맵';frame.src='btc.html?v=18';frame.onload=()=>{ok=true;frame.contentDocument?.addEventListener('touchend',wake);tell()};$('liq').append(frame)}
 $('tabs').onclick=e=>{const t=e.target.dataset.t;if(t)tab(t)};
 for(const id of['log','toast'])$(id).addEventListener('click',e=>{const c=e.target.closest('[data-s]');if(c){quiet();want=c.dataset.s;tab('liq')}else if(e.target.closest('.evt')){pick=e.target.closest('[data-r]')?'res':'all';quiet();tab('cal')}}); // 종목을 누르면 그 종목 청산맵
 </script>

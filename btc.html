@@ -27,7 +27,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--hot)}
 #wrap{position:relative;flex:1!important;min-height:0;border-block:1px solid var(--line)}
 #c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #tip{position:absolute;left:8px;top:6px;font-size:13px;line-height:1.45;background:#10171df2;padding:3px 7px;border-radius:6px;pointer-events:none}
-#now{position:absolute;right:6px;bottom:32px;width:44px;min-height:44px;padding:0;background:#222f3a;color:var(--ink);border-color:#4b5d6c;font-weight:600}#now.on{color:#0bfb86;border-color:#0bfb8655}
+#now{position:absolute;right:6px;bottom:32px;width:44px;min-height:44px;padding:0;background:#222f3a;color:var(--ink);border-color:#4b5d6c;font-weight:600}#tfs button{padding:0 1px}@media(max-width:350px){#tfs{gap:4px!important}#tfs button{font-size:12.5px}}#bb{position:absolute;right:56px;bottom:32px;width:44px;min-height:44px;padding:0;background:#222f3ae6;color:var(--sub);border-color:#4b5d6c;font-weight:600}#bb.on{color:#0bfb86;border-color:#0bfb8655}#now.on{color:#0bfb86;border-color:#0bfb8655}
 #dt{position:absolute;right:6px;bottom:101px;display:flex;gap:2px;max-width:calc(100% - 16px)}#dt button{flex:none;width:44px;min-height:44px;padding:0;display:grid;place-items:center;color:var(--ink);background:#1a222bf2;border-color:#3a4553}#dt.open{left:8px;right:8px;background:#1a222bf7;border:1px solid #3a4553;border-radius:10px;padding:1px}#dt.open button{flex:1 1 0;width:auto;border:0;background:none}#dt.open button[aria-pressed=true]{background:#2f6df0;color:#fff}#dt [data-a=mag][aria-pressed=true]{background:#5b4a12!important;color:#ffe45c!important}#dt .tx{flex:1.5 1 0!important;font-weight:600;font-size:14px}#dt i{width:20px;height:20px;border-radius:50%;display:block}#dt.open button[aria-pressed=true] i{box-shadow:0 0 0 2px #10171d,0 0 0 4px #fff}#dt.open button:has(i)[aria-pressed=true]{background:none}
 #hint{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:#ffe45c;color:#10171d;font-size:13px;font-weight:600;padding:4px 12px;border-radius:14px;white-space:nowrap;pointer-events:none}
 #msg{z-index:3;position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:#10171de0;color:var(--sub);gap:12px}
@@ -52,19 +52,21 @@ a{color:var(--ink)}
 <div id="first">
 <header><div><small id="nm"></small><div id="px">-</div></div><div><div id="chg"></div><div id="st">연결 중</div></div></header>
 <div class="row" id="tfs" aria-label="봉 간격과 기간"></div>
-<div id="wrap"><canvas id="c" aria-label="캔들 차트와 예상 청산 구간"></canvas><div id="tip"></div><button id="now" class="on" aria-label="최신으로">A</button><div id="hint" hidden></div><div id="dt"></div><div id="msg">불러오는 중</div></div>
+<div id="wrap"><canvas id="c" aria-label="캔들 차트와 예상 청산 구간"></canvas><div id="tip"></div><button id="now" class="on" aria-label="최신으로">A</button><button id="bb" aria-label="볼린저 밴드">B</button><div id="hint" hidden></div><div id="dt"></div><div id="msg">불러오는 중</div></div>
 </div>
 <div class="key"><span class="dn">위 빨강: 숏 청산</span><span class="up">아래 초록: 롱 청산</span><span>오른쪽 막대가 길수록 많음</span></div>
 <h2>방금 터진 청산</h2><div id="liqs"><p style="color:var(--sub)">앱을 켠 뒤 발생한 청산이 여기에 쌓여요</p></div>
 <details><summary>청산 구간 더 보기</summary><div id="zones"></div></details>
 <details><summary>레버리지 고르기</summary><div class="row" id="levs" aria-label="레버리지"></div></details>
-<details><summary>보는 방법</summary><p class="note">위쪽 구간에 닿으면 숏이, 아래쪽 구간에 닿으면 롱이 강제로 정리될 수 있어요. 많이 몰렸다고 가격이 꼭 그쪽으로 가는 건 아니에요.</p><p class="note">한 손가락: 이동(왼쪽 끝까지 가면 지난 차트를 더 불러와요). 두 손가락: 확대. 길게 누른 채 움직이기: 봉마다 가격과 거래량 확인. 오른쪽 가격 끌기: 세로 확대. 한 번 탭: 가격 확인. 1일과 1주 차트의 청산 구간은 최근 약 80일치로 계산해요. Vol 막대가 밝은 초록이고 x3.0처럼 숫자가 붙으면 직전 70개 봉 평균보다 3배 이상 터진 봉이에요. 봉은 바이낸스처럼 초록이 상승, 빨강이 하락이에요. 두 번 탭: 처음 화면.</p><p class="note">그리기: 오른쪽 아래 연필을 누르고 도구를 고른 뒤, 시작점에서 끝점까지 끌어 주세요. 자석이 노란색이면 가까운 고점과 저점에 저절로 붙어요. 그린 선을 누르면 끝점을 끌어 옮기거나 색을 바꾸고 지울 수 있어요. 그리는 중에 차트를 옮기려면 두 손가락을 쓰세요. 선은 이 폰에 저장되고, 거래량 탭의 작은 차트에도 똑같이 나와요.</p></details>
+<details><summary>보는 방법</summary><p class="note">위쪽 구간에 닿으면 숏이, 아래쪽 구간에 닿으면 롱이 강제로 정리될 수 있어요. 많이 몰렸다고 가격이 꼭 그쪽으로 가는 건 아니에요.</p><p class="note">한 손가락: 이동(왼쪽 끝까지 가면 지난 차트를 더 불러와요). 두 손가락: 확대. 길게 누른 채 움직이기: 봉마다 가격과 거래량 확인. 오른쪽 가격 끌기: 세로 확대. 한 번 탭: 가격 확인. 1일과 1주 차트의 청산 구간은 최근 약 80일치로 계산해요. Vol 막대가 밝은 초록이고 x3.0처럼 숫자가 붙으면 직전 70개 봉 평균보다 3배 이상 터진 봉이에요. 봉은 바이낸스처럼 초록이 상승, 빨강이 하락이에요. 두 번 탭: 처음 화면.</p><p class="note">B: 볼린저 밴드를 켜고 꺼요. A: 최신으로 돌아와요.</p><p class="note">그리기: 오른쪽 아래 연필을 누르고 도구를 고른 뒤, 시작점에서 끝점까지 끌어 주세요. 자석이 노란색이면 가까운 고점과 저점에 저절로 붙어요. 그린 선을 누르면 끝점을 끌어 옮기거나 색을 바꾸고 지울 수 있어요. 그리는 중에 차트를 옮기려면 두 손가락을 쓰세요. 선은 이 폰에 저장되고, 거래량 탭의 작은 차트에도 똑같이 나와요.</p></details>
 <a class="cg" href="https://coinank.com/chart/derivatives/liq-heat-map/btcusdt/1d" target="_blank" rel="noopener">코인앵크(CoinAnk) 원본 청산맵 열기</a>
 <p class="note" id="src"></p>
 </main>
 <script>{
 const $=i=>document.getElementById(i),API='https://fapi.binance.com',COINS=['BTC','ETH','ZEC'],GOODS=['XAU','XAG','BZ','CL'],SYMS=[...COINS,'QQQ','ANT','SOXL','XAU','SNDK','NVDA','XAG','MU','KORU','SKHYNIX','MSTR','BZ','SPCX','CL','INTC','AMD','TSLA','META','GOOGL','AMZN','ORCL'];
-const TF={'5m':['5분',3e5,.018],'15m':['15분',9e5,.026],'1h':['1시간',36e5,.045],'4h':['4시간',144e5,.09],'1d':['1일',864e5,0,'1d',365],'1w':['1주',6048e5,0,'1w',200]},IV=t=>TF[t][3]||t,CNT=t=>TF[t][4]||499,LONG_TF=t=>t==='1d'||t==='1w',view=()=>({n:88,off:0,y:null});
+const TF={'5m':['5분',3e5,.018],'15m':['15분',9e5,.026],'1h':['1시간',36e5,.045],'4h':['4시간',144e5,.09],'1d':['1일',864e5,0,'1d',365],'1w':['1주',6048e5,0,'1w',200],'1M':['1달',26298e5,0,'1M',200]},IV=t=>TF[t][3]||t,CNT=t=>TF[t][4]||499,LONG_TF=t=>t==='1d'||t==='1w'||t==='1M',
+/* 달마다 길이가 달라서 월봉은 달력으로 계산 */
+mon=t=>{const d=new Date(t);return d.getUTCFullYear()*12+d.getUTCMonth()},nxt=(t,n=1)=>tf==='1M'?Date.UTC(Math.floor((mon(t)+n)/12),(mon(t)+n)%12):t+n*TF[tf][1],ago=(t,b)=>tf==='1M'?mon(t)-mon(b):Math.floor((t-b)/TF[tf][1]),view=()=>({n:88,off:0,y:null});
 /* 코인과 원자재는 100배까지, 주식은 25배까지로 계산 */
 const HI=[[100,.2],[50,.3],[25,.3],[10,.2]],LO=[[25,.2],[20,.3],[10,.3],[5,.2]];
 let mem={};try{mem=JSON.parse(localStorage.btcliq||'{}')}catch(e){}
@@ -110,13 +112,16 @@ function zones(){
 const AX=60,PF=58,TB=22,VH=150,LEN=70;
 /* 거래량 알람과 같은 기준: 직전 70개 봉 평균 대비 배수, 진행 중인 봉은 시간에 맞춰 환산 */
 let MU=[];
-const ratio=(i,t)=>{if(i<LEN||!t)return 0;const p=i===K.length-1?Math.min(1,Math.max(.2,(Date.now()-K[i].t)/TF[tf][1])):1;return K[i].v/(t/LEN)/p},
+const ratio=(i,t)=>{if(i<LEN||!t)return 0;const p=i===K.length-1?Math.min(1,Math.max(.2,(Date.now()-K[i].t)/(nxt(K[i].t)-K[i].t))):1;return K[i].v/(t/LEN)/p},
 allMult=()=>{MU=new Array(K.length).fill(0);let t=0;for(let i=0;i<K.length;i++){MU[i]=ratio(i,t);t+=K[i].v;if(i>=LEN)t-=K[i-LEN].v}},
 lastMult=()=>{const n=K.length-1;let t=0;for(let j=Math.max(0,n-LEN);j<n;j++)t+=K[j].v;MU[n]=ratio(n,t)},mult=i=>MU[i]||0;
 const big=v=>v>=1e9?(v/1e9).toFixed(2)+'B':v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e3?(v/1e3).toFixed(2)+'K':v.toFixed(2);
+let bbOn=false;try{bbOn=localStorage.bigbb==='1'}catch(e){}
+/* 볼린저 밴드: 20봉 평균과 표준편차 2배 */
+const band=i=>{if(i<19)return null;let m=0,d=0;for(let j=i-19;j<=i;j++)m+=K[j].c;m/=20;for(let j=i-19;j<=i;j++)d+=(K[j].c-m)**2;d=2*Math.sqrt(d/20);return[m,m+d,m-d]};
 let ys=null,moving=false;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function geo(){const W=$('wrap').clientWidth,H=$('wrap').clientHeight,pw=W-AX,cw=(pw-PF)/V.n,ph=H-TB-VH,N=K.length,end=N-V.off;
-  let y=V.y;if(!y){let a=Infinity,b=0;for(let i=Math.max(0,Math.floor(end-V.n));i<Math.min(N,Math.ceil(end));i++){a=Math.min(a,K[i].l);b=Math.max(b,K[i].h)}
+  let y=V.y;if(!y){let a=Infinity,b=0;for(let i=Math.max(0,Math.floor(end-V.n));i<Math.min(N,Math.ceil(end));i++){a=Math.min(a,K[i].l);b=Math.max(b,K[i].h);const q=bbOn&&band(i);if(q){a=Math.min(a,Math.max(0,q[2]));b=Math.max(b,q[1])}}
     /* 세로는 보이는 캔들에 꽉 차게 */const m=(b-a)*.065||b*.001,g=[a-m,b+m];moving=false;if(!ys||still)ys=g;else{const w=g[1]-g[0],d=Math.max(Math.abs(g[0]-ys[0]),Math.abs(g[1]-ys[1]))/w;if(d<.002)ys=g;else moving=true}y=ys;ys.goal=g}else{ys=y;moving=false}
   return{W,H,pw,cw,ph,N,end,y,X:i=>(i-(end-V.n))*cw,Y:p=>(y[1]-p)/(y[1]-y[0])*ph,P:v=>y[1]-v/ph*(y[1]-y[0])}}
 const draw=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(!V.y&&ys&&ys.goal&&moving){const g=ys.goal;ys=[ys[0]+(g[0]-ys[0])*.22,ys[1]+(g[1]-ys[1])*.22]}paint();$('now').className=Math.abs(V.off)>2||V.y?'':'on';if(moving)draw()})};
@@ -133,6 +138,7 @@ function paint(){
   /* 화면의 점(픽셀)에 딱 맞춰서 그림: 아무리 축소해도 봉이 번지거나 끊기지 않음 */
   const pix=(v,w)=>Math.round(v*r)-(w>>1),bar1=(m,w,t,b)=>{const q=Math.round(t*r);x.fillRect(pix(m,w)/r,q/r,w/r,Math.max(1,Math.round(b*r)-q)/r)};
   for(let i=a;i<R1;i++){const k=K[i],m=X(i)+cw/2,t=Y(Math.max(k.o,k.c)),b=Y(Math.min(k.o,k.c));x.fillStyle=k.c>=k.o?'#2ebd85':'#f6465d';bar1(m,one,Y(k.h),Y(k.l));bar1(m,bd,t,Math.max(b,t+Math.min(1,cw)))}
+  if(bbOn){const q=[];for(let i=a;i<R1;i++){const v=band(i);if(v)q.push([X(i)+cw/2,v])}x.lineWidth=1.1;x.lineJoin='round';for(const[j,c]of[[1,'#f6465db8'],[2,'#4fb3d9b8'],[0,'#ffa94dc8']]){x.strokeStyle=c;x.beginPath();q.forEach((v,i)=>x[i?'lineTo':'moveTo'](v[0],Y(v[1][j])));x.stroke()}}
   /* 오른쪽 청산맵 막대 */
   const px=K[N-1].c;x.fillStyle=V.off>.5?'#10171d40':'#10171db8';x.fillRect(pw-PF,0,PF,ph);let mx=0;const rows=new Float64Array(Math.ceil(ph/3)+1);
   for(let b=0;b<G.B;b++){const q=Math.floor(Y(G.lo+(b+.5)*G.step)/3);if(q>=0&&q<rows.length)rows[q]+=G.live[b]}
@@ -162,15 +168,15 @@ function paint(){
   x.font='12px -apple-system,"Noto Sans CJK KR",sans-serif';x.textBaseline='middle';x.fillStyle='#9aa3b8';
   for(let p=Math.ceil(g.y[0]/st)*st;p<g.y[1];p+=st){const v=Y(p);if(v>8&&v<ph-6&&(v<yp-16||v>yp+31))x.fillText(f0(p),pw+5,v)}
   const tag=(v,s,b,f)=>{v=Math.max(9,Math.min(ph-9,v));x.fillStyle=b;x.fillRect(pw,v-9,AX,18);x.fillStyle=f;x.fillText(s,pw+5,v)};
-  {const s=Math.max(0,Math.floor((K[N-1].t+TF[tf][1]-Date.now())/1e3)),h=Math.floor(s/3600),z=v=>String(v).padStart(2,'0'),left=h>23?`${Math.floor(h/24)}일${h%24}시`:h?`${h}:${z(Math.floor(s%3600/60))}:${z(s%60)}`:`${z(Math.floor(s/60))}:${z(s%60)}`,v=Math.max(9,Math.min(ph-24,yp));
+  {const s=Math.max(0,Math.floor((nxt(K[N-1].t)-Date.now())/1e3)),h=Math.floor(s/3600),z=v=>String(v).padStart(2,'0'),left=h>23?`${Math.floor(h/24)}일 ${h%24}시간`:h?`${h}:${z(Math.floor(s%3600/60))}:${z(s%60)}`:`${z(Math.floor(s/60))}:${z(s%60)}`,v=Math.max(9,Math.min(ph-24,yp));
   x.fillStyle=K[N-1].c>=K[N-1].o?'#1c7a57':'#a83245';x.fillRect(pw,v-9,AX,32);x.fillStyle='#fff';x.font='600 12px '+FT;x.fillText(f0(px),pw+5,v);x.font='11px '+FT;x.fillText(left,pw+5,v+14);x.font='12px '+FT}
   for(const d of mine())if(d.k==='h'||d===sel&&d.k!=='fib')for(const p of d===pend&&!dg?.moved?d.p.slice(0,1):d.p){const v=Y(p[1]);if(v>=0&&v<=ph)tag(v,f0(p[1]),d.k==='range'?'#4a5474':d.c,d.k==='range'?'#fff':'#10171d')}if(cross){const v=Math.max(9,Math.min(ph-24,cross[1]-7)),p=g.P(cross[1]),d=(p/px-1)*100;x.fillStyle='#e8eef3';x.fillRect(pw,v-9,AX,32);x.fillStyle='#10171d';x.font='700 12px '+FT;x.fillText(f0(p),pw+5,v);x.font='700 11px '+FT;x.fillText((d>0?'+':'')+d.toFixed(2)+'%',pw+5,v+14);x.font='12px '+FT}
   x.fillStyle='#9aa3b8';x.textAlign='center';
-  for(let i=Math.ceil(a/every)*every;i<N;i+=every){const m=X(i)+cw/2;if(m<30||m>pw-30)continue;const t=new Date(K[i].t),z=v=>String(v).padStart(2,'0');x.fillText(tf==='1w'?`${String(t.getFullYear()).slice(2)}/${t.getMonth()+1}/${t.getDate()}`:tf==='1d'?`${t.getMonth()+1}/${t.getDate()}`:tf==='4h'||tf==='1h'?`${t.getMonth()+1}/${t.getDate()} ${z(t.getHours())}시`:`${z(t.getHours())}:${z(t.getMinutes())}`,m,H-TB/2)}
-  if(cross){const t=new Date(vk.t),z=v=>String(v).padStart(2,'0'),s=LONG_TF(tf)?`${t.getFullYear()}/${t.getMonth()+1}/${t.getDate()}`:`${t.getMonth()+1}/${t.getDate()} ${z(t.getHours())}:${z(t.getMinutes())}`;x.font='700 12px '+FT;const w=x.measureText(s).width+14,l=Math.max(0,Math.min(pw-w,cm-w/2));x.fillStyle='#e8eef3';x.fillRect(l,vb+2,w,TB-4);x.fillStyle='#10171d';x.fillText(s,l+w/2,H-TB/2)}
+  for(let i=Math.ceil(a/every)*every;i<N;i+=every){const m=X(i)+cw/2;if(m<30||m>pw-30)continue;const t=new Date(K[i].t),z=v=>String(v).padStart(2,'0');x.fillText(tf==='1M'?`${t.getFullYear()}/${t.getMonth()+1}`:tf==='1w'?`${String(t.getFullYear()).slice(2)}/${t.getMonth()+1}/${t.getDate()}`:tf==='1d'?`${t.getMonth()+1}/${t.getDate()}`:tf==='4h'||tf==='1h'?`${t.getMonth()+1}/${t.getDate()} ${z(t.getHours())}시`:`${z(t.getHours())}:${z(t.getMinutes())}`,m,H-TB/2)}
+  if(cross){const t=new Date(vk.t),z=v=>String(v).padStart(2,'0'),s=tf==='1M'?`${t.getFullYear()}/${t.getMonth()+1}`:LONG_TF(tf)?`${t.getFullYear()}/${t.getMonth()+1}/${t.getDate()}`:`${t.getMonth()+1}/${t.getDate()} ${z(t.getHours())}:${z(t.getMinutes())}`;x.font='700 12px '+FT;const w=x.measureText(s).width+14,l=Math.max(0,Math.min(pw-w,cm-w/2));x.fillStyle='#e8eef3';x.fillRect(l,vb+2,w,TB-4);x.fillStyle='#10171d';x.fillText(s,l+w/2,H-TB/2)}
   x.textAlign='start';
   const i=cross?Math.max(0,Math.min(N-1,Math.floor(cross[0]/cw+end-V.n))):-1;
-  if(cross){const k=K[i],p=g.P(cross[1]),t=new Date(k.t);$('tip').innerHTML=`${t.toLocaleString('ko-KR',LONG_TF(tf)?{year:'2-digit',month:'numeric',day:'numeric'}:{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})}<br>시 ${f0(k.o)} 고 ${f0(k.h)}<br>저 ${f0(k.l)} 종 ${f0(k.c)}<br>이 봉 <span class="${k.c>=k.o?'up':'dn'}">${k.c>=k.o?'+':''}${((k.c/k.o-1)*100).toFixed(2)}%</span><br>선택 ${f0(p)} (${p>=px?'+':''}${((p/px-1)*100).toFixed(2)}%)`}
+  if(cross){const k=K[i],p=g.P(cross[1]),t=new Date(k.t);$('tip').innerHTML=`${t.toLocaleString('ko-KR',tf==='1M'?{year:'numeric',month:'long'}:LONG_TF(tf)?{year:'2-digit',month:'numeric',day:'numeric'}:{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})}<br>시 ${f0(k.o)} 고 ${f0(k.h)}<br>저 ${f0(k.l)} 종 ${f0(k.c)}<br>이 봉 <span class="${k.c>=k.o?'up':'dn'}">${k.c>=k.o?'+':''}${((k.c/k.o-1)*100).toFixed(2)}%</span><br>선택 ${f0(p)} (${p>=px?'+':''}${((p/px-1)*100).toFixed(2)}%)`}
   lens(x,g,r);$('tip').hidden=!cross;if(cross){const left=cross[0]<pw/2;$('tip').style.left=left?'auto':'8px';$('tip').style.right=left?AX+PF+6+'px':'auto'}}
 function head(){const p=K[K.length-1].c;$('px').textContent=f1(p);if(day){const d=(p/day-1)*100;$('chg').textContent=(d>=0?'+':'')+d.toFixed(2)+'%';$('chg').className=d>=0?'up':'dn'}}
 
@@ -201,7 +207,7 @@ function open(){if(ws){ws.onclose=ws.onmessage=null;ws.close(1000,'')}
   const w=ws=new WebSocket(`wss://fstream.binance.com/market/stream?streams=${S().toLowerCase()}@kline_${IV(tf)}/${S().toLowerCase()}@forceOrder`);lastMsg=Date.now();w.onopen=()=>{if(w===ws)$('st').textContent='실시간'};
   w.onmessage=e=>{let m;try{m=JSON.parse(e.data).data}catch(_){return}if(!m)return;lastMsg=Date.now();$('st').textContent='실시간';
     if(m.e==='kline'&&m.k.i===IV(tf)){const k=m.k,n={t:k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c,q:+k.q,b:+k.Q,v:+k.v},L=K[K.length-1];
-      if(n.t===L.t)K[K.length-1]=n;else if(n.t>L.t){if(n.t-L.t>TF[tf][1]){load(false);return}K.push(n);if(K.length>1500)K.shift();if(V.off>.5)V.off++;setTimeout(()=>{if(ws)load(false)},20000);calc()}
+      if(n.t===L.t)K[K.length-1]=n;else if(n.t>L.t){if(n.t>nxt(L.t)){load(false);return}K.push(n);if(K.length>1500)K.shift();if(V.off>.5)V.off++;setTimeout(()=>{if(ws)load(false)},20000);calc()}
       head();if(Date.now()-lastCalc>(K.length>600?9000:4000)&&!P.size&&!fling)calc();else{lastMult();draw()}}
     if(m.e==='forceOrder'){const o=m.o,p=+o.ap||+o.p;liqs.unshift({t:+o.T,p,v:p*(+o.z||+o.q),long:o.S==='SELL'});liqs.length=Math.min(liqs.length,5);
       $('liqs').innerHTML=liqs.slice(0,5).map(l=>`<p><span class="${l.long?'up':'dn'}">${l.long?'롱':'숏'} 청산</span><span>${f0(l.p)}</span><b>${usd(l.v)}</b><span style="color:var(--sub)">${new Date(l.t).toLocaleTimeString('en-GB')}</span></p>`).join('')}};
@@ -243,8 +249,8 @@ try{const j=JSON.parse(localStorage.lines||'{}');for(const s in j)if(Array.isArr
 const mine=()=>DR[sym]||(DR[sym]=[]),keep=()=>{try{localStorage.lines=JSON.stringify(Object.fromEntries(Object.entries(DR).map(([s,l])=>[s,l.filter(d=>d!==pend)]).filter(([,l])=>l.length)));if(parent!==window)parent.postMessage('lines',location.origin)}catch(e){}},
 mark=()=>{undo.push(JSON.stringify(mine().filter(d=>d!==pend)));if(undo.length>40)undo.shift()},back=()=>{const u=undo.pop();if(u!==undefined)DR[sym]=JSON.parse(u);sel=pend=dg=null;keep()};
 /* 시간과 봉 번호 바꾸기. 아직 없는 앞쪽(미래)과 덜 불러온 지난 쪽도 계산 */
-const idx=t=>{const N=K.length,d=TF[tf][1];if(t<K[0].t)return Math.floor((t-K[0].t)/d);if(t>=K[N-1].t)return N-1+Math.floor((t-K[N-1].t)/d);let a=0,b=N-1;while(a<b){const m=(a+b+1)>>1;if(K[m].t<=t)a=m;else b=m-1}return a},
-tm=i=>{const N=K.length,d=TF[tf][1];return i<0?K[0].t+i*d:i>=N?K[N-1].t+(i-N+1)*d:K[i].t},xy=(p,g)=>[g.X(idx(p[0]))+g.cw/2,g.Y(p[1])];
+const idx=t=>{const N=K.length;if(t<K[0].t)return ago(t,K[0].t);if(t>=K[N-1].t)return N-1+ago(t,K[N-1].t);let a=0,b=N-1;while(a<b){const m=(a+b+1)>>1;if(K[m].t<=t)a=m;else b=m-1}return a},
+tm=i=>{const N=K.length;return i<0?nxt(K[0].t,i):i>=N?nxt(K[N-1].t,i-N+1):K[i].t},xy=(p,g)=>[g.X(idx(p[0]))+g.cw/2,g.Y(p[1])];
 /* 자석: 손가락 근처의 꺾인 고점과 저점을 먼저 찾고, 없으면 바로 옆 봉의 고점이나 저점에 붙음 */
 function snap(b,g){const at=Math.floor(b[0]/g.cw+g.end-V.n);snapd=null;if(mag){const N=K.length,w=Math.min(40,Math.ceil(30/g.cw));let best=null;
 for(let i=Math.max(0,at-w);i<=Math.min(N-1,at+w);i++)for(const q of['h','l']){const v=K[i][q],up=q==='h',a=K[i-1]?.[q],z=K[i+1]?.[q],piv=(a===undefined||(up?v>=a:v<=a))&&(z===undefined||(up?v>=z:v<=z)),d=Math.hypot(g.X(i)+g.cw/2-b[0],g.Y(v)-b[1]);if(d<(piv?30:13)&&(!best||d-(piv?8:0)<best.s))best={s:d-(piv?8:0),i,v,up}}
@@ -314,7 +320,7 @@ const pos=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.client
 const zoom=(f,mx)=>{const g=geo(),r=1-mx/(g.pw-PF),o=V.n;V.n=Math.max(20,Math.min(K.length,260,V.n*f));if(Math.abs(V.off)>2)V.off+=(o-V.n)*r;clamp();more();draw()};
 const stop=()=>{cancelAnimationFrame(fling);fling=0},home=()=>{stop();V=view();V.n=Math.min(V.n,Math.max(20,K.length));cross=null;draw()};
 const aim=b=>{const g=geo();cross=[Math.max(0,Math.min(g.pw-1,b[0])),Math.max(0,Math.min(g.ph-1,b[1]))];draw()};
-$('now').onclick=home;
+$('now').onclick=home;$('bb').className=bbOn?'on':'';$('bb').onclick=()=>{bbOn=!bbOn;try{localStorage.bigbb=bbOn?'1':'0'}catch(e){}$('bb').className=bbOn?'on':'';$('bb').setAttribute('aria-pressed',bbOn);draw()};
 c.onpointerdown=e=>{if(!K.length)return;if(e.isPrimary)P.clear();try{c.setPointerCapture(e.pointerId)}catch(_){}const b=pos(e);P.set(e.pointerId,b);pin=0;clearTimeout(hold);
   if(P.size===1&&begin(b)){stop();mode='draw';moved=1;return}
   if(mode==='draw')finish(false);
