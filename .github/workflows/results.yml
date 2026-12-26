@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: 자료를 잘 읽는지 점검
         if: github.event_name != 'schedule'
         run: python3 .github/scripts/results.py check

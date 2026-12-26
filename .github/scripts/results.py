@@ -275,27 +275,30 @@ def run():
 
 def check():
     """이미 저장된 결과를 자료에서 다시 읽어 비교하고, 출처마다 되는지 알림으로 남김"""
-    old = load()[1]["results"]
+    old, out = load()[1]["results"], {}
     for r in old:
-        if r[1] not in AUTO:
+        if r[1] not in AUTO or r[1] in out:
             continue
         day = datetime.fromtimestamp(r[0] / 1000, NY)
-        outs = []
         if r[1] in NEED:
-            for i, src in ((0, "BLS" if SERIES[NEED[r[1]][0]][1] else "FRED"), (1, "FRED")):
-                if i and not SERIES[NEED[r[1]][0]][1]:
-                    continue
-                outs.append((src, stats(r[1], months(r[2], day), i)))
-        elif r[1] == "FOMC":
-            outs.append(("FED", fomc_safe(day)))
+            two = SERIES[NEED[r[1]][0]][1]
+            out[r[1]] = {src: stats(r[1], months(r[2], day), i) for i, src in enumerate(("BLS", "FRED") if two else ("FRED",))}
         else:
-            outs.append(("ISM", ism(r[1], months(r[2], day))))
-        for src, v in outs:
-            print(f"::notice title={r[1]} {src}::{json.dumps(v, ensure_ascii=False)}", flush=True)
+            out[r[1]] = fomc_safe(day) if r[1] == "FOMC" else ism(r[1], months(r[2], day))
     try:
-        print("::notice title=GDP FRED::" + json.dumps(gdp([]), ensure_ascii=False))
+        out["GDP"] = gdp([])
     except Exception as e:
-        print("::notice title=GDP FRED::", e)
+        out["GDP"] = str(e)
+    diag = []
+    for u in ("https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/pmi/november/", "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/services/november/", "https://www.prnewswire.com/news/institute-for-supply-management/", "https://www.prnewswire.com/rss/news-releases-list.rss"):
+        try:
+            t = text(u); k = [m.start() for m in re.finditer("PMI", t)]
+            diag.append(f"{u[-40:]} {len(t)} {len(k)} | " + " || ".join(t[max(0, x - 60):x + 90] for x in k[:5]))
+        except Exception as e:
+            diag.append(f"{u[-40:]} {e}")
+    print("::warning title=diag::" + " ##### ".join(diag)[:3500])
+    for code, v in out.items():  # 알림은 한 번에 10개까지만 남음
+        print(f"::notice title={code}::{json.dumps(v, ensure_ascii=False)}", flush=True)
 
 
 if __name__ == "__main__":
