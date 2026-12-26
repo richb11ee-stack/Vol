@@ -280,9 +280,10 @@ def check():
         out["GDP"] = gdp([])
     except Exception as e:
         out["GDP"] = str(e)
-    out["저장 권한"] = "됨" if git("push", "--dry-run", "origin", "HEAD:refs/heads/permission-check").returncode == 0 else "안 됨"
     for code, v in out.items():  # 알림은 한 번에 10개까지만 남음
         print(f"::notice title={code}::{json.dumps(v, ensure_ascii=False)}", flush=True)
+    if git("push", "--dry-run", "origin", "HEAD:refs/heads/permission-check").returncode:
+        sys.exit("results.json을 저장할 권한이 없음")
 
 
 if __name__ == "__main__":
