@@ -64,13 +64,13 @@ a{color:var(--ink)}
 </main>
 <script>{
 const $=i=>document.getElementById(i),API='https://fapi.binance.com',COINS=['BTC','ETH','ZEC'],GOODS=['XAU','XAG','BZ','CL'],SYMS=[...COINS,'QQQ','ANT','SOXL','XAU','SNDK','NVDA','XAG','MU','KORU','SKHYNIX','MSTR','BZ','SPCX','CL','INTC','AMD','TSLA','META','GOOGL','AMZN','ORCL'];
-const TF={'5m':['5분',3e5,.018],'15m':['15분',9e5,.026],'1h':['1시간',36e5,.045],'4h':['4시간',144e5,.09],'1d':['1일',864e5,0,'1d',365],'1w':['1주',6048e5,0,'1w',200]},IV=t=>TF[t][3]||t,CNT=t=>TF[t][4]||499,LONG_TF=t=>t==='1d'||t==='1w',view=()=>({n:50,off:0,y:null});
+const TF={'5m':['5분',3e5,.018],'15m':['15분',9e5,.026],'1h':['1시간',36e5,.045],'4h':['4시간',144e5,.09],'1d':['1일',864e5,0,'1d',365],'1w':['1주',6048e5,0,'1w',200]},IV=t=>TF[t][3]||t,CNT=t=>TF[t][4]||499,LONG_TF=t=>t==='1d'||t==='1w',view=()=>({n:88,off:0,y:null});
 /* 코인과 원자재는 100배까지, 주식은 25배까지로 계산 */
 const HI=[[100,.2],[50,.3],[25,.3],[10,.2]],LO=[[25,.2],[20,.3],[10,.3],[5,.2]];
 let mem={};try{mem=JSON.parse(localStorage.btcliq||'{}')}catch(e){}
 let tf=TF[mem.tf]?mem.tf:'15m',sym=SYMS.includes(mem.sym)?mem.sym:'BTC',off=new Set();
 const S=()=>sym+'USDT',stock=()=>!COINS.includes(sym)&&!GOODS.includes(sym),LEV=()=>stock()?LO:HI,on={has:l=>!off.has(l)};
-let dec=0;const setDec=p=>{dec=p>=1e4?0:p>=1e3?1:p>=1?2:4};
+let dec=0;const setDec=p=>{dec=p>=1e4?0:p>=1?2:4};
 let K=[],OI=new Map(),BK=null,lastLoad=0,liqs=[],G=null,Z=[],V=view(),cross=null,ws,gen=0,raf=0,lastCalc=0,lastMsg=0,day=null;
 const save=()=>{try{localStorage.btcliq=JSON.stringify({tf,sym})}catch(e){}};
 const fx=(v,d)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}),f0=v=>fx(v,dec),f1=v=>fx(v,Math.max(1,dec));
@@ -107,7 +107,7 @@ function zones(){
   h=(a,c)=>a.map(([p,v])=>`<div class="z"><b>${f0(p)}</b><span class="${c}">${p>px?'+':''}${((p/px-1)*100).toFixed(2)}%</span><i style="width:${Math.max(3,v/mx*100)}%;background:var(--${c})"></i></div>`).join('');
   $('zones').innerHTML=(h(u,'dn')||'<p class="note">위쪽에 남은 구간이 없어요</p>')+`<div class="now">위: 숏 청산 / 현재가 ${f0(px)} / 아래: 롱 청산</div>`+(h(d,'up')||'<p class="note">아래쪽에 남은 구간이 없어요</p>')}
 
-const AX=56,PF=58,TB=22,VH=150,LEN=70;
+const AX=60,PF=58,TB=22,VH=150,LEN=70;
 /* 거래량 알람과 같은 기준: 직전 70개 봉 평균 대비 배수, 진행 중인 봉은 시간에 맞춰 환산 */
 let MU=[];
 const ratio=(i,t)=>{if(i<LEN||!t)return 0;const p=i===K.length-1?Math.min(1,Math.max(.2,(Date.now()-K[i].t)/TF[tf][1])):1;return K[i].v/(t/LEN)/p},
@@ -117,7 +117,7 @@ const big=v=>v>=1e9?(v/1e9).toFixed(2)+'B':v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e3?
 let ys=null,moving=false;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function geo(){const W=$('wrap').clientWidth,H=$('wrap').clientHeight,pw=W-AX,cw=(pw-PF)/V.n,ph=H-TB-VH,N=K.length,end=N-V.off;
   let y=V.y;if(!y){let a=Infinity,b=0;for(let i=Math.max(0,Math.floor(end-V.n));i<Math.min(N,Math.ceil(end));i++){a=Math.min(a,K[i].l);b=Math.max(b,K[i].h)}
-    const c=K[N-1].c,r=RR();if(V.off<V.n){a=Math.min(a,c*(1-r));b=Math.max(b,c*(1+r))}const m=(b-a)*.03,g=[a-m,b+m];moving=false;if(!ys||still)ys=g;else{const w=g[1]-g[0],d=Math.max(Math.abs(g[0]-ys[0]),Math.abs(g[1]-ys[1]))/w;if(d<.002)ys=g;else moving=true}y=ys;ys.goal=g}else{ys=y;moving=false}
+    /* 세로는 보이는 캔들에 꽉 차게 */const m=(b-a)*.065||b*.001,g=[a-m,b+m];moving=false;if(!ys||still)ys=g;else{const w=g[1]-g[0],d=Math.max(Math.abs(g[0]-ys[0]),Math.abs(g[1]-ys[1]))/w;if(d<.002)ys=g;else moving=true}y=ys;ys.goal=g}else{ys=y;moving=false}
   return{W,H,pw,cw,ph,N,end,y,X:i=>(i-(end-V.n))*cw,Y:p=>(y[1]-p)/(y[1]-y[0])*ph,P:v=>y[1]-v/ph*(y[1]-y[0])}}
 const draw=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(!V.y&&ys&&ys.goal&&moving){const g=ys.goal;ys=[ys[0]+(g[0]-ys[0])*.22,ys[1]+(g[1]-ys[1])*.22]}paint();$('now').className=Math.abs(V.off)>2||V.y?'':'on';if(moving)draw()})};
 function paint(){
@@ -127,7 +127,7 @@ function paint(){
   x.save();x.beginPath();x.rect(0,0,pw,ph);x.clip();x.imageSmoothingEnabled=false;
   const a=Math.max(0,Math.floor(end-V.n)),one=cw*r<7?1:Math.max(1,Math.round(r)),bd=(w=>w-one&1?w+1<=cw*r+.3?w+1:w-1:w)(Math.max(one,Math.round(cw*r*.78))),R1=Math.min(N,Math.ceil(end+PF/cw)+1);
   /* 눈금선 */
-  const sp=g.y[1]-g.y[0],raw=sp/7,e10=10**Math.floor(Math.log10(raw)),st=[1,2,5,10].map(m=>m*e10).find(v=>v>=raw),every=Math.max(1,Math.ceil(76/cw)),hair=v=>(Math.round(v*r)+.5)/r;
+  const sp=g.y[1]-g.y[0],raw=sp/6.5,e10=10**Math.floor(Math.log10(raw)),st=[1,2,5,10].map(m=>m*e10).sort((a,b)=>Math.abs(Math.log(a/raw))-Math.abs(Math.log(b/raw)))[0],every=Math.max(1,Math.ceil(76/cw)),hair=v=>(Math.round(v*r)+.5)/r;
   x.strokeStyle='#ffffff12';x.lineWidth=1/r;x.beginPath();for(let p=Math.ceil(g.y[0]/st)*st;p<g.y[1];p+=st){const v=hair(Y(p));x.moveTo(0,v);x.lineTo(pw,v)}for(let i=Math.ceil(a/every)*every;i<N;i+=every){const m=hair(X(i)+cw/2);x.moveTo(m,0);x.lineTo(m,ph)}x.stroke();
   x.setLineDash([4,3]);x.strokeStyle='#ffffffb0';x.lineWidth=1;x.beginPath();x.moveTo(0,Y(K[N-1].c));x.lineTo(pw-PF,Y(K[N-1].c));x.stroke();x.setLineDash([]);
   /* 화면의 점(픽셀)에 딱 맞춰서 그림: 아무리 축소해도 봉이 번지거나 끊기지 않음 */
