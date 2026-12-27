@@ -166,7 +166,10 @@ function paintAll(){
   {x.restore();x.save();x.beginPath();for(let i=Math.ceil(a/every)*every;i<N;i+=every){const m=hair(X(i)+cw/2);if(m<pw){x.moveTo(m,ph);x.lineTo(m,H-TB)}}for(const v of[H-TB,...RH?[H-TB-RH]:[],...VH>=128?[(ph+24+H-TB-RH)/2]:[]]){const q=hair(v);x.moveTo(0,q);x.lineTo(pw,q)}x.strokeStyle='#ffffff12';x.lineWidth=1/r;x.stroke();x.beginPath();x.rect(0,0,pw,ph);x.clip();x.imageSmoothingEnabled=false}
   /* 오른쪽 청산맵 막대: 봉 뒤에 그려서 봉 색을 덮지 않음. 봉이 이 자리까지 들어오면 막대를 옅게 */
   const px=REAL.c;x.fillStyle=V.off>.5?'#10171d40':'#10171db8';x.fillRect(pw-PF,0,PF,ph);let mx=0;const rows=new Float64Array(Math.ceil(ph/3)+1);
-  for(let b=0;b<G.B;b++){const q=Math.floor(Y(G.lo+(b+.5)*G.step)/3);if(q>=0&&q<rows.length)rows[q]+=G.live[b]}
+  /* 가격 한 칸이 막대 한 줄보다 넓게 확대되면 이웃 칸 사이를 이어서 빈 줄 없이 채움. 이미 지나가서 청산된 자리(0)는 그대로 비움 */
+  const bh=Y(G.lo)-Y(G.lo+G.step),Lv=b=>b>=0&&b<G.B?G.live[b]:0;
+  if(bh>=3)for(let q=0;q<rows.length;q++){const f=(g.P(q*3+1.5)-G.lo)/G.step-.5,b=Math.floor(f),t=f-b,m=Lv(b),n=Lv(b+1);if(t<.5?m:n)rows[q]=m&&n?m+(n-m)*t:m||n}
+  else for(let b=0;b<G.B;b++){const v=G.live[b];if(!v)continue;const y0=Y(G.lo+(b+1)*G.step)/3,y1=y0+bh/3;if(y1<=0||y0>=rows.length)continue;const q=Math.floor(y0),k=Math.min(1,(q+1-y0)/(y1-y0));if(q>=0)rows[q]+=v*k;if(q+1<rows.length&&k<1)rows[q+1]+=v*(1-k)}
   for(const v of rows)mx=Math.max(mx,v);const yp=Y(K[N-1].c);
   x.globalAlpha=X(N)>pw-PF+1?.38:1;rows.forEach((v,q)=>{if(!v)return;const w=v/mx*(PF-4);x.fillStyle=q*3<yp?'#f6465d':'#2ebd85';x.fillRect(pw-w,q*3,w,2.4)});x.globalAlpha=1;
   /* 화면의 점(픽셀)에 딱 맞춰서 그림: 아무리 축소해도 봉이 번지거나 끊기지 않음 */
