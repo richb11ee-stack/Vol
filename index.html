@@ -356,6 +356,8 @@ function countdown(t){const q=ny(t),end=HALF.includes(q.d)?780:960,on=!shutDay(q
 return[on?'미장 마감까지':'미장 오픈까지',(d?d+'일 ':'')+z(Math.floor(s%86400/3600))+':'+z(Math.floor(s%3600/60))+':'+z(s%60),on?'#2fdc8c':s<=3600?'#ffc940':'#e8eef3']}
 function market(t){const q=ny(t),why=shutDay(q),end=HALF.includes(q.d)?780:960,left=m=>{const v=Math.max(1,m-q.m),h=Math.floor(v/60);return((h?h+'시간 ':'')+(v%60?v%60+'분':'')).trim()};
 const next=()=>{const v=nextOpen(t);if(v){const o=new Date(v),a=new Date(t),n=Math.round((new Date(o).setHours(0,0,0,0)-a.setHours(0,0,0,0))/864e5);return`${n===0?'오늘':n===1?'내일':'일월화수목금토'[o.getDay()]+'요일'} ${hm(+o)} 오픈`}return''};
+// 데이장: 뉴욕 저녁 8시부터 새벽 4시(한국 겨울 오전 10시~오후 6시). 새벽 4시 이후가 휴장인 날(금요일 밤, 휴일 전날 밤)은 안 열림
+if(q.m>=1200||q.m<240){const eve=q.m>=1200;if(!shutDay(eve?ny(t+(1500-q.m)*6e4):q))return['데이장','#5ec8ff',`프리장까지 ${left(eve?1680:240)}`]}
 if(why)return['미장 휴장','#a7b4be',`${why}, ${next()}`];
 if(q.m>=570&&q.m<end)return['미장 오픈','#2fdc8c',`${end===780?'조기 ':''}마감까지 ${left(end)}`];
 if(q.m>=240&&q.m<570)return['프리장','#ffc940',`미장 오픈까지 ${left(570)}`];
