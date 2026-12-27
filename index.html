@@ -530,7 +530,7 @@ let picked='';const big=s=>{want=s;tab('liq')},pickSee=()=>{for(const e of docum
 function tab(t){shut();if(PC){for(const n of['now','past','cal','liq'])$(n).hidden=false;if(t==='cal'){cal();$('cal').scrollTop=0}if(want)picked=want;pickSee();if(frame)return ok&&tell();return open_()}// 청산맵은 덮어서 보여줌. 뒤 화면까지 숨기면 아이폰이 화면 높이를 작게 잡아 아래가 잘림
 const q=t==='liq';$('liq').hidden=!q;for(const n of['now','past','cal']){$(n).inert=q;if(!q)$(n).hidden=n!==t}for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t===t);document.querySelector('header').inert=q;if(t==='cal')cal();scrollTo(0,0);
 if(frame)return ok&&tell();if(t==='liq')open_()}
-function open_(){frame=document.createElement('iframe');frame.title='청산맵';frame.src='btc.html?v=29'+(PC?'&pc':'');frame.onload=()=>{ok=true;frame.contentDocument?.addEventListener('touchend',wake);tell()};$('liq').append(frame)}
+function open_(){frame=document.createElement('iframe');frame.title='청산맵';frame.src='btc.html?v=30'+(PC?'&pc':'');frame.onload=()=>{ok=true;frame.contentDocument?.addEventListener('touchend',wake);tell()};$('liq').append(frame)}
 $('tabs').onclick=e=>{const t=e.target.dataset.t;if(t)tab(t)};
 $('view').textContent=PC?'📱 폰 화면':'🖥 PC 화면';$('view').onclick=()=>{try{localStorage.setItem('pcview',PC?'0':'1')}catch(e){}location.href=PC?'./':'./?pc'};
 if(PC){tab('liq');$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{});document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'⛶ 전체 화면 끄기':'⛶ 전체 화면'})}
