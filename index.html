@@ -93,8 +93,10 @@ const $=i=>document.getElementById(i),cls=x=>x>=5?'h':x>=3?'w':'',
 put=(id,h)=>{const e=$(id);if(e._h!==h){e._h=h;e.innerHTML=h;if(id==='coins'||id==='stocks')slFix(e)}}, // 바뀐 부분만 다시 그림
 pct=(o,c)=>o?(c/o-1)*100:0,
 swing=k=>Math.max(pct(+k[1],+k[2]),-pct(+k[1],+k[3])), // 봉 시작가에서 위나 아래로 가장 멀리 간 폭(%)
-move=v=>{const t=Math.abs(v).toFixed(2);return `<span class="mv">${t==='0.00'?'보합':v>0?'▲':'▼'} ${t}%</span>`},
-won=p=>{const[a,d='']=String(p).split('.'),z=d.replace(/0+$/,'');return Number(a).toLocaleString('en-US')+(z?'.'+z:'')};
+move=v=>{const t=Math.abs(v).toFixed(2);return `<span class="mv">${t==='0.00'?'보합':v>0?'▲':'▼'} ${t}%</span>`};
+// 종목마다 소수점 자리수를 고정함: 최근 봉들에 나온 가장 긴 자리수. 49,948.0처럼 0으로 끝나도 글자 너비와 차트 숫자가 흔들리지 않게 함
+const DP={},dpOf=r=>{const z=p=>(String(p).split('.')[1]||'').replace(/0+$/,'').length;let d=DP[r.s];if(d===undefined){d=0;for(const b of r.k||[])for(const i of[1,2,3,4])d=Math.max(d,z(b[i]));if(r.k?.length>5)DP[r.s]=d}const n=z(r.price);if(n>d&&n<7){d=n;if(DP[r.s]!==undefined)DP[r.s]=d}return d},
+fixP=r=>(+r.price).toLocaleString('en-US',{minimumFractionDigits:dpOf(r),maximumFractionDigits:dpOf(r)});
 let timer,gen=0,cool=false,beat=Date.now(),all=false,last=[];const cache={};
 
 // 실시간 연결로 받은 봉이 더 새것이면(같은 봉에서 거래량이 더 많으면) 그것을 씀
@@ -235,7 +237,7 @@ return o&&`<svg x="0" y="0" width="${PW}" height="${PH}">${o}</svg>`}
 function inner(r,P){const t=minis[r.s],iv=TF[t][1],W=boxW(),PW=W-RW,N=P.length,end0=P[N-1][0];let o=view[r.s];
 if(o){if(o.off>0)o.off+=Math.round((end0-o.t)/iv);o.t=end0;o.n=Math.min(Math.max(o.n,15),150);o.off=Math.min(Math.max(o.off,-o.n*.6),Math.max(0,N-Math.min(o.n,20)))}
 const n=o?o.n:NB,off=o?o.off:0,end=N-off,start=end-n,w=PW/n,i0=Math.max(0,Math.floor(start)),i1=Math.min(N,Math.ceil(end)),X=j=>(j+.5-start)*w,v=P.slice(i0,i1),
-n1=x=>x.toFixed(1),dp=(won(r.price).split('.')[1]||'').length,f=p=>p.toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp}),
+n1=x=>x.toFixed(1),dp=dpOf(r),f=p=>p.toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp}),
 bb=v.map((_,i)=>{const j=i0+i;if(!bbOn||j<19)return null;let m=0,d=0;for(let q=j-19;q<=j;q++)m+=P[q][4];m/=20;for(let q=j-19;q<=j;q++)d+=(P[q][4]-m)**2;d=2*Math.sqrt(d/20);return[m,m+d,m-d]});
 let hi=-Infinity,lo=Infinity,vm=0,a=0,z=0;v.forEach((b,i)=>{hi=Math.max(hi,b[2],bb[i]?bb[i][1]:0);lo=Math.min(lo,b[3],bb[i]?bb[i][2]:Infinity);vm=Math.max(vm,b[5]);if(b[2]>v[a][2])a=i;if(b[3]<v[z][3])z=i});if(hi===lo){hi*=1.001;lo*=.999}if(yv[r.s])[lo,hi]=yv[r.s];yr[r.s]=[lo,hi];
 const Y=p=>12+(hi-p)/(hi-lo)*(PH-24),lastb=P[N-1],px=lastb[4],yy=Y(px),seen=yy>2&&yy<PH-2,py=Math.min(Math.max(yy,14),PH-16),
@@ -274,7 +276,7 @@ return `<div class="mini"><svg class="cv${cross[r.s]?' hold':''}" width="${W}" h
 // 손가락을 움직이는 동안에는 그 창의 그림만 다시 그림
 // 십자선 옆 + 버튼과, 걸어둔 알람의 종 버튼. 종을 누르면 '삭제'로 바뀌고 한 번 더 누르면 지워짐
 const yAt=(s,p)=>12+(yr[s][1]-p)/(yr[s][1]-yr[s][0])*(PH-24),lastP=s=>LV[s]?+LV[s][4]:+last.find(r=>r.s===s).price,
-pAt=(s,y)=>{const[l,h]=yr[s];return+(h-(y-12)/(PH-24)*(h-l)).toFixed((won(last.find(r=>r.s===s).price).split('.')[1]||'').length)},crossP=s=>pAt(s,cross[s].y);
+pAt=(s,y)=>{const[l,h]=yr[s];return+(h-(y-12)/(PH-24)*(h-l)).toFixed(dpOf(last.find(r=>r.s===s)))},crossP=s=>pAt(s,cross[s].y);
 // 종을 위아래로 끌면 알람 가격이 옮겨짐. 끄는 동안에는 그 알람이 울리지 않고, 손을 떼면 그 가격으로 새로 걸림
 let mv=null,mvEnd=0;
 function bellDown(e){const b=e.target.closest('.bl');if(!b||mv||e.button>0)return;const s=b.closest('[data-s]').dataset.s,a=AL.find(a=>alId(a)===b.dataset.bell);if(!a||delAt===alId(a))return;try{b.setPointerCapture(e.pointerId)}catch(x){}mv={a,s,b,id:e.pointerId,p:a.p,y0:yAt(s,a.p),cy:e.clientY,on:false}}
@@ -369,7 +371,7 @@ if(minis[s]){delete minis[s];reset(s)}else{minis[s]='15m';if(PC)big(s)}saveMini(
 
 const wide=x=>Math.min(x/6*100,100).toFixed(1),bar=r=>`<div class="g"><i style="width:${wide(r.x)}%"></i><i style="width:${wide(r.raw)}%"></i><u style="left:50%"></u><u style="left:83.3%"></u></div>`,
 chg=v=>{const t=Math.abs(v).toFixed(2);return t==='0.00'?'<span class="mv f0">0.00%</span>':`<span class="mv ${v>0?'fu':'fd'}">${v>0?'+':'-'}${t}%</span>`},mx=r=>`<span class="x">${r.x.toFixed(r.x<10?2:1)}<em>배</em></span>`,pair=r=>COINS.includes(r.s)?`<span class="pr2">실제 ${r.raw.toFixed(1)}${r.spot===null?'':` · 현물 ${r.spot.toFixed(1)}`}</span>`:'',
-card=(r,note)=>`<div class="c ${cls(r.x)}${minis[r.s]?' open':''}" data-s="${r.s}">${favs.includes(r.s)?'<i class="fv" role="img" aria-label="즐겨찾기">★</i>':''}<div class="r"><b style="white-space:nowrap">${nick(r.s)}<i class="ch"></i></b>${mx(r)}</div><div class="r"><span class="p">${won(r.price)}</span>${chg(r.v)}${pair(r)}</div>${bar(r)}${minis[r.s]?mini(r):''}</div>`;
+card=(r,note)=>`<div class="c ${cls(r.x)}${minis[r.s]?' open':''}" data-s="${r.s}">${favs.includes(r.s)?'<i class="fv" role="img" aria-label="즐겨찾기">★</i>':''}<div class="r"><b style="white-space:nowrap">${nick(r.s)}<i class="ch"></i></b>${mx(r)}</div><div class="r"><span class="p">${fixP(r)}</span>${chg(r.v)}${pair(r)}</div>${bar(r)}${minis[r.s]?mini(r):''}</div>`;
 // 컴퓨터 화면: 차트를 펼쳐 놔도 순서가 바뀌고, 3배나 5배를 넘는 순간 바로 올라감. 마우스로 고르는 중이면 멈춘 뒤에 바꿈
 let hotOn=new Set(),due=false,overAt=0,overP='',dueT=0;if(PC)$('stocks').addEventListener('pointermove',e=>{const p=e.clientX+','+e.clientY;if(p!==overP){overP=p;overAt=Date.now()}});
 let press=0;for(const id of['coins','stocks'])$(id).addEventListener('pointerdown',e=>{if(e.target.closest('.mini button'))press=Date.now()});for(const n of['click','pointercancel'])addEventListener(n,()=>{press=0},true);
@@ -377,7 +379,7 @@ for(const id of['coins','stocks'])$(id).addEventListener('pointerdown',bellDown)
 // 카드 순서와 펼친 모양이 그대로면 바뀐 숫자만 고치고, 모양이 달라졌을 때만 통째로 새로 그림
 function putCards(id,rows){const e=$(id),st=boxW()+rows.map(r=>[r.s,minis[r.s]||'',favs.includes(r.s),bbOn]).join('|');
 if(e._st===st&&e.children.length===rows.length&&rows.every((r,i)=>e.children[i].dataset.s===r.s&&(!minis[r.s]||e.children[i].querySelector('.cv')&&chain(r).length))){
-rows.forEach((r,i)=>{const c=e.children[i],k=cls(r.x),m=c._m||(c._m={}),set=(q,h)=>{if(m[q]!==h){m[q]=h;const o=c.querySelector(q);if(o)o.outerHTML=h}};c.classList.toggle('h',k==='h');c.classList.toggle('w',k==='w');set('.x',mx(r));if(COINS.includes(r.s))set('.pr2',pair(r));set('.g',bar(r));set('.mv',chg(r.v));const p=c.querySelector('.p'),w=won(r.price);if(p.textContent!==w)p.textContent=w;
+rows.forEach((r,i)=>{const c=e.children[i],k=cls(r.x),m=c._m||(c._m={}),set=(q,h)=>{if(m[q]!==h){m[q]=h;const o=c.querySelector(q);if(o)o.outerHTML=h}};c.classList.toggle('h',k==='h');c.classList.toggle('w',k==='w');set('.x',mx(r));if(COINS.includes(r.s))set('.pr2',pair(r));set('.g',bar(r));set('.mv',chg(r.v));const p=c.querySelector('.p'),w=fixP(r);if(p.textContent!==w)p.textContent=w;
 if(minis[r.s]){const b=c.getBoundingClientRect();if(b.bottom>0&&b.top<innerHeight)paintMini(r.s)}});return}
 e._st=st;e._h=null;put(id,rows.map(r=>card(r,'')).join(''))}
 function draw(rows,re){if(held()||mv||sliding()||Date.now()-press<1200){grab.late=rows;last=rows;return}last=rows;putCards('coins',[...COINS].sort((a,b)=>favAt(a)-favAt(b)).map(s=>rows.find(r=>r.s===s)).filter(Boolean));
@@ -436,7 +438,7 @@ const quickC=new Set(); // 다시 그릴 작은 차트. 한 번에 6ms 넘게 �
 function quickGo(){if(quickT)return;quickT=setTimeout(()=>{quickT=0;const t0=performance.now(),a=[...quickS];quickS.clear();for(const s of a){const c=LV[s];if(AL.length)priceAl(s,[c]);if(LN[s]?.some(d=>d.al>0))lineAl(s,[c])}
 if(document.hidden||!listOn())return quickC.clear();const see=new Set([...a,...quickC].filter(s=>{if(!minis[s])return false;const b=boxOf(s)?.getBoundingClientRect();return b&&b.bottom>0&&b.top<innerHeight}));
 for(const s of a){const c=LV[s],r=last.find(r=>r.s===s);if(!r||c[0]!==r.t||!r.k||r.k.at(-1)[0]!==c[0]||r.price===c[4]&&r.k.at(-1)===c)continue;const v=pct(+c[1],+c[4]);r.k[r.k.length-1]=c;if(see.has(s))quickC.add(s);
-if(r.price!==c[4]){r.price=c[4];r.v=v;const id=COINS.includes(s)?'coins':'stocks',e=document.querySelector(`#${id} [data-s="${s}"]`),p=e?.querySelector('.p'),m=e?.querySelector('.mv');if(p){p.textContent=won(r.price);if(m){m.outerHTML=chg(v);const c=e._m||(e._m={});c['.mv']=chg(v)}$(id)._h=null}}}
+if(r.price!==c[4]){r.price=c[4];r.v=v;const id=COINS.includes(s)?'coins':'stocks',e=document.querySelector(`#${id} [data-s="${s}"]`),p=e?.querySelector('.p'),m=e?.querySelector('.mv');if(p){p.textContent=fixP(r);if(m){m.outerHTML=chg(v);const c=e._m||(e._m={});c['.mv']=chg(v)}$(id)._h=null}}}
 for(const s of quickC){quickC.delete(s);if(!see.has(s)||mv||Date.now()-press<700||held()&&grab.s===s)continue;paintMini(s);if(performance.now()-t0>6)break}
 requestAnimationFrame(()=>setTimeout(()=>{quickMs=quickMs*.6+(performance.now()-t0)*.4;if(quickC.size)quickGo()},0))},quickMs<26?25:Math.min(300,quickMs*1.8))}
 function drop(){const w=ws;ws=null;if(w){w.onclose=w.onerror=w.onmessage=null;try{w.close()}catch(e){}}}
