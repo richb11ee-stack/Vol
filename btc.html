@@ -29,6 +29,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--hot)}
 #tip{position:absolute;left:8px;top:6px;font-size:13px;line-height:1.45;background:#10171df2;padding:3px 7px;border-radius:6px;pointer-events:none}
 #now{position:absolute;right:6px;bottom:32px;width:44px;min-height:44px;padding:0;background:#222f3a;color:var(--ink);border-color:#4b5d6c;font-weight:600}#tfs button{padding:0 1px}@media(max-width:350px){#tfs{gap:4px!important}#tfs button{font-size:12.5px}}.pr{display:flex;align-items:center;gap:2px}#fav{flex:none;width:44px;height:44px;min-height:0;margin:-6px 0;padding:0;border:0;display:grid;place-items:center;fill:none;stroke:#8d98b3}#fav,#fav[aria-pressed=true]{background:none}#fav[aria-pressed=true]{fill:#ffc940;stroke:#ffc940}#fav:active svg{transform:scale(.85)}#syms .st{color:#ffc940;font-size:11px;font-style:normal;margin-right:3px}#bb{position:absolute;right:56px;bottom:32px;width:44px;min-height:44px;padding:0;background:#222f3ae6;color:var(--sub);border-color:#4b5d6c;font-weight:600}#bb.on{color:#0bfb86;border-color:#0bfb8655}#now.on{color:#0bfb86;border-color:#0bfb8655}
 #dt{position:absolute;right:6px;bottom:101px;display:flex;gap:2px;max-width:calc(100% - 16px)}#dt button{flex:none;width:44px;min-height:44px;padding:0;display:grid;place-items:center;color:var(--ink);background:#1a222bf2;border-color:#3a4553}#dt.open{left:8px;right:8px;background:#1a222bf7;border:1px solid #3a4553;border-radius:10px;padding:1px}#dt.open button{flex:1 1 0;width:auto;border:0;background:none}#dt.open button[aria-pressed=true]{background:#2f6df0;color:#fff}#dt [data-a=mag][aria-pressed=true]{background:#5b4a12!important;color:#ffe45c!important}#dt .tx{flex:1.5 1 0!important;font-weight:600;font-size:14px}#dt i{width:20px;height:20px;border-radius:50%;display:block}#dt.open button[aria-pressed=true] i{box-shadow:0 0 0 2px #10171d,0 0 0 4px #fff}#dt.open button:has(i)[aria-pressed=true]{background:none}
+#ov button{position:absolute;right:64px;transform:translateY(-50%);width:30px;height:30px;min-height:0;padding:0;border:0;border-radius:9px;display:grid;place-items:center;font-size:22px;font-weight:600;line-height:1;background:#e8eef3;color:#10171d;box-shadow:0 1px 6px #0009;z-index:2}#ov button::after{content:'';position:absolute;inset:-8px}#ov [data-add]{background:#e8eef338;color:#fff;box-shadow:inset 0 0 0 1px #ffffff59;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}#ov [data-add]:active{background:#e8eef38c}#ov .bl{width:24px;height:24px;background:#ffb547;font-size:13px;z-index:1}#ov .bl.del{width:46px;height:28px;background:#f6465d;color:#fff}
 #hint{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:#ffe45c;color:#10171d;font-size:13px;font-weight:600;padding:4px 12px;border-radius:14px;white-space:nowrap;pointer-events:none}
 #msg{z-index:3;position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:#10171de0;color:var(--sub);gap:12px}
 [hidden]{display:none!important}
@@ -52,13 +53,13 @@ a{color:var(--ink)}
 <div id="first">
 <header><div><small id="nm"></small><div class="pr"><div id="px">-</div><button id="fav" aria-label="즐겨찾기" aria-pressed="false"><svg viewBox="0 0 24 24" width="26" height="26" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8Z"/></svg></button></div></div><div><div id="chg"></div><div id="st">연결 중</div></div></header>
 <div class="row" id="tfs" aria-label="봉 간격과 기간"></div>
-<div id="wrap"><canvas id="c" aria-label="캔들 차트와 예상 청산 구간"></canvas><div id="tip"></div><button id="now" class="on" aria-label="최신으로">A</button><button id="bb" aria-label="볼린저 밴드">B</button><div id="hint" hidden></div><div id="dt"></div><div id="msg">불러오는 중</div></div>
+<div id="wrap"><canvas id="c" aria-label="캔들 차트와 예상 청산 구간"></canvas><div id="tip"></div><button id="now" class="on" aria-label="최신으로">A</button><button id="bb" aria-label="볼린저 밴드">B</button><div id="ov"></div><div id="hint" hidden></div><div id="dt"></div><div id="msg">불러오는 중</div></div>
 </div>
 <div class="key"><span class="dn">위 빨강: 숏 청산</span><span class="up">아래 초록: 롱 청산</span><span>오른쪽 막대가 길수록 많음</span></div>
 <h2>방금 터진 청산</h2><div id="liqs"><p style="color:var(--sub)">앱을 켠 뒤 발생한 청산이 여기에 쌓여요</p></div>
 <details><summary>청산 구간 더 보기</summary><div id="zones"></div></details>
 <details><summary>레버리지 고르기</summary><div class="row" id="levs" aria-label="레버리지"></div></details>
-<details><summary>보는 방법</summary><p class="note">위쪽 구간에 닿으면 숏이, 아래쪽 구간에 닿으면 롱이 강제로 정리될 수 있어요. 많이 몰렸다고 가격이 꼭 그쪽으로 가는 건 아니에요.</p><p class="note">한 손가락: 이동(왼쪽 끝까지 가면 지난 차트를 더 불러와요). 두 손가락: 확대. 길게 누른 채 움직이기: 봉마다 가격과 거래량 확인. 오른쪽 가격 끌기: 세로 확대. 한 번 탭: 가격 확인. 1일과 1주 차트의 청산 구간은 최근 약 80일치로 계산해요. Vol 막대가 밝은 초록이고 x3.0처럼 숫자가 붙으면 직전 70개 봉 평균보다 3배 이상 터진 봉이에요. 봉은 바이낸스처럼 초록이 상승, 빨강이 하락이에요. 두 번 탭: 처음 화면.</p><p class="note">별: 즐겨찾기예요. 누른 순서대로 거래량 탭과 위쪽 종목 버튼에서 맨 앞에 나와요. B: 볼린저 밴드를 켜고 꺼요. A: 최신으로 돌아와요.</p><p class="note">그리기: 오른쪽 아래 연필을 누르고 도구를 고른 뒤, 시작점에서 끝점까지 끌어 주세요. 자석이 노란색이면 가까운 고점과 저점에 저절로 붙어요. 그린 선을 누르면 끝점을 끌어 옮기거나 색을 바꾸고 지울 수 있어요. 그리는 중에 차트를 옮기려면 두 손가락을 쓰세요. 선은 이 폰에 저장되고, 거래량 탭의 작은 차트에도 똑같이 나와요.</p></details>
+<details><summary>보는 방법</summary><p class="note">위쪽 구간에 닿으면 숏이, 아래쪽 구간에 닿으면 롱이 강제로 정리될 수 있어요. 많이 몰렸다고 가격이 꼭 그쪽으로 가는 건 아니에요.</p><p class="note">한 손가락: 이동(왼쪽 끝까지 가면 지난 차트를 더 불러와요). 두 손가락: 확대. 길게 누른 채 움직이기: 봉마다 가격과 거래량 확인. 오른쪽 가격 끌기: 세로 확대. 한 번 탭: 십자선과 가격 확인, 끌면 움직이고 다시 탭하면 사라져요. 십자선 오른쪽 +: 그 가격에 알람을 걸어요. 닿으면 한 번 울리고 지워져요. 종 모양을 두 번 누르면 알람이 지워져요. 1일과 1주 차트의 청산 구간은 최근 약 80일치로 계산해요. Vol 막대가 밝은 초록이고 x3.0처럼 숫자가 붙으면 직전 70개 봉 평균보다 3배 이상 터진 봉이에요. 봉은 바이낸스처럼 초록이 상승, 빨강이 하락이에요. 두 번 탭: 처음 화면.</p><p class="note">별: 즐겨찾기예요. 누른 순서대로 거래량 탭과 위쪽 종목 버튼에서 맨 앞에 나와요. B: 볼린저 밴드를 켜고 꺼요. A: 최신으로 돌아와요.</p><p class="note">그리기: 오른쪽 아래 연필을 누르고 도구를 고른 뒤, 시작점에서 끝점까지 끌어 주세요. 자석이 노란색이면 가까운 고점과 저점에 저절로 붙어요. 그린 선을 누르면 끝점을 끌어 옮기거나 색을 바꾸고 지울 수 있어요. 그리는 중에 차트를 옮기려면 두 손가락을 쓰세요. 선은 이 폰에 저장되고, 거래량 탭의 작은 차트에도 똑같이 나와요.</p></details>
 <a class="cg" href="https://coinank.com/chart/derivatives/liq-heat-map/btcusdt/1d" target="_blank" rel="noopener">코인앵크(CoinAnk) 원본 청산맵 열기</a>
 <p class="note" id="src"></p>
 </main>
@@ -134,7 +135,6 @@ function paint(){
   /* 눈금선 */
   const sp=g.y[1]-g.y[0],raw=sp/6.5,e10=10**Math.floor(Math.log10(raw)),st=[1,2,5,10].map(m=>m*e10).sort((a,b)=>Math.abs(Math.log(a/raw))-Math.abs(Math.log(b/raw)))[0],every=Math.max(1,Math.ceil(76/cw)),hair=v=>(Math.round(v*r)+.5)/r;
   x.strokeStyle='#ffffff12';x.lineWidth=1/r;x.beginPath();for(let p=Math.ceil(g.y[0]/st)*st;p<g.y[1];p+=st){const v=hair(Y(p));x.moveTo(0,v);x.lineTo(pw,v)}for(let i=Math.ceil(a/every)*every;i<N;i+=every){const m=hair(X(i)+cw/2);x.moveTo(m,0);x.lineTo(m,ph)}x.stroke();
-  x.setLineDash([4,3]);x.strokeStyle='#ffffffb0';x.lineWidth=1;x.beginPath();x.moveTo(0,Y(K[N-1].c));x.lineTo(pw-PF,Y(K[N-1].c));x.stroke();x.setLineDash([]);
   /* 화면의 점(픽셀)에 딱 맞춰서 그림: 아무리 축소해도 봉이 번지거나 끊기지 않음 */
   const pix=(v,w)=>Math.round(v*r)-(w>>1),bar1=(m,w,t,b)=>{const q=Math.round(t*r);x.fillRect(pix(m,w)/r,q/r,w/r,Math.max(1,Math.round(b*r)-q)/r)};
   for(let i=a;i<R1;i++){const k=K[i],m=X(i)+cw/2,t=Y(Math.max(k.o,k.c)),b=Y(Math.min(k.o,k.c));x.fillStyle=k.c>=k.o?'#2ebd85':'#f6465d';bar1(m,one,Y(k.h),Y(k.l));bar1(m,bd,t,Math.max(b,t+Math.min(1,cw)))}
@@ -144,7 +144,9 @@ function paint(){
   for(let b=0;b<G.B;b++){const q=Math.floor(Y(G.lo+(b+.5)*G.step)/3);if(q>=0&&q<rows.length)rows[q]+=G.live[b]}
   for(const v of rows)mx=Math.max(mx,v);const yp=Y(px);
   rows.forEach((v,q)=>{if(!v)return;const w=v/mx*(PF-4);x.fillStyle=q*3<yp?'#f6465d':'#2ebd85';x.fillRect(pw-w,q*3,w,2.4)});
-  x.setLineDash([4,3]);x.strokeStyle='#fff';x.lineWidth=1;x.beginPath();x.moveTo(Math.max(pw-PF,X(N)+2),yp);x.lineTo(pw,yp);x.stroke();
+  /* 현재가 점선: 작은 차트와 같은 색, 두께, 간격으로 끝까지 한 줄 */
+  {const w=Math.max(1,Math.round(r)),v=(Math.round(yp*r-w/2)+w/2)/r;x.setLineDash([3,3]);x.strokeStyle='#e8eef399';x.lineWidth=w/r;x.beginPath();x.moveTo(0,v);x.lineTo(pw,v);x.stroke()}
+  x.setLineDash([5,3]);x.lineWidth=1;x.strokeStyle='#ffb547cc';for(const a of AL)if(a.s===sym){const v=(Math.round(Y(a.p)*r)+.5)/r;if(v>0&&v<ph){x.beginPath();x.moveTo(0,v);x.lineTo(pw,v);x.stroke()}}
   x.setLineDash([4,3]);x.lineWidth=1;
   {let u=-1,d=-1;for(let i=Math.max(a,Math.ceil(end-V.n));i<Math.min(N,Math.ceil(end));i++){if(u<0||K[i].h>K[u].h)u=i;if(d<0||K[i].l<K[d].l)d=i}
   x.font='600 12px '+FT;x.textBaseline='middle';x.setLineDash([]);for(const[i,v,o]of[[u,K[u]?.h,-1],[d,K[d]?.l,8]]){if(i<0||mine().some(d=>d.k==='fib'&&d.p.some(p=>p[1]===v)))continue;const m=X(i)+cw/2,y=Y(v)+o,e=m>(pw-PF)/2,t=e?f0(v)+' ─':'─ '+f0(v);if(y<4||y>ph-4||cross&&Math.abs(cross[1]-y)<10)continue;x.textAlign=e?'end':'start';x.lineWidth=3;x.strokeStyle='#10171dd0';x.strokeText(t,m+(e?-5:5),y);x.fillStyle='#e8eef3';x.fillText(t,m+(e?-5:5),y)}x.textAlign='start';x.lineWidth=1}
@@ -170,6 +172,7 @@ function paint(){
   const tag=(v,s,b,f)=>{v=Math.max(9,Math.min(ph-9,v));x.fillStyle=b;x.fillRect(pw,v-9,AX,18);x.fillStyle=f;x.fillText(s,pw+5,v)};
   {const s=Math.max(0,Math.floor((nxt(K[N-1].t)-Date.now())/1e3)),h=Math.floor(s/3600),z=v=>String(v).padStart(2,'0'),left=h>23?`${Math.floor(h/24)}일 ${h%24}시간`:h?`${h}:${z(Math.floor(s%3600/60))}:${z(s%60)}`:`${z(Math.floor(s/60))}:${z(s%60)}`,v=Math.max(9,Math.min(ph-24,yp));
   x.fillStyle=K[N-1].c>=K[N-1].o?'#1c7a57':'#a83245';x.fillRect(pw,v-9,AX,32);x.fillStyle='#fff';x.font='600 12px '+FT;x.fillText(f0(px),pw+5,v);x.font='11px '+FT;x.fillText(left,pw+5,v+14);x.font='12px '+FT}
+  for(const a of AL)if(a.s===sym){const v=Y(a.p);if(v>=0&&v<=ph)tag(v,f0(a.p),'#ffb547','#10171d')}
   for(const d of mine())if(d.k==='h'||d===sel&&d.k!=='fib')for(const p of d===pend&&!dg?.moved?d.p.slice(0,1):d.p){const v=Y(p[1]);if(v>=0&&v<=ph)tag(v,f0(p[1]),d.k==='range'?'#4a5474':d.c,d.k==='range'?'#fff':'#10171d')}if(cross){const v=Math.max(9,Math.min(ph-24,cross[1]-7)),p=g.P(cross[1]),d=(p/px-1)*100;x.fillStyle='#e8eef3';x.fillRect(pw,v-9,AX,32);x.fillStyle='#10171d';x.font='700 12px '+FT;x.fillText(f0(p),pw+5,v);x.font='700 11px '+FT;x.fillText((d>0?'+':'')+d.toFixed(2)+'%',pw+5,v+14);x.font='12px '+FT}
   x.fillStyle='#9aa3b8';x.textAlign='center';
   for(let i=Math.ceil(a/every)*every;i<N;i+=every){const m=X(i)+cw/2;if(m<30||m>pw-30)continue;const t=new Date(K[i].t),z=v=>String(v).padStart(2,'0');x.fillText(tf==='1M'?`${t.getFullYear()}/${t.getMonth()+1}`:tf==='1w'?`${String(t.getFullYear()).slice(2)}/${t.getMonth()+1}/${t.getDate()}`:tf==='1d'?`${t.getMonth()+1}/${t.getDate()}`:tf==='4h'||tf==='1h'?`${t.getMonth()+1}/${t.getDate()} ${z(t.getHours())}시`:`${z(t.getHours())}:${z(t.getMinutes())}`,m,H-TB/2)}
@@ -177,7 +180,7 @@ function paint(){
   x.textAlign='start';
   const i=cross?Math.max(0,Math.min(N-1,Math.floor(cross[0]/cw+end-V.n))):-1;
   if(cross){const k=K[i],p=g.P(cross[1]),t=new Date(k.t);$('tip').innerHTML=`${t.toLocaleString('ko-KR',tf==='1M'?{year:'numeric',month:'long'}:LONG_TF(tf)?{year:'2-digit',month:'numeric',day:'numeric'}:{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})}<br>시 ${f0(k.o)} 고 ${f0(k.h)}<br>저 ${f0(k.l)} 종 ${f0(k.c)}<br>이 봉 <span class="${k.c>=k.o?'up':'dn'}">${k.c>=k.o?'+':''}${((k.c/k.o-1)*100).toFixed(2)}%</span><br>선택 ${f0(p)} (${p>=px?'+':''}${((p/px-1)*100).toFixed(2)}%)`}
-  lens(x,g,r);$('tip').hidden=!cross;if(cross){const left=cross[0]<pw/2;$('tip').style.left=left?'auto':'8px';$('tip').style.right=left?AX+PF+6+'px':'auto'}}
+  over(g);lens(x,g,r);$('tip').hidden=!cross;if(cross){const left=cross[0]<pw/2;$('tip').style.left=left?'auto':'8px';$('tip').style.right=left?AX+PF+6+'px':'auto'}}
 function head(){const p=K[K.length-1].c;$('px').textContent=f1(p);if(day){const d=(p/day-1)*100;$('chg').textContent=(d>=0?'+':'')+d.toFixed(2)+'%';$('chg').className=d>=0?'up':'dn'}}
 
 const flying=new Set(),drop=()=>{for(const a of flying)a.abort();flying.clear()};
@@ -265,6 +268,16 @@ function dist(d,b,g){if(d===pend)return 99;if(d.k==='h')return Math.abs(g.Y(d.p[
 if(d.k==='line')return segd(b,p,q);if(d.k==='fib')return b[0]<l-10||b[0]>r+10?99:Math.min(...FIB.map(f=>Math.abs(q[1]+(p[1]-q[1])*f-b[1])));
 return b[0]>l&&b[0]<r&&b[1]>t&&b[1]<o?12:Math.min(segd(b,[l,t],[r,t]),segd(b,[r,t],[r,o]),segd(b,[r,o],[l,o]),segd(b,[l,o],[l,t]))}
 const hit=(b,g)=>b[0]>g.pw||b[1]>g.ph?null:mine().map(d=>[dist(d,b,g)-(d===sel?4:0),d]).filter(x=>x[0]<15).sort((a,b)=>a[0]-b[0])[0]?.[1]||null;
+/* 가격 알람: 앱(거래량 탭)과 같은 저장 칸을 쓰고, 울리는 일은 앱이 함. 따로 열면 울릴 수 없어서 버튼을 숨김 */
+let AL=[],delAt='';const inApp=parent!==window,readAl=()=>{try{const j=JSON.parse(localStorage.alerts||'[]');AL=Array.isArray(j)?j.filter(a=>a&&a.p>0&&SYMS.includes(a.s)):[]}catch(e){AL=[]}},
+sendAl=()=>{try{localStorage.alerts=JSON.stringify(AL)}catch(e){}parent.postMessage('alerts',location.origin);draw()},
+flash=t=>{$('hint').textContent=t;$('hint').hidden=false;clearTimeout(flash.t);flash.t=setTimeout(bar,2500)},
+BELL='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3.5h16L18 13V9a6 6 0 0 0-6-6Zm-2.2 15a2.3 2.3 0 0 0 4.4 0Z" fill="currentColor"/></svg>';
+readAl();addEventListener('storage',e=>{if(!e.key||e.key==='alerts'){readAl();draw()}});addEventListener('message',e=>{if(e.origin===location.origin&&e.data==='alerts'){readAl();draw()}});
+function over(g){if(!inApp)return;const cy=cross?cross[1]:-99,h=AL.filter(a=>a.s===sym).map(a=>[a,g.Y(a.p)]).filter(([,y])=>y>4&&y<g.ph-4&&Math.abs(y-cy)>26).map(([a,y])=>`<button class="bl${delAt===a.p?' del':''}" data-bell="${a.p}" style="top:${y.toFixed(1)}px" aria-label="${f0(a.p)} 알람 ${delAt===a.p?'삭제':'고르기'}">${delAt===a.p?'삭제':BELL}</button>`).join('')+(cross?`<button data-add="1" style="top:${Math.max(16,Math.min(g.ph-16,cy)).toFixed(1)}px" aria-label="이 가격에 알람 추가">+</button>`:''),o=$('ov');if(o._h!==h){o._h=h;o.innerHTML=h}}
+$('ov').onclick=e=>{const b=e.target.closest('button');if(!b||!K.length)return;if(b.dataset.add){if(!cross)return;const p=+geo().P(cross[1]).toFixed(dec),px=K[K.length-1].c;cross=null;readAl();
+if(!(p>0)||p===+px.toFixed(dec))flash('지금 가격과 같아요. 조금 옮겨서 눌러 주세요');else if(AL.some(a=>a.s===sym&&a.p===p))flash('이미 있는 알람이에요');else{AL.push({s:sym,p,d:p>px?1:-1,at:Date.now()});return sendAl()}return draw()}
+const p=+b.dataset.bell;if(delAt===p){readAl();AL=AL.filter(a=>a.s!==sym||a.p!==p);delAt='';return sendAl()}delAt=p;draw();setTimeout(()=>{if(delAt===p){delAt='';draw()}},3500)};
 /* 손가락 동작 */
 function begin(b){const g=geo();dg=null;if(b[0]>g.pw||b[1]>g.ph)return false;cross=null;
 if(tool){const q=snap(b,g);if(pend){pend.p[1]=q;dg={d:pend,i:1,fresh:1,at:b,o:[0,0]}}else{mark();const d={k:tool,c:color,p:TOOLS[tool][1]>1?[q,q]:[q]};mine().push(d);dg={d,i:d.p.length-1,fresh:1,first:d.p.length>1,at:b,o:[0,0]};if(dg.first)pend=d}sel=dg.d;draw();return true}
@@ -319,17 +332,19 @@ bar();draw()}
 press($('dt'),'a',act);
 
 /* 손가락: 끌기 이동, 두 손가락 확대, 가격축 끌기 = 세로 확대, 탭 = 십자선, 두 번 탭 = 처음 화면 */
-const P=new Map(),c=$('c');let moved=0,tap=0,pin=0,mode='',hold=0,fling=0,vx=0,vt0=0;
+const P=new Map(),c=$('c');let moved=0,tap=0,pin=0,mode='',hold=0,fling=0,vx=0,vt0=0,cr0=null;
 const pos=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]},clamp=()=>{V.n=Math.max(20,Math.min(K.length,V.n));V.off=Math.max(-V.n*.4,Math.min(K.length-V.n,V.off))};
 const zoom=(f,mx)=>{const g=geo(),r=1-mx/(g.pw-PF),o=V.n;V.n=Math.max(20,Math.min(K.length,260,V.n*f));if(Math.abs(V.off)>2)V.off+=(o-V.n)*r;clamp();more();draw()};
 const stop=()=>{cancelAnimationFrame(fling);fling=0},home=()=>{stop();V=view();V.n=Math.min(V.n,Math.max(20,K.length));cross=null;draw()};
 const aim=b=>{const g=geo();cross=[Math.max(0,Math.min(g.pw-1,b[0])),Math.max(0,Math.min(g.ph-1,b[1]))];draw()};
 $('now').onclick=home;$('bb').className=bbOn?'on':'';$('bb').onclick=()=>{bbOn=!bbOn;try{localStorage.bigbb=bbOn?'1':'0'}catch(e){}$('bb').className=bbOn?'on':'';$('bb').setAttribute('aria-pressed',bbOn);draw()};
 c.onpointerdown=e=>{if(!K.length)return;if(e.isPrimary)P.clear();try{c.setPointerCapture(e.pointerId)}catch(_){}const b=pos(e);P.set(e.pointerId,b);pin=0;clearTimeout(hold);
+  /* 십자선이 켜져 있으면 끌 때 십자선이 움직이고, 톡 누르면 사라짐 */
+  if(P.size===1&&cross&&!tool){const g=geo();if(b[0]<=g.pw&&b[1]<=g.H-TB){stop();moved=0;mode='cross';cr0=[b,cross];return}}
   if(P.size===1&&begin(b)){stop();mode='draw';moved=1;return}
   if(mode==='draw')finish(false);
   if(P.size===1){moved=fling?1:0;stop();mode='';vx=0;vt0=e.timeStamp;hold=setTimeout(()=>{if(P.size===1&&!moved){mode='aim';moved=1;aim(b)}},320)}else mode='pinch'};
-c.onpointermove=e=>{const a=P.get(e.pointerId);if(!a||!K.length)return;const b=pos(e),dx=b[0]-a[0],dy=b[1]-a[1];if(mode==='draw'){P.set(e.pointerId,b);if(dg)dg.lx=b[0];return dg&&drag(b)}if(!mode&&Math.hypot(dx,dy)<6)return;clearTimeout(hold);P.set(e.pointerId,b);moved=1;
+c.onpointermove=e=>{const a=P.get(e.pointerId);if(!a||!K.length)return;const b=pos(e),dx=b[0]-a[0],dy=b[1]-a[1];if(mode==='draw'){P.set(e.pointerId,b);if(dg)dg.lx=b[0];return dg&&drag(b)}if(mode==='cross'&&P.size===1){const u=b[0]-cr0[0][0],v=b[1]-cr0[0][1];if(!moved&&Math.hypot(u,v)<6)return;moved=1;P.set(e.pointerId,b);return aim([cr0[1][0]+u,cr0[1][1]+v])}if(!mode&&Math.hypot(dx,dy)<6)return;clearTimeout(hold);P.set(e.pointerId,b);moved=1;
   if(mode==='aim')return aim(b);const g=geo();
   if(P.size===2){const[u,v]=[...P.values()],d=Math.max(20,Math.hypot(u[0]-v[0],u[1]-v[1]));if(pin)zoom(pin/d,(u[0]+v[0])/2);pin=d;return}
   if(mode==='pinch'){mode=V.y?'free':'x'}
@@ -338,7 +353,7 @@ c.onpointermove=e=>{const a=P.get(e.pointerId);if(!a||!K.length)return;const b=p
   if(mode==='page'){scrollBy(0,-dy);P.set(e.pointerId,[b[0],a[1]]);return}
   const w=g.y[1]-g.y[0];if(mode==='scale'){const m=(g.y[0]+g.y[1])/2,h=Math.max(m*.002,Math.min(m*.6,w/2*Math.exp(dy/160)));V.y=[m-h,m+h]}
   else{V.off+=dx/g.cw;clamp();const dt=Math.max(1,e.timeStamp-vt0);vt0=e.timeStamp;vx=vx*.6+dx/dt*.4;if(mode==='free'){const q=dy/g.ph*w;V.y=[g.y[0]+q,g.y[1]+q]}more()}draw()};
-const up=e=>{clearTimeout(hold);if(!P.delete(e.pointerId))return;pin=0;if(P.size)return;const m=mode;mode='';if(m==='draw')return finish(e.type==='pointerup');
+const up=e=>{clearTimeout(hold);if(!P.delete(e.pointerId))return;pin=0;if(P.size)return;const m=mode;mode='';if(m==='draw')return finish(e.type==='pointerup');if(m==='cross'){if(!moved&&e.type==='pointerup'){cross=null;tap=0;draw()}return}
   if(moved){if(e.type==='pointerup'&&!still&&(m==='x'||m==='free')&&e.timeStamp-vt0<60&&Math.abs(vx)>.15){let t=performance.now();const go=n=>{const dt=Math.min(40,n-t);t=n;const o=V.off;V.off+=vx*dt/geo().cw;clamp();vx*=Math.exp(-dt/280);more();draw();fling=Math.abs(vx)>.02&&V.off!==o?requestAnimationFrame(go):0};fling=requestAnimationFrame(go)}return}
   if(e.type!=='pointerup')return;const n=Date.now(),b=pos(e),g=geo(),t=hit(b,g);if(t||sel){sel=t;tap=0;cross=null;bar();return draw()}
   if(n-tap<320){home();tap=0}else{tap=n;cross=cross||b[0]>g.pw||b[1]>g.H-TB?null:[b[0],Math.min(b[1],g.ph-1)]}draw()};
