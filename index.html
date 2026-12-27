@@ -117,7 +117,12 @@ const mon=t=>{const d=new Date(t);return d.getUTCFullYear()*12+d.getUTCMonth()},
 const usd=q=>q>=1e9?(q/1e9).toFixed(2)+'B':q>=1e6?(q/1e6).toFixed(2)+'M':q>=1e3?(q/1e3).toFixed(1)+'K':q.toFixed(0);
 const opened=()=>COINS.filter(s=>minis[s]).length+(domT_?1:0);
 const saveMini=()=>{try{localStorage.setItem('mini',JSON.stringify(minis))}catch(e){}if(last.length)draw(last);subs()};
-async function pull(s){const t=minis[s];if(!t||t==='15m')return;try{const k=await get(`${FUT.replace('15m',t)}${s}USDT&limit=${NB+LEN+1}`);if(k?.length){const o=more[s+t]?.at(-1);k[k.length-1]=fresher(o,k[k.length-1]);more[s+t]=k;delete bad[s+t];return true}}catch(e){}bad[s+t]=1;return !more[s+t]}
+/* 이름이 바뀐 종목: 바이낸스는 새 이름의 기록만 주므로, 옛 이름(ANTHROPICUSDT, 2026-11-17 17:30까지) 기록을 13.116으로 나눠 앞에 이어 붙임 */
+const OLD={ANT:{'5m':1794909600000,'15m':1794909600000,'1h':1794909600000,'4h':1794902400000,'1d':1794873600000,'1w':1794787200000,'1M':1793491200000}},oldJ={};
+async function past(s,t,k,n,end){const f=OLD[s]?.[t];if(!f||!Array.isArray(k))return k;k=k.filter(r=>r[0]>=f);if(k.length&&k[0][0]>f||t==='5m'||t==='15m')return k;
+const d=await(oldJ[s]||(oldJ[s]=fetch(s.toLowerCase()+'-old.json').then(r=>r.ok?r.json():null).catch(()=>null)));if(!d){delete oldJ[s];return k}
+let o=d[t].map(r=>[r[0],r[1],r[2],r[3],r[4],r[5],0,r[6],0,r[7],r[8]]);if(k.length){const p=o.at(-1),q=k[0];if(p[0]===q[0]){o.pop();k[0]=[q[0],p[1],Math.max(p[2],q[2]),Math.min(p[3],q[3]),q[4],p[5]+ +q[5],q[6],p[7]+ +q[7],q[8],p[9]+ +q[9],p[10]+ +q[10]]}}else o=o.filter(r=>r[0]<=end);return o.concat(k).slice(-n)}
+async function pull(s){const t=minis[s];if(!t||t==='15m')return;try{const k=await past(s,t,await get(`${FUT.replace('15m',t)}${s}USDT&limit=${NB+LEN+1}`),NB+LEN+1);if(k?.length){const o=more[s+t]?.at(-1);k[k.length-1]=fresher(o,k[k.length-1]);more[s+t]=k;delete bad[s+t];return true}}catch(e){}bad[s+t]=1;return !more[s+t]}
 // 보는 위치: off는 최신에서 몇 봉 뒤로 갔는지, n은 화면에 보이는 봉 수. 없으면 최신을 따라감(오토)
 const view={},cross={},yv={},yr={},store={},done={},busy={},RW=58,PH=132,VT=PH+24,VH=38,SH=VT+VH+16,
 boxW=()=>PC?$('coins').clientWidth-26:Math.min(innerWidth,480)-54,num7=b=>[b[0],+b[1],+b[2],+b[3],+b[4],+b[5],+b[7]],
@@ -127,7 +132,7 @@ function chain(r){const t=minis[r.s],key=r.s+t,live=((t==='15m'?r.k:more[key])||
 if(o&&live[0][0]-o[o.length-1][0]>TF[t][1]*1.5){delete store[key];delete done[key];delete view[r.s];o=null} // 오래 꺼둬서 중간이 비면 처음부터
 if(!o)return live;return store[key]=o.filter(b=>b[0]<live[0][0]).concat(live)}
 async function older(s){const t=minis[s],key=s+t;if(!t||busy[key]||done[key])return;busy[key]=1;
-try{const r=last.find(r=>r.s===s),P=chain(r),k=await get(`${FUT.replace('15m',t)}${s}USDT&limit=499&endTime=${P[0][0]-1}`);
+try{const r=last.find(r=>r.s===s),P=chain(r),k=await past(s,t,await get(`${FUT.replace('15m',t)}${s}USDT&limit=499&endTime=${P[0][0]-1}`),499,P[0][0]-1);
 if(k){if(k.length<499||P.length>4000)done[key]=1;if(minis[s]===t&&view[s]&&k.length){store[key]=k.map(num7).filter(b=>b[0]<P[0][0]).concat(chain(r));paintMini(s)}}}catch(e){}finally{delete busy[key]}}
 // 큰 차트에서 그린 선을 작은 차트에도 그림. 점은 [시간, 가격]이라 봉 간격이 달라도 같은 자리
 const KIND={rect:2,line:2,range:2,fib:2,h:1},FIB=[0,.382,.5,.618,1,1.382,1.618];let LN={};
@@ -575,7 +580,7 @@ let picked='';const big=s=>{want=s;tab('liq')},pickSee=()=>{for(const e of docum
 function tab(t){shut();if(PC){for(const n of['now','past','cal','liq'])$(n).hidden=false;if(t==='cal'){cal();$('cal').scrollTop=0}if(want)picked=want;pickSee();if(frames.length)return tell();return open_()}// 청산맵은 덮어서 보여줌. 뒤 화면까지 숨기면 아이폰이 화면 높이를 작게 잡아 아래가 잘림
 const q=t==='liq';$('liq').hidden=!q;for(const n of['now','past','cal']){$(n).inert=q;if(!q)$(n).hidden=n!==t}for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t===t);document.querySelector('header').inert=q;if(t==='cal')cal();if(t==='past')opDraw();scrollTo(0,0);
 if(frames.length)return tell();if(t==='liq')open_()}
-function open_(){for(const f of frames)f.el.remove();frames=[];act=0;$('liq').className='s'+split;for(let i=0;i<split;i++){const el=document.createElement('iframe'),f={el,ok:false};el.title='차트';el.src='btc.html?v=33'+(PC?'&pc':'')+(split>1?'&slot='+(i+1):'');el.onload=()=>{f.ok=true;el.contentDocument?.addEventListener('touchend',wake);el.contentDocument?.addEventListener('click',wake);tell()};frames.push(f);$('liq').append(el)}mark_();if(PC)for(const b of $('split').children)b.setAttribute('aria-pressed',+b.dataset.n===split)}
+function open_(){for(const f of frames)f.el.remove();frames=[];act=0;$('liq').className='s'+split;for(let i=0;i<split;i++){const el=document.createElement('iframe'),f={el,ok:false};el.title='차트';el.src='btc.html?v=34'+(PC?'&pc':'')+(split>1?'&slot='+(i+1):'');el.onload=()=>{f.ok=true;el.contentDocument?.addEventListener('touchend',wake);el.contentDocument?.addEventListener('click',wake);tell()};frames.push(f);$('liq').append(el)}mark_();if(PC)for(const b of $('split').children)b.setAttribute('aria-pressed',+b.dataset.n===split)}
 $('tabs').onclick=e=>{const t=e.target.dataset.t;if(t)tab(t)};
 $('view').textContent=PC?'📱 폰 화면':'🖥 PC 화면';$('view').onclick=()=>{try{localStorage.setItem('pcview',PC?'0':'1')}catch(e){}location.href=PC?'./':'./?pc'};
 if(PC){$('split').onclick=e=>{const n=+e.target.dataset.n;if(!n||n===split)return;split=n;try{localStorage.setItem('split',n)}catch(x){}want=undefined;slotSym.length=0;open_();if(n>1)tell_('차트 칸을 누른 뒤 왼쪽에서 종목을 누르면 그 칸이 바뀌어요')};tab('liq');$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{});document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'⛶ 전체 화면 끄기':'⛶ 전체 화면'})}
