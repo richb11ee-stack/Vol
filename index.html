@@ -48,8 +48,26 @@ details{background:var(--card);border-radius:12px;padding:0 13px;margin-top:8px}
 .fu{color:#38d191}.fd{color:#ff7580}
 #stocks .h:not(.open),#coins .h:not(.open){background:#15291f;box-shadow:inset 3px 0 #2fdc8c}#stocks .w:not(.open),#coins .w:not(.open){background:#24231a;box-shadow:inset 3px 0 #f6c945}
 .h:not(.open) .g{background:#28443a}.w:not(.open) .g{background:#423d28}.h:not(.open) .g u{background:#15291f}.w:not(.open) .g u{background:#24231a}
-.mini{--x5:#0bfb86}</style></head><body>
-<header><div><h1>거래량 알림</h1><div id="hd"><span id="st" role="status">연결 중</span><time id="dt"></time></div><div id="er" role="status"></div></div><button id="bell">🔔 알람 켜기</button></header>
+/* 컴퓨터 화면(?pc): 왼쪽 종목, 가운데 큰 차트, 오른쪽 급증과 경제일정을 한 화면에 */
+.pconly,#view{display:none}@media(min-width:1000px){#view{display:block;flex:none;background:var(--card);color:var(--sub)}}
+.pc #view{display:block}.pc body{min-width:1000px}html.pc{overflow:auto hidden}
+.pc .pconly{display:revert}
+.pc body{max-width:none;margin:0;padding:0;height:100vh;overflow:hidden;display:grid;grid-template:56px minmax(0,9fr) minmax(0,11fr)/404px minmax(0,1fr) 384px}
+.pc header{grid-area:1/1/2/4;padding:0 16px;border-bottom:1px solid var(--line);background:#131b22}.pc header>div{display:flex;align-items:baseline;gap:16px;min-width:0;flex:1}.pc h1{font-size:20px;white-space:nowrap}.pc #hd{margin:0;font-size:15px;column-gap:9px;white-space:nowrap}.pc #er{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc #full{display:block;flex:none;background:var(--card);color:var(--sub)}
+.pc main{min-height:0;overflow-y:auto;padding:0 14px 16px;scrollbar-width:thin;scrollbar-color:#3a4a57 transparent;scrollbar-gutter:stable}
+.pc #now{grid-area:2/1/4/2}.pc #past{grid-area:2/3/3/4}.pc #cal{grid-area:3/3/4/4;border-top:1px solid var(--line)}
+.pc #liq{position:static;grid-area:2/2/4/3;padding:0;border-inline:1px solid var(--line)}
+.pc #past h2,.pc #cal h2{margin:0;padding:12px 0 6px;position:sticky;top:0;background:var(--bg);z-index:3}.pc #now h2{margin-top:12px}.pc #cal .key,.pc #nextev{margin-top:4px}
+.pc #sum>.cap:first-child{margin-top:2px}.pc #nextev{margin-top:0}.pc #tabs{display:none}.pc #toast{left:auto;right:16px;top:68px;width:352px}.pc #mute{left:16px;right:auto;width:372px;bottom:16px}.pc .sheet{inset:56px 384px 0 404px;padding:0}
+.pc button,.pc summary,.pc #coins>.c,.pc #stocks>.c,.pc #domh,.pc .ev[data-s],.pc .e[data-s]{cursor:pointer}.pc .cv{cursor:crosshair}.pc .ax,.pc .bl{cursor:ns-resize}
+@media(hover:hover){.pc button:hover{filter:brightness(1.18)}.pc #coins>.c:not(.open):hover,.pc #stocks>.c:not(.open):hover,.pc .ev[data-s]:hover{outline:1px solid #4b5d6c}}
+.pc #coins>.pick,.pc #stocks>.pick{outline:1.5px solid #6f8798}
+@media(max-width:1399px){.pc body{grid-template-columns:352px minmax(0,1fr) 336px}.pc .sheet{inset:56px 336px 0 352px}.pc #toast{width:304px}.pc #mute{width:320px}}
+@media(min-width:2200px){.pc body{grid-template-columns:480px minmax(0,1fr) 460px}.pc .sheet{inset:56px 460px 0 480px}.pc #toast{width:428px}}
+.mini{--x5:#0bfb86}</style><script>// 컴퓨터 화면은 주소에 ?pc가 있거나, 넓은 화면에서 버튼으로 골라 둔 경우. 폰에서는 버튼이 안 보임
+let pcv='';try{pcv=localStorage.getItem('pcview')}catch(e){}const PC=/[?&]pc\b/.test(location.search)||pcv==='1'&&innerWidth>=1000;if(PC){document.documentElement.className='pc';document.title='거래량 알림 PC';document.querySelector('[rel=manifest]').href='manifest-pc.json'}</script></head><body>
+<header><div><h1>거래량 알림</h1><div id="hd"><span id="st" role="status">연결 중</span><time id="dt"></time></div><div id="er" role="status"></div></div><button id="view">🖥 PC 화면</button><button id="full" class="pconly">⛶ 전체 화면</button><button id="bell">🔔 알람 켜기</button></header>
 <main id="now"><h2 id="ch">코인<button id="shut1" class="shut" hidden>모두 접기</button><span id="cd" role="timer"></span></h2><div id="dom" class="c"><div id="domh" role="button" tabindex="0"><div class="r"><b>테더 도미넌스<i class="ch"></i></b><span class="x" id="domx">-</span></div><div class="r"><span id="domv">불러오는 중</span></div></div><div id="domm" class="mini" hidden></div></div>
 <div id="coins"></div>
 <h2 id="th">TradFi<button id="shut2" class="shut" hidden>모두 접기</button><span id="us" role="status"></span></h2><div id="stocks"></div>
@@ -57,7 +75,7 @@ details{background:var(--card);border-radius:12px;padding:0 13px;margin-top:8px}
 <div id="set"><button id="try">🔊 알람 소리 시험하기</button><button id="mix" role="switch" aria-checked="true"><span>🎵 노래 들으면서 앱 보기</span><i></i></button><p id="mixt"></p><details id="far"><summary>화면 꺼져도 알림 받기</summary><button id="link">연결 코드 만들기</button><textarea id="code" rows="4" readonly hidden></textarea><button id="copy" hidden>코드 복사</button><p id="msg">집 컴퓨터가 켜져 있을 때 알림이 와요.</p></details>
 <details><summary>숫자 보는 법과 알림 기준</summary><p>종목을 누르면 캔들과 거래량 창이 펼쳐지고, 다시 누르면 접혀요. 여러 개를 같이 열 수 있어요. 차트는 옆으로 밀기 시작하면 움직이고, 손을 떼기 전까지 위아래로도 따라와요. 두 손가락으로 확대돼요. 왼쪽으로 밀면 오른쪽에 빈 공간이 생겨요. 위아래로 밀면 화면이 내려가요. 차트를 톡 누르면 십자선이 나와서, 그 높이의 가격과 지금 가격에서 몇 퍼센트인지 보여요. 다시 톡 누르면 꺼져요. 십자선 오른쪽의 +를 누르면 그 가격에 알람이 걸리고, 닿으면 한 번 울린 뒤 지워져요. 종 모양을 위아래로 끌면 가격이 옮겨지고, 누르면 나오는 삭제를 누르면 지워져요. 집 컴퓨터가 켜져 있으면 화면이 꺼져도 가격 알람이 와요. 오른쪽 가격 숫자를 위아래로 끌면 세로로 늘어나거나 줄어들어요. A를 누르면 원래대로 돌아와요. B를 누르면 볼린저 밴드를 켜고 꺼요. 차트 탭에서 그은 선은 여기에도 똑같이 나와요. 거래량은 바이낸스 선물에서 실제로 거래된 금액(USDT)이고, 직전 70개 봉 평균의 3배를 넘은 봉은 초록색 막대와 배수로 나와요. 가격과 거래량은 바이낸스 실시간 연결로 1초마다 바뀌어요. 큰 숫자는 15분이 다 찼을 때의 예상 배수예요. 막대의 진한 부분은 지금까지 쌓인 실제 배수, 연한 부분은 예상 배수예요. 막대가 끊긴 곳은 3배와 5배 자리예요. 3배부터 칸이 노란색, 5배부터 초록색이에요. 차트를 펼친 칸은 숫자와 막대만 색이 바뀌어요. 퍼센트는 이번 15분봉의 시작 가격과 비교해요.</p><p id="rule"></p><p>경제지표는 발표 30분 전에 알려주고, 매우 중요한 발표는 5분 전에 한 번 더 알려줘요. "날짜 예상"이 붙은 일정은 알람이 울리지 않아요.</p></details></div></main>
 <main id="past" hidden><h2>최근 24시간 급증</h2><div id="sum"></div><div id="log"></div></main>
-<main id="cal" hidden><div id="nextev"></div><div class="seg"><button data-f="all">전체</button><button data-f="eco">지표</button><button data-f="stock">종목</button><button data-f="big">매우 중요</button><button data-f="res" id="res">결과</button></div><div class="key"><span><i style="background:#ff5c72"></i>매우 중요</span><span><i style="background:#ffc940"></i>중요</span><span><i style="background:#4a5a68"></i>참고</span></div><div id="evs"><p class="none">일정을 불러오는 중이에요</p></div></main>
+<main id="cal" hidden><h2 class="pconly">경제일정</h2><div id="nextev"></div><div class="seg"><button data-f="all">전체</button><button data-f="eco">지표</button><button data-f="stock">종목</button><button data-f="big">매우 중요</button><button data-f="res" id="res">결과</button></div><div class="key"><span><i style="background:#ff5c72"></i>매우 중요</span><span><i style="background:#ffc940"></i>중요</span><span><i style="background:#4a5a68"></i>참고</span></div><div id="evs"><p class="none">일정을 불러오는 중이에요</p></div></main>
 <div id="liq" hidden></div><section id="usdt" class="sheet" hidden><div class="bar"><b>테더 도미넌스 <span class="sub">USDT.D</span></b><button id="usdtx">닫기</button></div><div class="tv" id="tv"></div><p class="sub">보통 오르면 코인에서 테더로 돈이 빠지는 흐름, 내리면 코인으로 들어오는 흐름으로 봐요. <a href="https://kr.tradingview.com/symbols/USDT.D/" target="_blank" rel="noopener">트레이딩뷰에서 열기</a></p></section><div id="toast" role="alert" hidden></div><button id="mute" hidden>🔇 여기를 누르면 알람 소리가 켜져요</button>
 <nav id="tabs"><button data-t="now" aria-pressed="true">거래량</button><button data-t="past" aria-pressed="false" id="t2">급증</button><button data-t="liq" aria-pressed="false">차트</button><button data-t="cal" aria-pressed="false">경제일정</button></nav>
 <script>
@@ -100,7 +118,7 @@ const saveMini=()=>{try{localStorage.setItem('mini',JSON.stringify(minis))}catch
 async function pull(s){const t=minis[s];if(!t||t==='15m')return;try{const k=await get(`${FUT.replace('15m',t)}${s}USDT&limit=${NB+LEN+1}`);if(k?.length){const o=more[s+t]?.at(-1);k[k.length-1]=fresher(o,k[k.length-1]);more[s+t]=k;delete bad[s+t];return true}}catch(e){}bad[s+t]=1;return !more[s+t]}
 // 보는 위치: off는 최신에서 몇 봉 뒤로 갔는지, n은 화면에 보이는 봉 수. 없으면 최신을 따라감(오토)
 const view={},cross={},yv={},yr={},store={},done={},busy={},RW=58,PH=132,VT=PH+24,VH=38,SH=VT+VH+16,
-boxW=()=>Math.min(innerWidth,480)-54,num7=b=>[b[0],+b[1],+b[2],+b[3],+b[4],+b[5],+b[7]],
+boxW=()=>PC?$('coins').clientWidth-26:Math.min(innerWidth,480)-54,num7=b=>[b[0],+b[1],+b[2],+b[3],+b[4],+b[5],+b[7]],
 reset=s=>{delete view[s];delete cross[s];delete yv[s];for(const t in TF)delete store[s+t],delete done[s+t]};
 // 지금 봉들과, 뒤로 넘기며 받아둔 지난 봉들을 하나로 이음
 function chain(r){const t=minis[r.s],key=r.s+t,live=((t==='15m'?r.k:more[key])||[]).map(num7);if(!live.length)return live;if(t!=='15m'){const b=live.at(-1),p=+r.price;if(r.t>=b[0]&&r.t<nxt(b[0],t)&&p>0){b[4]=p;b[2]=Math.max(b[2],p);b[3]=Math.min(b[3],p)}}let o=store[key];
@@ -115,14 +133,14 @@ function readLines(){LN={};try{const j=JSON.parse(localStorage.getItem('lines'))
 readLines();const relines=()=>{readLines();for(const s in minis)paintMini(s)};
 // 즐겨찾기: 큰 차트의 별 버튼으로 고름. 누른 순서대로 맨 위에 보임
 let favs=[];const readFav=()=>{favs=[];try{const j=JSON.parse(localStorage.getItem('fav'));if(Array.isArray(j))favs=[...new Set(j)].filter(s=>ALL.includes(s))}catch(e){}},favAt=s=>{const i=favs.indexOf(s);return i<0?99:i},refav=()=>{readFav();if(last.length)draw(last)};readFav();
-addEventListener('message',e=>{if(e.origin!==location.origin)return;if(e.data==='lines')relines();if(e.data==='fav')refav();if(e.data==='alerts')reAl()});addEventListener('storage',e=>{if(!e.key||e.key==='lines')relines();if(!e.key||e.key==='fav')refav();if(!e.key||e.key==='alerts')reAl()});
+addEventListener('message',e=>{if(e.origin!==location.origin)return;if(e.data==='lines')relines();if(e.data==='fav')refav();if(e.data==='alerts')reAl();if(PC&&ALL.includes(e.data?.sym)){picked=e.data.sym;pickSee()}});addEventListener('storage',e=>{if(!e.key||e.key==='lines')relines();if(!e.key||e.key==='fav')refav();if(!e.key||e.key==='alerts')reAl()});
 // 가격 알람: 십자선 옆 +로 추가. 정한 가격에 닿으면 한 번 울리고 지워짐. s 종목, p 가격, d 방향(1 위로, -1 아래로), at 만든 시각, t·h·l 만들 때의 15분봉과 그때까지의 고가·저가
 let AL=[],hits=[],delAt='';const fa=p=>p.toLocaleString('en-US',{maximumFractionDigits:6}),alId=a=>a.s+a.p,
 getAl=()=>{try{const j=JSON.parse(localStorage.getItem('alerts'));return Array.isArray(j)?j.filter(a=>ALL.includes(a?.s)&&a.p>0&&(a.d===1||a.d===-1)&&a.at>0):[]}catch(e){return AL}},
 setAl=()=>{try{localStorage.setItem('alerts',JSON.stringify(AL))}catch(e){}if(ok)frame.contentWindow.postMessage('alerts',location.origin);lateAl()},
 showAl=()=>{for(const s in minis)paintMini(s);$('pl').hidden=!AL.length;put('pl','<div class="cap">가격 알람</div><p id="lk"></p>'+[...AL].sort((a,b)=>ALL.indexOf(a.s)-ALL.indexOf(b.s)||b.p-a.p).map(a=>`<div class="pr3"><b>${nick(a.s)}</b><span>${fa(a.p)}${a.d>0?'까지 오르면':'까지 내리면'}</span><button data-del="${alId(a)}" aria-label="${nick(a.s)} ${fa(a.p)} 알람 삭제">삭제</button></div>`).join(''));lockUI()},
 tell_=t=>show('n',`<div class="nt" role="status">${t}</div>`,4),
-added=a=>{palVoice();tell_(`🔔 ${nick(a.s)} ${fa(a.p)}${a.d>0?'까지 오르면':'까지 내리면'} 알려드릴게요${on?'':'<br>지금 알람이 꺼져 있어요. 거래량 탭에서 알람 켜기를 눌러야 소리가 나요'}${tipN()?'<br><small>종 모양을 끌면 가격을 옮기고, 누르면 지울 수 있어요</small>':''}`)},
+added=a=>{palVoice();tell_(`🔔 ${nick(a.s)} ${fa(a.p)}${a.d>0?'까지 오르면':'까지 내리면'} 알려드릴게요${on?'':`<br>지금 알람이 꺼져 있어요. ${PC?'오른쪽 위':'거래량 탭'}의 알람 켜기를 눌러야 소리가 나요`}${tipN()?'<br><small>종 모양을 끌면 가격을 옮기고, 누르면 지울 수 있어요</small>':''}`)},
 // 큰 차트에서 추가하거나 지운 것을 받아옴
 reAl=()=>{const was=new Set(AL.map(alId));AL=getAl();const a=AL.find(a=>!was.has(alId(a)));if(a){seed(a);setAl()}else lateAl();showAl();if(a)added(a)},
 seed=a=>{const b=LV[a.s]||last.find(r=>r.s===a.s)?.k.at(-1);if(b&&!a.t){a.t=+b[0];a.h=Math.max(+b[2],+b[4]);a.l=Math.min(+b[3],+b[4])}},
@@ -297,7 +315,7 @@ if(b?.dataset.bell){if(Date.now()-mvEnd<400)return;const i=b.dataset.bell;if(del
 if(b?.dataset.now){halt();delete view[s];delete cross[s];delete yv[s];fresh_();return draw(last)}
 if(b?.dataset.tf){reset(s);minis[s]=b.dataset.tf;saveMini();return pull(s).then(ok=>{if(ok)draw(last)})}
 if(e.target.closest('.mini'))return; // 차트를 만지다가 닫히지 않게 함
-if(minis[s]){delete minis[s];reset(s)}else minis[s]='15m';saveMini()};
+if(minis[s]){delete minis[s];reset(s)}else{minis[s]='15m';if(PC)big(s)}saveMini()};
 
 const wide=x=>Math.min(x/6*100,100).toFixed(1),bar=r=>`<div class="g"><i style="width:${wide(r.x)}%"></i><i style="width:${wide(r.raw)}%"></i><u style="left:50%"></u><u style="left:83.3%"></u></div>`,
 chg=v=>{const t=Math.abs(v).toFixed(2);return t==='0.00'?'<span class="mv f0">0.00%</span>':`<span class="mv ${v>0?'fu':'fd'}">${v>0?'+':'-'}${t}%</span>`},mx=r=>`<span class="x">${r.x.toFixed(r.x<10?2:1)}<em>배</em></span>`,pair=r=>COINS.includes(r.s)?`<span class="pr2">실제 ${r.raw.toFixed(1)}${r.spot===null?'':` · 현물 ${r.spot.toFixed(1)}`}</span>`:'',
@@ -309,7 +327,7 @@ const st=rows.filter(r=>!COINS.includes(r.s)).sort((a,b)=>b.x-a.x),n=l=>l.filter
 // 숫자는 1초마다 바뀌어도 순서는 15초에 한 번만 다시 정렬해서, 누르려던 카드가 갑자기 움직이지 않게 함
 fixed=n(STOCKS)>0;if(!fixed&&re||!rank)rank=st.map(r=>r.s);const at=r=>{const i=rank.indexOf(r.s);return i<0?99:i};st.sort((a,b)=>favAt(a.s)-favAt(b.s)||at(a)-at(b));
 $('shut1').hidden=opened()<2;$('shut2').hidden=n(STOCKS)<2;
-put('stocks',st.map(r=>card(r,'')).join(''));clock();history(rows)}
+put('stocks',st.map(r=>card(r,'')).join(''));if(PC)pickSee();clock();history(rows)}
 
 const hm=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}),
 ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<60?`${m}분 전`:`${Math.floor(m/60)}시간 전`};
@@ -401,7 +419,7 @@ let day='',h='';for(const e of moreEv?list:list.filter(e=>e.t<end)){const d=dk(e
 h+=`<div class="e l${e.l} ${e.t<now&&e.l>1&&e.k!=='BOJ'&&!e.a?'done':''}"${e.s?` data-s="${e.s}"`:''}><div class="tm">${ht(e)}<br>${cat(e)}</div><div class="nm"><b>${e.n}</b>${e.l===3?'<span class="tag">매우 중요</span>':''}${e.e?'<span class="tag est">날짜 예상</span>':''}${[e.p,night(e)].filter(Boolean).length?`<span class="sub" style="color:var(--ink)">${e.p||''}${e.p&&night(e)?', ':''}<span class="dawn">${night(e)}</span></span>`:''}<span class="sub">${tint(e.d)}</span></div></div>`}
 const lt=pick==='all'||pick==='stock'?later:[];if(!list.length)h='<p class="none">남은 일정이 없어요. events.json을 새로 바꿔주세요.</p>';else if(list.some(e=>e.t>=end))h+=`<button id="moreev" style="width:100%">${moreEv?'접기':'이후 일정 더 보기'}</button>`;if(lt.length)h+='<div class="cap">날짜가 아직 안 정해진 일정</div>'+lt.map(([s,n,d])=>`<div class="e l1" data-s="${s}"><div class="tm">미정</div><div class="nm"><b>${n}</b><span class="sub">${d}</span></div></div>`).join('');put('evs',h)}
 for(const b of document.querySelectorAll('[data-f]'))b.onclick=()=>{pick=b.dataset.f;cal()};
-$('evs').onclick=e=>{if(e.target.id==='moreres'){moreRes=!moreRes;cal();if(!moreRes)scrollTo(0,0);return}if(e.target.id==='moreev'){moreEv=!moreEv;return cal()}const c=e.target.closest('[data-s]');if(c){want=c.dataset.s;tab('liq')}};
+$('evs').onclick=e=>{if(e.target.id==='moreres'){moreRes=!moreRes;cal();if(!moreRes)PC?$('cal').scrollTop=0:scrollTo(0,0);return}if(e.target.id==='moreev'){moreEv=!moreEv;return cal()}const c=e.target.closest('[data-s]');if(c){want=c.dataset.s;tab('liq')}};
 // 매우 중요는 30분·5분 전, 중요는 30분 전에 한 번
 function evAlarm(){if(!on||!EV)return;const now=Date.now();for(const m of[30,5]){const hit=EV.filter(e=>e.l>(m===5?2:1)&&!e.e&&!e.a&&now>=e.t-m*6e4&&now<e.t-m*6e4+18e4&&!evSent[e.t+e.k+m]);if(!hit.length)continue;for(const e of hit)evSent[e.t+e.k+m]=1;
 show('e',`<button class="evt">⏰ ${m}분 뒤 ${hit.map(e=>e.n).join(', ')}</button>`,20);speak(['EV'+m])}}
@@ -507,11 +525,15 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').va
 // 탭: 청산맵은 처음 누를 때 불러오고, 거래량 감시와 알람은 어느 탭에서든 계속 돌아감
 let frame,ok=false,want;
 const tell=()=>{if(ok)frame.contentWindow.postMessage({show:!$('liq').hidden,sym:want},location.origin);want=undefined};
-function tab(t){shut();// 청산맵은 덮어서 보여줌. 뒤 화면까지 숨기면 아이폰이 화면 높이를 작게 잡아 아래가 잘림
+// 컴퓨터 화면에서는 모든 칸이 늘 보이므로 탭을 바꾸는 대신 가운데 차트의 종목만 바꿈
+let picked='';const big=s=>{want=s;tab('liq')},pickSee=()=>{for(const e of document.querySelectorAll('#coins>[data-s],#stocks>[data-s]'))e.classList.toggle('pick',e.dataset.s===picked)};
+function tab(t){shut();if(PC){for(const n of['now','past','cal','liq'])$(n).hidden=false;if(t==='cal'){cal();$('cal').scrollTop=0}if(want)picked=want;pickSee();if(frame)return ok&&tell();return open_()}// 청산맵은 덮어서 보여줌. 뒤 화면까지 숨기면 아이폰이 화면 높이를 작게 잡아 아래가 잘림
 const q=t==='liq';$('liq').hidden=!q;for(const n of['now','past','cal']){$(n).inert=q;if(!q)$(n).hidden=n!==t}for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t===t);document.querySelector('header').inert=q;if(t==='cal')cal();scrollTo(0,0);
-if(frame)return ok&&tell();if(t!=='liq')return;
-frame=document.createElement('iframe');frame.title='청산맵';frame.src='btc.html?v=25';frame.onload=()=>{ok=true;frame.contentDocument?.addEventListener('touchend',wake);tell()};$('liq').append(frame)}
+if(frame)return ok&&tell();if(t==='liq')open_()}
+function open_(){frame=document.createElement('iframe');frame.title='청산맵';frame.src='btc.html?v=26'+(PC?'&pc':'');frame.onload=()=>{ok=true;frame.contentDocument?.addEventListener('touchend',wake);tell()};$('liq').append(frame)}
 $('tabs').onclick=e=>{const t=e.target.dataset.t;if(t)tab(t)};
+$('view').textContent=PC?'📱 폰 화면':'🖥 PC 화면';$('view').onclick=()=>{try{localStorage.setItem('pcview',PC?'0':'1')}catch(e){}location.href=PC?'./':'./?pc'};
+if(PC){tab('liq');$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{});document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'⛶ 전체 화면 끄기':'⛶ 전체 화면'})}
 for(const id of['log','toast'])$(id).addEventListener('click',e=>{const c=e.target.closest('[data-s]');if(c){if(c.dataset.hit){hits=hits.filter(a=>alId(a)!==c.dataset.hit);showHits()}else quiet();want=c.dataset.s;tab('liq')}else if(e.target.closest('.evt')){pick=e.target.closest('[data-r]')?'res':'all';quiet();tab('cal')}}); // 종목을 누르면 그 종목 청산맵
 </script>
 <!-- 알람 음성: Supertonic 3(Supertone, OpenRAIL-M)으로 만든 AI 음성 -->
