@@ -307,6 +307,12 @@ const PW=boxW()-RW,left=boxOf(grab.s)?.getBoundingClientRect().left||0,n=b.d&&a.
 view[grab.s]={n,off:a.length>1&&Math.abs(b.off)<=2?b.off:at-(1-(x-left)/PW)*n,t:b.t};if(!grab.raf)grab.raf=requestAnimationFrame(()=>{grab.raf=0;if(grab.s)paintMini(grab.s)})});
 document.addEventListener('touchstart',()=>{},{passive:true}); // 아이폰에서 버튼 누른 표시가 나오게 함
 addEventListener('pointerup',letgo);addEventListener('pointercancel',letgo);
+// 컴퓨터: 작은 차트 위에서 마우스 휠로 확대·축소. 목록을 내리던 중에 차트가 마우스 밑으로 지나가면 계속 목록이 내려감
+if(PC){let roll=0,end=0;addEventListener('wheel',e=>{const m=e.target.closest?.('.mini'),s=m?.closest('[data-s]')?.dataset.s,r=last.find(r=>r.s===s),dy=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?300:1);
+if(!r||!e.ctrlKey&&e.timeStamp-roll<250){roll=e.timeStamp;return}if(Math.abs(e.deltaX)>Math.abs(dy))return;e.preventDefault();if(grab.p.size||!dy)return;halt();
+const P=chain(r);if(!P.length)return;const q=view[s]||{n:NB,off:0},n=Math.min(150,Math.max(15,q.n*Math.exp(Math.max(-240,Math.min(240,dy))/500))),f=Math.min(1,Math.max(0,1-(e.clientX-m.getBoundingClientRect().left)/(boxW()-RW)));
+if(n!==q.n){view[s]={n,off:Math.abs(q.off)<=2?q.off:q.off+f*(q.n-n),t:P[P.length-1][0]};cancelAnimationFrame(grab.raf);grab.raf=requestAnimationFrame(()=>{grab.raf=0;paintMini(s)})}
+clearTimeout(end);end=setTimeout(()=>{if(!grab.p.size){fresh_();draw(last)}},220)},{passive:false})}
 // 손 떼는 신호를 놓쳐도 화면이 막히지 않게 정리
 for(const n of['touchend','touchcancel'])addEventListener(n,e=>{if(e.touches.length||!grab.p.size)return;setTimeout(()=>{if(!grab.p.size)return;cut();grab.p.clear();grab.s=grab.c=grab.ax=null;grab.px=grab.ver=grab.multi=false;fresh_();draw(grab.late||last);grab.late=null},50)});
 // 미국 주식시장 상태. 뉴욕 시간으로 계산해서 서머타임은 저절로 맞음. 휴장일은 뉴욕증권거래소 공식 일정(2026~2028)
