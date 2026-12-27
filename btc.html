@@ -51,6 +51,8 @@ details{border-bottom:1px solid var(--line);margin:0 16px}summary{min-height:48p
 a{color:var(--ink)}
 .cg{display:block;margin:16px 16px 0;padding:11px;text-align:center;border:1px solid #4a5474;border-radius:8px;text-decoration:none}
 .em body{padding-top:0}
+/* 폰: 버튼 바탕을 투명하게, 켜진 것은 글씨 색으로 구분 */
+html:not(.pc) :is(#now,#bb,#rs,#dt:not(.open) button){background:none;border-color:#ffffff1c}html:not(.pc) :is(#now,#bb,#rs,#dt:not(.open) button):active{background:#ffffff24}
 /* 컴퓨터 화면 */
 .pc main{max-width:none}.pc #syms{flex-wrap:wrap;gap:5px;padding:8px 12px}.pc #syms button{min-height:32px;min-width:0;padding:0 11px;font-size:13.5px}.pc #syms hr{margin:4px 2px}
 .pc #first{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) auto}.pc header{align-items:center;justify-content:flex-start;gap:26px;padding:6px 16px}.pc #px{font-size:28px}.pc #chg{text-align:left;font-size:17px}.pc #first>header #st{text-align:left}.pc #tfs{align-items:center;padding:6px 16px}.pc #tfs button{min-height:36px;min-width:58px}.pc #wrap{grid-column:1/-1}.pc header>div,.pc header small{white-space:nowrap;flex:none}@media(max-width:900px){.pc #first{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)}.pc #tfs{padding-top:0}.pc header{padding-bottom:4px}}
