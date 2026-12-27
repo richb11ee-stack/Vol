@@ -320,12 +320,15 @@ if(minis[s]){delete minis[s];reset(s)}else{minis[s]='15m';if(PC)big(s)}saveMini(
 const wide=x=>Math.min(x/6*100,100).toFixed(1),bar=r=>`<div class="g"><i style="width:${wide(r.x)}%"></i><i style="width:${wide(r.raw)}%"></i><u style="left:50%"></u><u style="left:83.3%"></u></div>`,
 chg=v=>{const t=Math.abs(v).toFixed(2);return t==='0.00'?'<span class="mv f0">0.00%</span>':`<span class="mv ${v>0?'fu':'fd'}">${v>0?'+':'-'}${t}%</span>`},mx=r=>`<span class="x">${r.x.toFixed(r.x<10?2:1)}<em>배</em></span>`,pair=r=>COINS.includes(r.s)?`<span class="pr2">실제 ${r.raw.toFixed(1)}${r.spot===null?'':` · 현물 ${r.spot.toFixed(1)}`}</span>`:'',
 card=(r,note)=>`<div class="c ${cls(r.x)}${minis[r.s]?' open':''}" data-s="${r.s}">${favs.includes(r.s)?'<i class="fv" role="img" aria-label="즐겨찾기">★</i>':''}<div class="r"><b style="white-space:nowrap">${nick(r.s)}<i class="ch"></i></b>${mx(r)}</div><div class="r"><span class="p">${won(r.price)}</span>${chg(r.v)}${pair(r)}</div>${bar(r)}${minis[r.s]?mini(r):''}</div>`;
+// 컴퓨터 화면: 차트를 펼쳐 놔도 순서가 바뀌고, 3배나 5배를 넘는 순간 바로 올라감. 마우스로 고르는 중이면 멈춘 뒤에 바꿈
+let hotOn=new Set(),due=false,overAt=0,overP='',dueT=0;if(PC)$('stocks').addEventListener('pointermove',e=>{const p=e.clientX+','+e.clientY;if(p!==overP){overP=p;overAt=Date.now()}});
 let press=0;for(const id of['coins','stocks'])$(id).addEventListener('pointerdown',e=>{if(e.target.closest('.mini button'))press=Date.now()});for(const n of['click','pointercancel'])addEventListener(n,()=>{press=0},true);
 for(const id of['coins','stocks'])$(id).addEventListener('pointerdown',bellDown);addEventListener('pointermove',bellMove);for(const n of['pointerup','pointercancel'])addEventListener(n,bellUp);
 function draw(rows,re){if(held()||mv||Date.now()-press<1200){grab.late=rows;last=rows;return}put('coins',[...COINS].sort((a,b)=>favAt(a)-favAt(b)).map(s=>rows.find(r=>r.s===s)).filter(Boolean).map(r=>card(r,`<span>실제 ${r.raw.toFixed(1)}배${r.spot===null?'':`, 현물 ${r.spot.toFixed(1)}배`}</span>`)).join(''));
 const st=rows.filter(r=>!COINS.includes(r.s)).sort((a,b)=>b.x-a.x),n=l=>l.filter(s=>minis[s]).length;
 // 숫자는 1초마다 바뀌어도 순서는 15초에 한 번만 다시 정렬해서, 누르려던 카드가 갑자기 움직이지 않게 함
-fixed=n(STOCKS)>0;if(!fixed&&re||!rank)rank=st.map(r=>r.s);const at=r=>{const i=rank.indexOf(r.s);return i<0?99:i};st.sort((a,b)=>favAt(a.s)-favAt(b.s)||at(a)-at(b));
+fixed=n(STOCKS)>0;if(PC){const h=st.filter(r=>r.x>=3).map(r=>r.s+(r.x>=5?5:3));if(re)hotOn=new Set();if(re||h.some(k=>!hotOn.has(k)))due=true;for(const k of h)hotOn.add(k);if(due&&Date.now()-overAt>1200||!rank){rank=st.map(r=>r.s);due=false}else if(due){clearTimeout(dueT);dueT=setTimeout(()=>{if(due)draw(last)},1300)}}
+else if(!fixed&&re||!rank)rank=st.map(r=>r.s);const at=r=>{const i=rank.indexOf(r.s);return i<0?99:i};st.sort((a,b)=>favAt(a.s)-favAt(b.s)||at(a)-at(b));
 $('shut1').hidden=opened()<2;$('shut2').hidden=n(STOCKS)<2;
 put('stocks',st.map(r=>card(r,'')).join(''));if(PC)pickSee();clock();history(rows)}
 
