@@ -5,7 +5,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0 auto;max-width:480px;padding:calc(env(safe-area-inset-top)*1.3 + 14px) 14px calc(env(safe-area-inset-bottom) + 84px);background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif;font-variant-numeric:tabular-nums}
 header{display:flex;justify-content:space-between;align-items:center;gap:10px}h1{font-size:23px;margin:0}h2{font-size:16px;margin:20px 0 8px}
-#st,.sub{color:var(--sub);font-size:12px}#st{margin-top:2px}h2 .sub{font-weight:400;margin-left:4px}
+#hd,#er,.sub{color:var(--sub);font-size:12px}#hd{margin-top:3px;display:flex;flex-wrap:wrap;column-gap:6px}#dt{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}#st{font-weight:700;color:#ffc940;white-space:nowrap}#st.on{color:#2fdc8c}h2 .sub{font-weight:400;margin-left:4px}
 button{border:0;border-radius:10px;background:var(--line);color:var(--ink);font:700 14px system-ui,sans-serif;padding:11px 14px;touch-action:manipulation}
 #bell{flex:none}#bell.on{background:var(--x5);color:var(--bg)}#bell.wait{background:#3a3420;color:#ffd866}
 #tabs{position:fixed;z-index:9;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:var(--sb);touch-action:none}#tabs button{flex:1;min-height:52px;border-radius:0;background:none;color:var(--sub);padding:0 4px}#tabs button[aria-pressed=true]{color:var(--x5);box-shadow:inset 0 3px var(--x5)}
@@ -31,7 +31,7 @@ main{min-height:100vh}#liq{position:fixed;z-index:5;inset:0;padding:calc(env(saf
 #stocks{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:dense;gap:8px}#stocks .open{grid-column:1/-1}
 .ch{display:inline-block;width:6px;height:6px;margin:0 0 3px 8px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg)}#stocks .ch{margin:0 3px 3px 0;flex:none}#stocks .r+.r{gap:3px}.open .ch,#stocks .open .ch{transform:rotate(225deg);margin-bottom:-1px}
 h2{display:flex;align-items:center;min-height:32px}.shut{margin-left:auto;padding:7px 11px;font-size:12px;color:var(--sub)}
-.mini{margin-top:12px;position:relative}.cv{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.cv.hold{touch-action:none}.ax,.px{position:absolute;right:0;top:0;width:58px;height:134px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.px{left:0;right:58px;width:auto;touch-action:pan-y}.px.on{touch-action:none}.cv *{pointer-events:none}.mini .ck{fill:#10171d;font-weight:700}.au{position:absolute;right:0;top:167px;width:30px;height:28px;padding:0;font-size:13px;border-radius:8px;background:#222f3a;color:var(--ink);box-shadow:inset 0 0 0 1px #4b5d6c}.au::after{content:'';position:absolute;inset:-5px -10px -8px -18px}.shut,.mt button{position:relative}.shut::after{content:'';position:absolute;inset:-8px -8px}.mt button:not(.au)::after{content:'';position:absolute;inset:-3px -2px -5px}button:active{filter:brightness(1.4)}.bb{position:absolute;right:0;top:135px;width:30px;height:27px;padding:0;font-size:13px;border-radius:8px;background:#222f3a;color:var(--sub);box-shadow:inset 0 0 0 1px #4b5d6c}.bb::after{content:'';position:absolute;inset:-11px -10px -1px -18px}.bb.on{color:var(--x5);box-shadow:inset 0 0 0 1px #0bfb8655}#coins>.c,#stocks>.c{position:relative}.fv{position:absolute;left:5px;top:2px;font-size:15px;line-height:1;font-style:normal;color:#ffd02e}#th{flex-wrap:wrap;row-gap:4px}#th .shut{margin:0 0 0 8px;padding:7px 9px}#us{margin-left:auto;padding-left:8px;flex:none;display:flex;align-items:baseline;gap:7px;white-space:nowrap;font-size:14px;color:var(--c)}#us b{flex:none}#us b::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:5px;vertical-align:1px}#us small{font-size:12.5px;font-weight:400;color:var(--sub)}.au.on{color:var(--x5);box-shadow:inset 0 0 0 1px #0bfb8655}.mini svg{display:block;font:10px system-ui,sans-serif;fill:var(--sub)}.mini text{fill:var(--sub)}.mini .tp{fill:var(--ink)}.mini .t5{fill:var(--x5);font-weight:700}
+.mini{margin-top:12px;position:relative}.cv{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.cv.hold{touch-action:none}.ax,.px{position:absolute;right:0;top:0;width:58px;height:134px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.px{left:0;right:58px;width:auto;touch-action:pan-y}.px.on{touch-action:none}.cv *{pointer-events:none}.mini .ck{fill:#10171d;font-weight:700}.au{position:absolute;right:0;top:167px;width:30px;height:28px;padding:0;font-size:13px;border-radius:8px;background:#222f3a;color:var(--ink);box-shadow:inset 0 0 0 1px #4b5d6c}.au::after{content:'';position:absolute;inset:-5px -10px -8px -18px}.shut,.mt button{position:relative}.shut::after{content:'';position:absolute;inset:-8px -8px}.mt button:not(.au)::after{content:'';position:absolute;inset:-3px -2px -5px}button:active{filter:brightness(1.4)}.bb{position:absolute;right:0;top:135px;width:30px;height:27px;padding:0;font-size:13px;border-radius:8px;background:#222f3a;color:var(--sub);box-shadow:inset 0 0 0 1px #4b5d6c}.bb::after{content:'';position:absolute;inset:-11px -10px -1px -18px}.bb.on{color:var(--x5);box-shadow:inset 0 0 0 1px #0bfb8655}#coins>.c,#stocks>.c{position:relative}.fv{position:absolute;left:5px;top:2px;font-size:15px;line-height:1;font-style:normal;color:#ffd02e}#th,#ch{flex-wrap:wrap;row-gap:4px}#cd{margin-left:auto;padding-left:8px;flex:none;display:flex;align-items:baseline;gap:7px;white-space:nowrap;font-size:12.5px;font-weight:400;color:var(--sub)}#cd b{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--c)}#th .shut,#ch .shut{margin:0 0 0 8px;padding:7px 9px}#us{margin-left:auto;padding-left:8px;flex:none;display:flex;align-items:baseline;gap:7px;white-space:nowrap;font-size:14px;color:var(--c)}#us b{flex:none}#us b::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:5px;vertical-align:1px}#us small{font-size:12.5px;font-weight:400;color:var(--sub)}.au.on{color:var(--x5);box-shadow:inset 0 0 0 1px #0bfb8655}.mini svg{display:block;font:10px system-ui,sans-serif;fill:var(--sub)}.mini text{fill:var(--sub)}.mini .tp{fill:var(--ink)}.mini .t5{fill:var(--x5);font-weight:700}
 .mw{height:210px;display:grid;place-items:center;color:var(--sub);font-size:13px}.mt{display:flex;gap:4px;margin-top:8px}.mt button{flex:1 1 auto;padding:0 3px;min-width:28px;min-height:38px;font-size:13px;background:#222f3a;color:var(--sub);white-space:nowrap}.mt .on{background:var(--line);color:var(--ink);box-shadow:inset 0 0 0 1px #4b5d6c}.mt [data-big]{color:var(--ink)}#stocks b{overflow:hidden;text-overflow:ellipsis}#stocks .x{font-size:18px}
 .cap{color:var(--sub);font-size:13px;margin:16px 0 6px}.none{color:var(--sub);padding:24px 0;text-align:center}
 .tops{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tops .x{display:block;font-size:21px;margin-top:2px}
@@ -49,8 +49,8 @@ details{background:var(--card);border-radius:12px;padding:0 13px;margin-top:8px}
 #stocks .h:not(.open),#coins .h:not(.open){background:#15291f;box-shadow:inset 3px 0 #2fdc8c}#stocks .w:not(.open),#coins .w:not(.open){background:#24231a;box-shadow:inset 3px 0 #f6c945}
 .h:not(.open) .g{background:#28443a}.w:not(.open) .g{background:#423d28}.h:not(.open) .g u{background:#15291f}.w:not(.open) .g u{background:#24231a}
 .mini{--x5:#0bfb86}</style></head><body>
-<header><div><h1>거래량 알림</h1><div id="st">불러오는 중…</div></div><button id="bell">🔔 알람 켜기</button></header>
-<main id="now"><h2>코인<button id="shut1" class="shut" hidden>모두 접기</button></h2><div id="dom" class="c"><div id="domh" role="button" tabindex="0"><div class="r"><b>테더 도미넌스<i class="ch"></i></b><span class="x" id="domx">-</span></div><div class="r"><span id="domv">불러오는 중</span></div></div><div id="domm" class="mini" hidden></div></div>
+<header><div><h1>거래량 알림</h1><div id="hd"><span id="st" role="status">연결 중</span><time id="dt"></time></div><div id="er" role="status"></div></div><button id="bell">🔔 알람 켜기</button></header>
+<main id="now"><h2 id="ch">코인<button id="shut1" class="shut" hidden>모두 접기</button><span id="cd" role="timer"></span></h2><div id="dom" class="c"><div id="domh" role="button" tabindex="0"><div class="r"><b>테더 도미넌스<i class="ch"></i></b><span class="x" id="domx">-</span></div><div class="r"><span id="domv">불러오는 중</span></div></div><div id="domm" class="mini" hidden></div></div>
 <div id="coins"></div>
 <h2 id="th">TradFi<button id="shut2" class="shut" hidden>모두 접기</button><span id="us" role="status"></span></h2><div id="stocks"></div>
 <div id="set"><button id="try">🔊 알람 소리 시험하기</button><button id="mix" role="switch" aria-checked="true"><span>🎵 노래 들으면서 앱 보기</span><i></i></button><p id="mixt"></p><details id="far"><summary>화면 꺼져도 알림 받기</summary><button id="link">연결 코드 만들기</button><textarea id="code" rows="4" readonly hidden></textarea><button id="copy" hidden>코드 복사</button><p id="msg">집 컴퓨터가 켜져 있을 때 알림이 와요.</p></details>
@@ -203,14 +203,18 @@ const OFF={'2026-01-01':'새해','2026-01-19':'마틴 루서 킹 데이','2026-0
 HALF=['2026-11-27','2026-12-24','2027-11-26','2028-07-03','2028-11-24'],NY=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',weekday:'short'}),
 ny=t=>{const p={};for(const x of NY.formatToParts(t))p[x.type]=x.value;return{d:`${p.year}-${p.month}-${p.day}`,w:/^(Sat|Sun)/.test(p.weekday),m:+p.hour*60+ +p.minute}},
 shutDay=q=>q.w?'주말':OFF[q.d]||'';
+const nextOpen=t=>{for(let i=0;i<12;i++){const u=t+i*864e5,z=ny(u);if(shutDay(z)||!i&&z.m>=570)continue;return Math.floor(u/6e4)*6e4+(570-z.m)*6e4}return 0};
+// 코인 제목 옆 카운트다운: 열려 있으면 마감까지, 아니면 다음 오픈까지
+function countdown(t){const q=ny(t),end=HALF.includes(q.d)?780:960,on=!shutDay(q)&&q.m>=570&&q.m<end,to=on?Math.floor(t/6e4)*6e4+(end-q.m)*6e4:nextOpen(t),s=Math.max(0,Math.ceil((to-t)/1e3)),z=x=>String(x).padStart(2,'0'),d=Math.floor(s/86400);
+return[on?'미장 마감까지':'미장 오픈까지',(d?d+'일 ':'')+z(Math.floor(s%86400/3600))+':'+z(Math.floor(s%3600/60))+':'+z(s%60),on?'#2fdc8c':s<=3600?'#ffc940':'#e8eef3']}
 function market(t){const q=ny(t),why=shutDay(q),end=HALF.includes(q.d)?780:960,left=m=>{const v=Math.max(1,m-q.m),h=Math.floor(v/60);return((h?h+'시간 ':'')+(v%60?v%60+'분':'')).trim()};
-const next=()=>{for(let i=0;i<12;i++){const u=t+i*864e5,z=ny(u);if(shutDay(z)||!i&&z.m>=570)continue;const o=new Date(Math.floor(u/6e4)*6e4+(570-z.m)*6e4),a=new Date(t),n=Math.round((new Date(o).setHours(0,0,0,0)-a.setHours(0,0,0,0))/864e5);return`${n===0?'오늘':n===1?'내일':'일월화수목금토'[o.getDay()]+'요일'} ${hm(+o)} 오픈`}return''};
+const next=()=>{const v=nextOpen(t);if(v){const o=new Date(v),a=new Date(t),n=Math.round((new Date(o).setHours(0,0,0,0)-a.setHours(0,0,0,0))/864e5);return`${n===0?'오늘':n===1?'내일':'일월화수목금토'[o.getDay()]+'요일'} ${hm(+o)} 오픈`}return''};
 if(why)return['미장 휴장','#a7b4be',`${why}, ${next()}`];
 if(q.m>=570&&q.m<end)return['미장 오픈','#2fdc8c',`${end===780?'조기 ':''}마감까지 ${left(end)}`];
 if(q.m>=240&&q.m<570)return['프리장','#ffc940',`미장 오픈까지 ${left(570)}`];
 if(q.m>=end&&q.m<end+240)return['애프터장','#ff9f5a',next()];
 return['미장 마감','#ff6b8b',next()]}
-function usState(){const[a,c,b]=market(Date.now()),e=$('us');e.style.setProperty('--c',c);put('us',`<b>${a}</b><small>${b}</small>`)}
+function usState(){{const[a,b,c]=countdown(Date.now());$('cd').style.setProperty('--c',c);put('cd',`${a}<b>${b}</b>`)}const[a,c,b]=market(Date.now()),e=$('us');e.style.setProperty('--c',c);put('us',`<b>${a}</b><small>${b}</small>`)}
 // 봉이 끝날 때까지 남은 시간
 function clock(){for(const e of document.querySelectorAll('.cd')){const m=Math.max(0,Math.floor((e.dataset.end-Date.now())/1e3)),q=x=>String(x).padStart(2,'0'),h=Math.floor(m/3600);e.textContent=h>23?`${Math.floor(h/24)}일 ${h%24}시간`:(h?h+':':'')+q(Math.floor(m%3600/60))+':'+q(m%60)}}
 setInterval(()=>{if(!document.hidden&&!$('now').hidden){clock();usState()}},1e3);
@@ -251,7 +255,9 @@ $('log').onclick=e=>{if(e.target.id==='more'){all=!all;history(last)}};
 // 바이낸스 실시간 연결: 거래가 생길 때마다 지금 봉을 받아 1초마다 화면과 알람에 반영. 끊기면 위의 15초 확인이 계속 돌고, 다시 연결함
 let ws=null,wsAt=0,wsN=0,wsT,dirty=false,rollAt=0,miss=[],subbed=new Set();
 let wsMsg=0;const wsLive=()=>ws?.readyState===1&&Date.now()-wsMsg<1e4,
-stamp=()=>{$('st').textContent=(wsLive()?'실시간 ':'')+new Date().toLocaleTimeString('ko-KR')+(wsLive()?'':' 확인')+(miss.length?', 못 불러옴: '+miss.map(nick).join(', '):'')},
+stamp=()=>{put('er',miss.length?'못 불러옴: '+miss.map(nick).join(', '):'');now()},
+// 제목 아래 시계: 1초마다 움직임. 바이낸스 실시간 값이 들어오는 동안만 초록 '실시간'
+now=()=>{const d=new Date(Date.now()),l=wsLive();put('st',l?'실시간':'연결 중');$('st').className=l?'on':'';put('dt',`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} (${'일월화수목금토'[d.getDay()]}) ${d.toLocaleTimeString('ko-KR')}`)},
 name=(s,t)=>`${s.toLowerCase()}usdt@kline_${t}`;
 function subs(){if(ws?.readyState!==1)return;const w=new Set(Object.entries(minis).filter(([,t])=>t!=='15m').map(([s,t])=>name(s,t))),a=[...w].filter(x=>!subbed.has(x)),d=[...subbed].filter(x=>!w.has(x));
 if(d.length)ws.send(JSON.stringify({method:'UNSUBSCRIBE',params:d,id:++wsN}));if(a.length)ws.send(JSON.stringify({method:'SUBSCRIBE',params:a,id:++wsN}));subbed=w}
@@ -268,13 +274,13 @@ function flush(){if(document.hidden)return;if(ws&&Date.now()-wsAt>25e3){drop();c
 const rows=last.map(r=>{let q=cache[FUT+r.s];const c=LV[r.s];if(!q||!c)return r;if(c[0]>q.t){roll=true;if(c[0]!==q.t+BAR||!q.k)return r;q=next(r,q,c[0])}if(c[0]<q.t||+c[5]<+r.k.at(-1)[5])return r;
 const[raw,x]=times({m:q.m,t:q.t,c});return{...r,raw,x,t:q.t,usd:+c[7],price:c[4],v:pct(+c[1],+c[4]),w:swing(c),hist:q.hist,k:[...q.k,c]}});
 draw(rows);alarm(rows);stamp();if(roll&&!cool&&Date.now()-rollAt>5e3){rollAt=Date.now();tick()}} // 새 봉이 시작되면 바로 지난 봉까지 다시 받음
-setInterval(flush,1e3);connect();
-document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(wsT);drop()}else{wsWait=1e3;connect()}});
+setInterval(flush,1e3);connect();now();setInterval(()=>{if(!document.hidden)now()},1e3);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(wsT);drop()}else{wsWait=1e3;connect();now()}});
 
 async function tick(){beat=Date.now();clearTimeout(timer);const run=++gen;let wait=15000;
 try{const rows=(await Promise.all(ALL.map(s=>one(s).catch(e=>{if(e==='limit')throw e;return null})))).filter(Boolean);if(run!==gen)return;if(!rows.length)throw 0;
 draw(rows,true);alarm(rows);Promise.all(Object.keys(minis).map(pull)).then(a=>{if(a.some(Boolean)&&run===gen)draw(last)});miss=ALL.filter(s=>!rows.some(r=>r.s===s));stamp()}
-catch(e){if(run!==gen)return;if(e==='limit'){wait=120000;cool=true;setTimeout(()=>cool=false,wait)}if(wsLive())stamp();else $('st').textContent=e==='limit'?'바이낸스 요청 제한, 2분 뒤 다시 시도해요':'연결하지 못했어요. 다시 시도해요'}
+catch(e){if(run!==gen)return;if(e==='limit'){wait=120000;cool=true;setTimeout(()=>cool=false,wait)}if(wsLive())stamp();else put('er',e==='limit'?'바이낸스 요청 제한, 2분 뒤 다시 시도해요':'연결하지 못했어요. 다시 시도해요')}
 timer=setTimeout(tick,wait)}
 
 // 테더 도미넌스: 숫자는 코인게코(3분마다), 차트는 트레이딩뷰
