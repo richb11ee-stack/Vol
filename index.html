@@ -6,7 +6,7 @@
 body{margin:0 auto;max-width:480px;padding:calc(env(safe-area-inset-top)*1.3 + 14px) 14px calc(env(safe-area-inset-bottom) + 84px);background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif;font-variant-numeric:tabular-nums}
 /* 아이폰이 맨 위를 흐리게 덮지 않도록: 화면 맨 위에 고정된 색 띠가 있으면 흐림 대신 이 색을 씀. 눈에는 안 보임 */
 #edge{position:fixed;z-index:99;top:0;left:0;right:0;height:12px;pointer-events:none;background-color:#10171d;-webkit-background-clip:text;background-clip:text}.pc #edge{display:none}
-header{display:flex;justify-content:space-between;align-items:center;gap:10px}h1{font-size:23px;margin:0}h2{font-size:16px;margin:20px 0 8px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}h1{font-size:23px;margin:0}h2{font-size:16px;margin:20px 0 8px}h1{white-space:nowrap}#fx{margin-left:8px;font-size:12.5px;font-weight:400;color:var(--sub);font-variant-numeric:tabular-nums}#fx b{margin-left:4px;font-weight:700;color:var(--ink);transition:color .5s}#fx b.u{color:#38d191;transition:none}#fx b.d{color:#ff7a8b;transition:none}#fx.o b{color:var(--sub)}@media(max-width:359px){#fx i{display:none}#fx b{margin:0}}#fx i{font-style:normal}
 #hd,#er,.sub{color:var(--sub);font-size:12px}#hd{margin-top:3px;display:flex;flex-wrap:wrap;column-gap:6px}#dt{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}#st{font-weight:700;color:#ffc940;white-space:nowrap}#st.on{color:#2fdc8c}h2 .sub{font-weight:400;margin-left:4px}
 button{border:0;border-radius:10px;background:var(--line);color:var(--ink);font:700 14px system-ui,sans-serif;padding:11px 14px;touch-action:manipulation}
 #bell{flex:none}#bell.on{background:var(--x5);color:var(--bg)}#bell.wait{background:#3a3420;color:#ffd866}
@@ -83,7 +83,7 @@ details{background:var(--card);border-radius:12px;padding:0 13px;margin-top:8px}
 @media(min-width:2200px){.pc body{grid-template-columns:480px minmax(0,1fr) 460px}.pc .sheet{inset:56px 460px 0 480px}.pc #toast{width:428px}}
 .mini{--x5:#0bfb86}</style><script>// 컴퓨터 화면은 주소에 ?pc가 있거나, 넓은 화면에서 버튼으로 골라 둔 경우. 폰에서는 버튼이 안 보임
 let pcv='';try{pcv=localStorage.getItem('pcview')}catch(e){}const PC=/[?&]pc\b/.test(location.search)||pcv==='1'&&innerWidth>=1000;if(PC){document.documentElement.className='pc';document.title='거래량 알림 PC';document.querySelector('[rel=manifest]').href='manifest-pc.json'}</script></head><body><div id="edge" aria-hidden="true"></div>
-<header><div><h1>거래량 알림</h1><div id="hd"><span id="st" role="status">연결 중</span><time id="dt"></time></div><div id="er" role="status"></div></div><span id="split" class="pconly" role="group" aria-label="차트 개수"><button data-n="1">1</button><button data-n="2">2</button><button data-n="4">4</button></span><button id="view">🖥 PC 화면</button><button id="full" class="pconly">⛶ 전체 화면</button><button id="bell">🔔 알람 켜기</button></header>
+<header><div><h1>거래량 알림<small id="fx" hidden></small></h1><div id="hd"><span id="st" role="status">연결 중</span><time id="dt"></time></div><div id="er" role="status"></div></div><span id="split" class="pconly" role="group" aria-label="차트 개수"><button data-n="1">1</button><button data-n="2">2</button><button data-n="4">4</button></span><button id="view">🖥 PC 화면</button><button id="full" class="pconly">⛶ 전체 화면</button><button id="bell">🔔 알람 켜기</button></header>
 <main id="now"><h2 id="ch">코인<button id="shut1" class="shut" hidden>모두 접기</button><span id="cd" role="timer"></span></h2><div id="dom" class="c"><div id="domh" role="button" tabindex="0"><div class="r"><b>테더 도미넌스<i class="ch"></i></b><span class="x" id="domx">-</span></div><div class="r"><span id="domv">불러오는 중</span></div></div><div id="domm" class="mini" hidden></div></div>
 <div id="coins"></div>
 <h2 id="th">TradFi<button id="shut2" class="shut" hidden>모두 접기</button><span id="us" role="status"></span></h2><div id="stocks"></div>
@@ -545,6 +545,11 @@ try{const rows=(await Promise.all(ALL.map(s=>one(s).then(r=>{if(r&&!ready_){got[
 if(!ready_){ready_=true;rank=null;setTimeout(()=>{if(!on&&!AL.length)return;vKeep(VURL).then(()=>{if(AL.length||LL().length)vKeep(PURL)})},4e3)}draw(rows,true);alarm(rows);for(const r of rows){priceAl(r.s,r.k);lineAl(r.s,r.k)}keepLS();Promise.all(Object.keys(minis).map(s=>pull(s))).then(a=>{if(a.some(Boolean)&&run===gen)draw(last)});miss=ALL.filter(s=>!rows.some(r=>r.s===s));stamp()}
 catch(e){if(run!==gen)return;if(e==='limit'){wait=120000;cool=true;setTimeout(()=>cool=false,wait)}if(wsLive())stamp();else put('er',e==='limit'?'바이낸스 요청 제한, 2분 뒤 다시 시도해요':'연결하지 못했어요. 다시 시도해요')}
 timer=setTimeout(tick,wait)}
+
+// 원화 환율(1달러): 코인베이스 공개 환율을 15초마다. 못 받으면 마지막 값을 흐리게 두고, 화면이 꺼져 있으면 쉼
+let fxT,fxV=null,fxNo=0;function fxShow(dir){const e=$('fx');if(!fxV)return;const old=Date.now()-fxV.t>6e5;e.hidden=false;e.className=old?'o':'';put('fx',`<i>1달러</i><b>${fxV.x.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})}원</b>`);if(dir&&!old){const b=e.lastChild;b.className=dir>0?'u':'d';setTimeout(()=>{b.className=''},900)}}
+async function fx(){clearTimeout(fxT);if(document.hidden)return;let w=15e3;try{const x=+(await get('https://api.coinbase.com/v2/exchange-rates?currency=USD'))?.data?.rates?.KRW;if(!(x>500&&x<5e3))throw 0;const o=fxV?.x;fxV={t:Date.now(),x};fxNo=0;fxShow(o?Math.sign(+x.toFixed(1)-+o.toFixed(1)):0);try{localStorage.setItem('fx',JSON.stringify(fxV))}catch(e){}}catch(e){w=e==='limit'?3e5:Math.min(3e5,15e3*2**++fxNo);fxShow()}clearTimeout(fxT);fxT=setTimeout(fx,w)}
+try{const q=JSON.parse(localStorage.getItem('fx'));if(q?.x>500&&q.x<5e3&&q.t>0){fxV=q;fxShow()}}catch(e){}setTimeout(fx,1200);document.addEventListener('visibilitychange',()=>{if(!document.hidden)fx()});
 
 // 테더 도미넌스: 숫자는 코인게코(3분마다), 차트는 트레이딩뷰
 let domT;async function dom(){clearTimeout(domT);if(document.hidden)return;
