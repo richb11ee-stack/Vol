@@ -3,7 +3,8 @@
 const BOX='app',ROOT=new URL('./',self.location).href,GOOD=t=>t.length>2e4&&t.includes('거래량 알림')&&t.trimEnd().endsWith('</html>');
 /* 저장할 이름: 첫 화면은 하나로, 큰 차트는 v 번호까지. 나머지 주소는 null */
 const keyOf=u=>{const x=new URL(u);if(x.origin!==self.location.origin||!x.href.startsWith(ROOT))return null;const p=x.pathname.slice(new URL(ROOT).pathname.length);if(p===''||p==='index.html')return ROOT;const v=x.searchParams.get('v');return p==='btc.html'&&v?ROOT+'btc.html?v='+v:null};
-const pull=async k=>{const r=await fetch(k,{cache:'no-cache'});if(!r.ok||r.redirected||r.type!=='basic')throw Error('bad');return r};
+/* 끊긴 인터넷에서 끝없이 기다리면 다음 확인까지 막히므로 10초면 포기 */
+const pull=async k=>{const r=await fetch(k,{cache:'no-cache',signal:AbortSignal.timeout(1e4)});if(!r.ok||r.redirected||r.type!=='basic')throw Error('bad');return r};
 /* 새 버전 확인: 첫 화면과 그에 맞는 큰 차트를 둘 다 받은 뒤에만 한꺼번에 바꿈 */
 let busy=null;const renew=()=>busy||(busy=(async()=>{const box=await caches.open(BOX),r=await pull(ROOT),t=await r.clone().text();if(!GOOD(t))throw Error('bad');
 const v=(t.match(/btc\.html\?v=(\d+)/)||[])[1],b=v&&ROOT+'btc.html?v='+v,old=await box.match(ROOT),same=old&&await old.text()===t;if(b&&!await box.match(b)){const q=await pull(b);if((await q.clone().text()).length<2e4)throw Error('bad');await box.put(b,q)}
