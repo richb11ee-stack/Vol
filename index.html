@@ -190,7 +190,7 @@ function tipN(){try{const n=+localStorage.getItem('altip')||0;localStorage.setIt
 function addAl(s,p,px){AL=getAl();if(!(p>0)||p===px)return tell_('지금 가격과 같아요. 조금 위나 아래로 옮겨서 눌러 주세요');if(AL.some(a=>a.s===s&&a.p===p))return tell_('이미 있는 알람이에요');
 const a={s,p,d:p>px?1:-1,at:Date.now()};seed(a);AL.push(a);setAl();showAl();added(a)}
 // 알람 목소리는 화면이 다 뜬 뒤에 따로 받고, 한 번 받으면 폰에 저장해 둠. 목소리를 바꾸면 v 번호를 올릴 것
-const VOICE={},VURL='voice.json?v=1',PURL='price-voice.json?v=1',vGet=async u=>{let c;try{c=await caches.open('voice');const h=await c.match(u);if(h)return await h.json()}catch(e){}const r=await fetch(u);if(!r.ok)throw 0;const q=r.clone(),j=await r.json();try{for(const k of await c.keys())if(k.url.split('?')[0]===r.url.split('?')[0])c.delete(k);await c.put(u,q)}catch(e){}return j};
+const VOICE={},VURL='voice.json?v=2',PURL='price-voice.json?v=2',vGet=async u=>{let c;try{c=await caches.open('voice');const h=await c.match(u);if(h)return await h.json()}catch(e){}const r=await fetch(u);if(!r.ok)throw 0;const q=r.clone(),j=await r.json();try{for(const k of await c.keys())if(k.url.split('?')[0]===r.url.split('?')[0])c.delete(k);await c.put(u,q)}catch(e){}return j};
 // 미리 받아서 저장만 함. 3MB를 켤 때마다 읽어 들이지 않음
 const vKeep=async u=>{try{const c=await caches.open('voice');if(!await c.match(u))await vGet(u)}catch(e){}};
 let vLoad,palLoad;const voices=()=>vLoad||=vGet(VURL).then(j=>{Object.assign(VOICE,j)}).catch(()=>{vLoad=null});
@@ -638,15 +638,21 @@ setInterval(()=>{if(!document.hidden)resTick()},15e3);document.addEventListener(
 
 // 소리 알람
 var ac,on=false,lock;const sent={};
-function beep(n){if(!ac)return;for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.35;o.type='square';o.frequency.value=i%2?1175:880;g.gain.value=.4;o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22)}}
-// 고양이 음성: 종목마다 3배, 5배 대사. 겹치지 않게 한 줄로 세워 차례로 읽고, 1분 넘게 밀린 것은 건너뜀. 소리를 못 읽으면 삑 소리로 대신함
-let line=[],talking=false,cur=null,hello=false;const bufs={};
+// 놀라지 않게: 낮고 둥근 종소리가 서서히 커졌다 사라진 뒤에 말함
+function chime(n=2){if(!ac)return;for(let i=0;i<n;i++)for(const[m,v]of[[1,.13],[2,.02]]){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+.05+i*.42;o.type='sine';o.frequency.value=[392,523.25][i%2]*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.12);g.gain.setTargetAtTime(0,t+.12,.28);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.9)}}
+// 음성 알람: 한꺼번에 여러 개가 와도 종소리 한 번, 두 개까지만 읽고 나머지는 "화면을 봐 주세요"로 묶음.
+// 같은 말은 10초 안에 되풀이하지 않음. 거래량 알람은 한 번 읽으면 20초 쉬었다가 그 사이 것을 모아 읽음(배너는 바로 뜸). 가격, 선, 일정, 미장 알람은 기다리지 않음
+let line=[],talking=false,cur=null,hello=false,volAt=0,volT;const said={},bufs={},nap=t=>new Promise(r=>setTimeout(r,t)),isVol=k=>/[35]$/.test(k)&&k!=='EV5';
 const clip=k=>bufs[k]||(bufs[k]=(async()=>{if(!VOICE[k])await voices();if(!VOICE[k])await palVoice();return ac.decodeAudioData(Uint8Array.from(atob(VOICE[k]),c=>c.charCodeAt(0)).buffer)})().catch(e=>{delete bufs[k];throw e}));
-const hush=()=>{line=[];try{cur?.stop()}catch(e){}};
-async function speak(keys){line.push(...keys.map(k=>({k,at:Date.now()})));if(talking)return;talking=true;
-while(line.length){if(!live())break;const it=line.shift(),{k,at}=it;if(Date.now()-at>18e4)continue;
-try{const b=await clip(k);if(!live())continue;await new Promise(r=>{cur=ac.createBufferSource();cur.buffer=b;cur.connect(ac.destination);cur.onended=r;cur.start();setTimeout(r,b.duration*1000+1500)});cur=null;if(on&&!live()&&!it.again){it.again=1;line.unshift(it);break}await new Promise(r=>setTimeout(r,200))}
-catch(e){beep(k.endsWith('5')?10:k==='on'?2:5);await new Promise(r=>setTimeout(r,k.endsWith('5')?3600:1900))}}
+const hush=()=>{line=[];clearTimeout(volT);try{cur?.stop()}catch(e){}};
+function pickUp(){const now=Date.now();line=line.filter(q=>now-q.at<18e4&&(q.go||q.again||!(now-said[q.k]<1e4)));let a=line.filter(q=>!isVol(q.k)),vol=!a.length;if(vol){a=line;const w=volAt+2e4-Date.now();if(!a.length)return null;if(w>0&&!a.some(q=>q.go)){volT=setTimeout(()=>speak([]),w);return null}a=[...a].sort((x,y)=>y.k.slice(-1)-x.k.slice(-1))}
+line=line.filter(q=>!a.includes(q));const seen=new Set();a=a.filter(q=>{const n=vol?q.k.slice(0,-1):q.k;return!seen.has(n)&&seen.add(n)});return{vol,a:a.length>2?[...a.slice(0,2),{k:'MORE',at:Date.now()}]:a}}
+async function speak(keys,go){line.push(...keys.map(k=>({k,at:Date.now(),go})));if(talking)return;talking=true;clearTimeout(volT);
+while(live()){const G=pickUp();if(!G)break;if(G.a[0].k!=='on'){chime();await nap(1250)}
+for(const[i,it]of G.a.entries()){if(!live()){if(on)line.unshift(...G.a.slice(i).filter(q=>q.k!=='MORE'));break}
+try{const b=await clip(it.k);if(!live()){if(on)line.unshift(...G.a.slice(i).filter(q=>q.k!=='MORE'));break}let end=false;await new Promise(r=>{cur=ac.createBufferSource();cur.buffer=b;cur.connect(ac.destination);cur.onended=()=>{end=true;r()};cur.start();setTimeout(r,b.duration*1000+1500)});if(!end)try{cur?.stop()}catch(e){}cur=null;if(!on)break;if(end&&live())said[it.k]=Date.now();if(!(end&&live())&&!it.again){it.again=1;line.unshift(...G.a.slice(i).filter(q=>q.k!=='MORE'));break}}
+catch(e){chime(it.k==='on'?1:2);await nap(1900)}await nap(650)}
+if(G.vol&&live())volAt=Date.now();await nap(700)}
 talking=false}
 async function awake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
 const live=()=>on&&ac?.state==='running',keep=v=>{try{localStorage.setItem('bell',v)}catch(e){}};
@@ -661,7 +667,7 @@ const wake=e=>{if(on&&!live()&&!e.target.closest?.('#bell'))start()};
 $('mute').onclick=start;
 const opSet=()=>$('opsw').setAttribute('aria-checked',opOn);opSet();$('opsw').onclick=()=>{opOn=!opOn;try{localStorage.setItem('opal',opOn?'1':'0')}catch(e){}opSet();lateAl()};
 $('mix').onclick=()=>{mix=!mix;try{localStorage.setItem('mix',mix?'1':'0')}catch(e){}mixSet()};mixSet();
-$('try').onclick=async()=>{on=true;hello=true;keep('1');await start();toast([[3,3.2,'BTC']]);speak(['BTC3'])};
+$('try').onclick=async()=>{on=true;hello=true;keep('1');await start();toast([[3,3.2,'BTC']]);speak(['BTC3'],1)};
 document.addEventListener('touchend',wake);document.addEventListener('click',wake);
 // 진행 중인 봉과, 확인 사이에 막 끝난 직전 봉까지 살펴서 놓치지 않음. 배수와 변동률 기준을 모두 넘어야 울림
 // 오픈 첫 1시간은 원래 거래가 많아 거의 모든 미국 주식이 3배를 넘음. 그래서 평소 같은 시간보다 1.5배 넘게 터진 것만 울림. 컴퓨터의 server.py와 같은 규칙
