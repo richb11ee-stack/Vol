@@ -153,6 +153,9 @@ let EZ=null,REAL=null,RSV=null,BBV=null;const ease=()=>{const k=K[K.length-1],id
 if(!EZ||EZ.id!==id||k.t<EZ.t){EZ={id,t:k.t,c:k.c,h:k.h,l:k.l,at:now,on:false};return false}if(k.t>EZ.t){EZ.t=k.t;EZ.c=EZ.h=EZ.l=k.o}
 const f=1-Math.exp(-Math.min(34,now-EZ.at)/50);EZ.at=now;for(const q of['c','h','l'])EZ[q]+=(k[q]-EZ[q])*f;const e=ys?(ys[1]-ys[0])/1600:0;EZ.on=Math.abs(k.c-EZ.c)+Math.abs(k.h-EZ.h)+Math.abs(k.l-EZ.l)>e;if(!EZ.on){EZ.c=k.c;EZ.h=k.h;EZ.l=k.l}return EZ.on};
 function paint(){const n=K.length-1;REAL=K[n];if(REAL&&EZ&&EZ.on&&EZ.id===sym+tf&&EZ.t===REAL.t){RSV=RH?rsi()[n]:null;BBV=bbOn?band(n):null;K[n]={...REAL,c:EZ.c,h:EZ.h,l:EZ.l}}else RSV=BBV=null;try{paintAll()}finally{if(REAL)K[n]=REAL}}
+/* 미국 주식: 오픈 첫 5분의 고가와 저가를 옅은 파란 칸으로. 1분~30분봉에서만, 장이 열려 있는 동안만 */
+let obT=[];const OB={},GOOD5={'1m':1,'5m':1,'15m':1,'30m':1};function obox(x,g,r){obT=[];if(!stock()||!GOOD5[tf])return;let o=0;try{o=+localStorage.usopen}catch(e){}const t=Date.now();if(!(o>0)||t<o+3e5||t>o+234e5)return;const k=sym+o,b=OB[k];if(!b){OB[k]={};const s=sym;get(`/fapi/v1/klines?symbol=${s}USDT&interval=1m&startTime=${o}&limit=5`,true).then(q=>{q=q.filter(z=>+z[0]>=o&&+z[0]<o+3e5);if(q.length){OB[k]={h:Math.max(...q.map(z=>+z[2])),l:Math.min(...q.map(z=>+z[3]))};draw()}}).catch(()=>setTimeout(()=>{delete OB[k]},15e3));return}if(!b.h)return;
+let i=K.length-1;while(i>0&&K[i].t>o)i--;const a=Math.max(0,g.X(i)),h=g.Y(b.h),l=g.Y(b.l);if(a>g.pw||l<0||h>g.ph)return;x.save();x.fillStyle='#7ea0ff14';x.fillRect(a,h,g.W-a,l-h);x.strokeStyle='#7ea0ffa0';x.lineWidth=1;x.setLineDash([]);x.beginPath();for(const y of[h,l]){const v=(Math.round(y*r)+.5)/r;x.moveTo(a,v);x.lineTo(g.W,v)}x.stroke();x.restore();obT=[b.h,b.l]}
 const draw=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;const go=ease();if(!V.y&&ys&&ys.goal&&moving){const g=ys.goal;ys=[ys[0]+(g[0]-ys[0])*.22,ys[1]+(g[1]-ys[1])*.22]}const t0=performance.now();paint();setTimeout(()=>{quickMs=quickMs*.8+(performance.now()-t0)*.2},0);$('now').className=Math.abs(V.off)>2||V.y?'':'on';if(moving||go)draw()})};
 function paintAll(){
   if(!K.length||!G||$('wrap').clientWidth<AX+PF||$('wrap').clientHeight<TB+VH+RH+60)return;const c=$('c'),r=Math.min(3,devicePixelRatio||1),g=geo(),{W,H,pw,cw,ph,pp,N,end,X,Y}=g;
@@ -186,7 +189,7 @@ function paintAll(){
   x.setLineDash([4,3]);x.lineWidth=1;
   {let u=-1,d=-1;for(let i=Math.max(a,Math.ceil(end-V.n));i<R1;i++){if(X(i)>W-4)break;if(u<0||K[i].h>K[u].h)u=i;if(d<0||K[i].l<K[d].l)d=i}
   x.font='600 12px '+FT;x.textBaseline='middle';x.setLineDash([]);for(const[i,v,o]of[[u,K[u]?.h,-1],[d,K[d]?.l,8]]){if(i<0||mine().some(d=>d.k==='fib'&&d.p.some(p=>p[1]===v)))continue;const m=X(i)+cw/2,y=Y(v)+o,e=m>(pw-PF)/2,w_=f0(i===N-1?REAL[o<0?'h':'l']:v),t=e?w_+' ─':'─ '+w_;if(y<4||y>ph-4||cross&&Math.abs(cross[1]-y)<10)continue;x.textAlign=e?'end':'start';x.lineWidth=3;x.strokeStyle='#10171dd0';x.strokeText(t,m+(e?-5:5),y);x.fillStyle='#e8eef3';x.fillText(t,m+(e?-5:5),y)}x.textAlign='start';x.lineWidth=1}
-  x.save();lines(x,g);x.restore();const cm=cross?X(Math.max(0,Math.min(N-1,Math.floor(cross[0]/cw+end-V.n))))+cw/2:0;x.setLineDash([4,3]);x.lineWidth=1;
+  obox(x,g,r);x.save();lines(x,g);x.restore();const cm=cross?X(Math.max(0,Math.min(N-1,Math.floor(cross[0]/cw+end-V.n))))+cw/2:0;x.setLineDash([4,3]);x.lineWidth=1;
   if(cross){x.strokeStyle='#e8eef3';x.beginPath();x.moveTo(cm,0);x.lineTo(cm,ph);x.moveTo(0,cross[1]);x.lineTo(W,cross[1]);x.stroke();x.setLineDash([]);x.beginPath();x.arc(cm,cross[1],4.5,0,7);x.fillStyle='#fff';x.fill();x.lineWidth=1.5;x.strokeStyle='#10171d';x.stroke();x.lineWidth=1}
   x.setLineDash([]);x.restore();
   x.save();x.beginPath();x.rect(0,pp,W,VH);x.clip();
@@ -205,6 +208,7 @@ function paintAll(){
   /* 오른쪽 가격 이름표: 현재가와 카운트다운 칸이 항상 1순위. 겹치는 알람, 선, 십자선 이름표는 가까운 위나 아래로 비킴 */
   const pv=Math.max(11,Math.min(ph-24,yp)),used=[[pv-12,pv+25]],tags=[],tag=(v,s,b,f)=>tags.push([v,18,(y)=>{x.fillStyle=b;x.fillRect(pw,y,AX,18);x.fillStyle=f;x.font='12px '+FT;x.fillText(s,pw+5,y+9)}]),
   seat=(v,h,go,far)=>{const at=Math.max(0,Math.min(ph-h,v-h/2));const w=v<=yp?-1:1;let y=null;for(const e of[w,-w])for(let d=0;d<=far&&y===null;d++){const q=at+d*e;if(q>=0&&q<=ph-h&&!used.some(([a,b])=>q<b&&q+h>a))y=q}if(y===null)return;used.push([y,y+h]);go(y)};
+  for(const p of obT){const v=Y(p);if(v>=0&&v<=ph)tag(v,f0(p),'#2b3a63','#b9caff')}
   for(const a of AL)if(a.s===sym){const v=Y(a.p);if(v>=0&&v<=ph)tag(v,f0(a.p),mv?.a===a?'#ffb547':'#534329',mv?.a===a?'#10171d':'#ffd08a')}
   if(mv?.on){const v=Math.max(14,Math.min(ph-14,Y(mv.a.p))),d=(mv.a.p/px-1)*100,s=`${f0(mv.a.p)} (${d>0?'+':''}${d.toFixed(2)}%)`;x.font='700 13px '+FT;const w=x.measureText(s).width+16;x.fillStyle='#ffb547';x.beginPath();x.roundRect?x.roundRect(8,v-12,w,24,6):x.rect(8,v-12,w,24);x.fill();x.fillStyle='#10171d';x.fillText(s,16,v);x.font='12px '+FT}
   for(const d of mine())if(d.k==='h'||d===sel&&d.k!=='fib')for(const p of d===pend&&!dg?.moved?d.p.slice(0,1):d.p){const v=Y(p[1]);if(v>=0&&v<=ph)tag(v,f0(p[1]),d.k==='range'?'#4a5474':d.c,d.k==='range'?'#fff':'#10171d')}
