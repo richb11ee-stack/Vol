@@ -100,7 +100,7 @@ NF={},num_=(v,a,b=a)=>(NF[a+'_'+b]||=new Intl.NumberFormat('en-US',{minimumFract
 let timer,gen=0,cool=false,beat=Date.now(),all=false,last=[];const cache={};
 
 // 실시간 연결로 받은 봉이 더 새것이면(같은 봉에서 거래량이 더 많으면) 그것을 씀
-const LV={},PV={},fresher=(a,b)=>a&&a[0]===b[0]&&+a[5]>+b[5]?a:b;
+const LV={},PV={},fresher=(a,b)=>a&&a[0]===b[0]&&+a[5]>=+b[5]?a:b;
 async function get(url){const r=await fetch(url,{signal:AbortSignal.timeout(8000)});if(r.status===429||r.status===418)throw'limit';return r.ok?r.json():null}
 // 지난 봉은 15분에 한 번만 받고, 평소에는 지금 봉 하나만 받음
 async function bars(api,s,days){const key=api+s,url=`${api}${s}USDT&limit=`,q=cache[key];
@@ -482,9 +482,11 @@ let ready_=false;const bootAt=performance.now();
 function keep_(){if(!ready_||!last.length)return;try{let n=0;const r=last.map(r=>{const k=minis[r.s]&&n<6&&++n;return{s:r.s,raw:r.raw,x:r.x,spot:r.spot,t:r.t,usd:r.usd,price:r.price,v:r.v,w:r.w,d:dpOf(r),k:k?r.k.map(b=>b.slice(0,8)):[],m:k&&minis[r.s]!=='15m'?[minis[r.s],(more[r.s+minis[r.s]]||[]).map(b=>b.slice(0,8))]:0}});localStorage.setItem('snap',JSON.stringify({at:Date.now(),rank,r}))}catch(e){try{localStorage.removeItem('snap')}catch(x){}}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)keep_()});addEventListener('pagehide',keep_);
 function recall(){if(ready_||last.length)return;try{const j=JSON.parse(localStorage.getItem('snap'));if(!j||!(Date.now()-j.at<864e5))return;const r=j.r.filter(r=>ALL.includes(r.s));if(!r.length)return;for(const q of r){q.old=true;q.hist=[];DP[q.s]=q.d;if(q.m&&minis[q.s]===q.m[0]&&q.m[1].length)more[q.s+q.m[0]]=q.m[1]}rank=j.rank;draw(r)}catch(e){last=[]}}
+// 다른 종목 답을 기다리는 사이에 실시간으로 더 새 가격이 왔으면 그것으로 맞춤. 가격이 잠깐 옛 값으로 돌아가지 않게 함
+const newest=r=>{const c=LV[r.s],q=cache[FUT+r.s];if(r.old||!c||!q||c[0]!==r.t||q.t!==r.t||c===r.k.at(-1)||+c[5]<+r.k.at(-1)[5])return r;const[raw,x]=times({m:q.m,t:q.t,c});return{...r,raw,x,usd:+c[7],price:c[4],v:pct(+c[1],+c[4]),w:swing(c),k:[...r.k.slice(0,-1),c]}};
 async function tick(){beat=Date.now();clearTimeout(timer);const run=++gen;let wait=15000,pT=0;const got={};
-const part=()=>{pT=0;if(ready_||run!==gen)return;if(!last.length){if(performance.now()-bootAt<1500){pT=setTimeout(part,200);return}rank=null}draw(ALL.map(s=>got[s]||last.find(r=>r.s===s)).filter(Boolean))};
-try{const rows=(await Promise.all(ALL.map(s=>one(s).then(r=>{if(r&&!ready_){got[s]=r;pT||=setTimeout(part,120)}return r}).catch(e=>{if(e==='limit')throw e;return null})))).filter(Boolean);clearTimeout(pT);if(run!==gen)return;if(!rows.length)throw 0;
+const part=()=>{pT=0;if(ready_||run!==gen)return;if(!last.length){if(performance.now()-bootAt<1500){pT=setTimeout(part,200);return}rank=null}draw(ALL.map(s=>got[s]||last.find(r=>r.s===s)).filter(Boolean).map(newest))};
+try{const rows=(await Promise.all(ALL.map(s=>one(s).then(r=>{if(r&&!ready_){got[s]=r;pT||=setTimeout(part,120)}return r}).catch(e=>{if(e==='limit')throw e;return null})))).filter(Boolean).map(newest);clearTimeout(pT);if(run!==gen)return;if(!rows.length)throw 0;
 if(!ready_){ready_=true;rank=null;setTimeout(()=>{voices();if(AL.length||LL().length)palVoice()},4e3)}draw(rows,true);alarm(rows);for(const r of rows){priceAl(r.s,r.k);lineAl(r.s,r.k)}keepLS();Promise.all(Object.keys(minis).map(s=>pull(s))).then(a=>{if(a.some(Boolean)&&run===gen)draw(last)});miss=ALL.filter(s=>!rows.some(r=>r.s===s));stamp()}
 catch(e){if(run!==gen)return;if(e==='limit'){wait=120000;cool=true;setTimeout(()=>cool=false,wait)}if(wsLive())stamp();else put('er',e==='limit'?'바이낸스 요청 제한, 2분 뒤 다시 시도해요':'연결하지 못했어요. 다시 시도해요')}
 timer=setTimeout(tick,wait)}
@@ -647,7 +649,7 @@ let picked='';const big=s=>{want=s;tab('liq')},pickSee=()=>{for(const e of docum
 function tab(t){shut();if(PC){for(const n of['now','past','cal','liq'])$(n).hidden=false;if(t==='cal'){cal();$('cal').scrollTop=0}if(want)picked=want;pickSee();if(frames.length)return tell();return open_()}// 청산맵은 덮어서 보여줌. 뒤 화면까지 숨기면 아이폰이 화면 높이를 작게 잡아 아래가 잘림
 const q=t==='liq';$('liq').hidden=!q;for(const n of['now','past','cal']){$(n).inert=q;if(!q)$(n).hidden=n!==t}for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t===t);document.querySelector('header').inert=q;if(t==='cal')cal();if(t==='past'){opDraw();if(last.length)history(last)}scrollTo(0,0);subs();
 if(frames.length)return tell();if(t==='liq')open_()}
-function open_(){for(const f of frames)f.el.remove();frames=[];act=0;$('liq').className='s'+split;for(let i=0;i<split;i++){const el=document.createElement('iframe'),f={el,ok:false};el.title='차트';el.src='btc.html?v=46'+(PC?'&pc':'')+(split>1?'&slot='+(i+1):'');el.onload=()=>{f.ok=true;el.contentDocument?.addEventListener('touchend',wake);el.contentDocument?.addEventListener('click',wake);tell()};frames.push(f);$('liq').append(el)}mark_();if(PC)for(const b of $('split').children)b.setAttribute('aria-pressed',+b.dataset.n===split)}
+function open_(){for(const f of frames)f.el.remove();frames=[];act=0;$('liq').className='s'+split;for(let i=0;i<split;i++){const el=document.createElement('iframe'),f={el,ok:false};el.title='차트';el.src='btc.html?v=47'+(PC?'&pc':'')+(split>1?'&slot='+(i+1):'');el.onload=()=>{f.ok=true;el.contentDocument?.addEventListener('touchend',wake);el.contentDocument?.addEventListener('click',wake);tell()};frames.push(f);$('liq').append(el)}mark_();if(PC)for(const b of $('split').children)b.setAttribute('aria-pressed',+b.dataset.n===split)}
 $('tabs').onclick=e=>{const t=e.target.dataset.t;if(t)tab(t)};
 $('view').textContent=PC?'📱 폰 화면':'🖥 PC 화면';$('view').onclick=()=>{try{localStorage.setItem('pcview',PC?'0':'1')}catch(e){}location.href=PC?'./':'./?pc'};
 if(PC){$('split').onclick=e=>{const n=+e.target.dataset.n;if(!n||n===split)return;split=n;try{localStorage.setItem('split',n)}catch(x){}want=undefined;slotSym.length=0;open_();if(n>1)tell_('차트 칸을 누른 뒤 왼쪽에서 종목을 누르면 그 칸이 바뀌어요')};tab('liq');$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{});document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'⛶ 전체 화면 끄기':'⛶ 전체 화면'})}

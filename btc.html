@@ -56,7 +56,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:14px;pa
 html:not(.pc) #tfs{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;--a:0px;--b:0px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--a),#000 calc(100% - var(--b)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--a),#000 calc(100% - var(--b)),transparent)}html:not(.pc) #tfs::-webkit-scrollbar{display:none}html:not(.pc) #tfs button{flex:0 0 calc(100%/7.35);padding:0}html:not(.pc) #tfs button:first-child{scroll-snap-align:start}html:not(.pc) #tfs button:last-child{scroll-snap-align:end}
 /* 아래쪽: 그리기와 지표를 한 줄로. 그리기를 켜면 이 줄이 도구로 바뀜 */
 #ind{display:flex;align-items:center;height:42px;padding:0 6px;border-bottom:1px solid var(--line)}#ind button{flex:none;min-width:54px;min-height:42px;padding:0 10px;border:0;border-radius:0;background:none;color:#8590a6;font-size:13.5px;font-weight:600}#ind button:active{opacity:.6}#ind #bb.on{color:#4fc3ea}#ind #rs.on{color:#f6c945}#ind #now{margin-left:auto;font-size:15px}#ind #now.on{color:#0bfb86}
-/* 폰: 연필과 A는 거래량 오른쪽 가격 칸에 위아래로 */#wrap #pen,#wrap #now{position:absolute;right:9px;bottom:calc(26px + var(--rh,0px));width:44px;height:32px;min-height:0;padding:0;display:grid;place-items:center;border:1px solid #ffffff24;border-radius:9px;background:none;color:#c3cad8;font-size:15px;font-weight:700}#wrap #pen{bottom:calc(62px + var(--rh,0px))}#wrap #now{color:#8590a6}#wrap #now.on{color:#0bfb86;border-color:#0bfb8640}#wrap #pen:active,#wrap #now:active{background:#ffffff24}#wrap #pen::after,#wrap #now::after{content:'';position:absolute;inset:-2px -9px -5px}#wrap #pen::after{inset:-7px -9px -2px}#ind #pen{display:grid;place-items:center;min-width:46px;padding:0;color:#c3cad8}
+/* 폰: 연필과 A는 거래량 오른쪽 가격 칸에 위아래로 */#wrap #pen,#wrap #now{position:absolute;right:9px;bottom:calc(26px + var(--rh,0px));width:44px;height:32px;min-height:0;padding:0;display:grid;place-items:center;border:1px solid #ffffff24;border-radius:9px;background:#10171d;color:#c3cad8;font-size:15px;font-weight:700}#wrap #pen{bottom:calc(62px + var(--rh,0px))}#wrap #now{color:#8590a6}#wrap #now.on{color:#0bfb86;border-color:#0bfb8640}#wrap #pen:active,#wrap #now:active{background:#ffffff24}#wrap #pen::after,#wrap #now::after{content:'';position:absolute;inset:-2px -9px -5px}#wrap #pen::after{inset:-7px -9px -2px}#ind #pen{display:grid;place-items:center;min-width:46px;padding:0;color:#c3cad8}
 #dt{display:flex;min-width:0}#ind #dt button{display:grid;place-items:center;min-width:46px;padding:0;color:#c3cad8}#dt svg{width:22px;height:22px}#ind:has(#dt.open)>button{display:none}#dt.open{flex:1}#ind #dt.open button{flex:1 1 0;min-width:0;color:var(--ink);border-radius:9px;min-height:40px}#ind #dt.open button[aria-pressed=true]{background:#2f6df0;color:#fff}#ind #dt.open [data-a=mag][aria-pressed=true]{background:#5b4a12;color:#ffe45c}#ind #dt.open .tx{flex:1.5 1 0;font-size:14px}#ind #dt.open .al{display:flex;align-items:center;justify-content:center;gap:2px}#dt i{width:20px;height:20px;border-radius:50%;display:block}#ind #dt.open button:has(i)[aria-pressed=true]{background:none}#dt.open button[aria-pressed=true] i{box-shadow:0 0 0 2px #10171d,0 0 0 4px #fff}
 @media(max-width:350px){header{gap:8px;padding-inline:12px}#px{font-size:27px}#d24{font-size:11px;gap:0 7px}#tfs button{font-size:12.5px}}
 /* 컴퓨터 */
@@ -145,11 +145,11 @@ function rsi(){const N=K.length,c=N?K[N-1].c:0;if(rsK===K&&rsN===N&&rsC===c)retu
 let ys=null,moving=false;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const sizes=H=>{/* 거래량과 RSI 칸 높이. 컴퓨터에서는 화면 높이에 비례하게 */RH=!rsiOn?0:PC?Math.round(Math.max(72,Math.min(170,(H-TB)*.15))):H<380?56:66;if(SPLIT)RH=rsiOn&&H>270?Math.max(50,Math.round((H-TB)*.16)):0;VH=SPLIT?Math.max(H>270?56:48,Math.round((H-TB)*.17)):PC?Math.round(Math.max(rsiOn?84:96,Math.min(215,(H-TB)*(rsiOn?.155:.18)))):rsiOn?90:130;};
 function geo(){const W=$('wrap').clientWidth,H=$('wrap').clientHeight;sizes(H);const pw=W-AX,cw=(pw-PF)/V.n,ph=H-TB-VH-RH,N=K.length,end=N-V.off;
-  let y=V.y;if(!y){let a=Infinity,b=0;for(let i=Math.max(0,Math.floor(end-V.n));i<Math.min(N,Math.ceil(end));i++){a=Math.min(a,K[i].l);b=Math.max(b,K[i].h);const q=bbOn&&band(i);if(q){a=Math.min(a,Math.max(0,q[2]));b=Math.max(b,q[1])}}
+  let y=V.y;if(!y){let a=Infinity,b=0;for(let i=Math.max(0,Math.floor(end-V.n));i<Math.min(N,Math.ceil(end+(PF+AX)/cw));i++){a=Math.min(a,K[i].l);b=Math.max(b,K[i].h);const q=bbOn&&band(i);if(q){a=Math.min(a,Math.max(0,q[2]));b=Math.max(b,q[1])}}
     /* 세로는 보이는 캔들에 꽉 차게 */const m=(b-a)*.05||b*.001,g=[a-m,b+(bbOn&&!SPLIT&&!PC?m*2:m)];moving=false;if(!ys||still)ys=g;else{const w=g[1]-g[0],d=Math.max(Math.abs(g[0]-ys[0]),Math.abs(g[1]-ys[1]))/w;if(d<.002)ys=g;else moving=true}y=ys;ys.goal=g}else{ys=y;moving=false}
   return{W,H,pw,cw,ph,N,end,y,X:i=>(i-(end-V.n))*cw,Y:p=>(y[1]-p)/(y[1]-y[0])*ph,P:v=>y[1]-v/ph*(y[1]-y[0])}}
 /* 지금 봉을 부드럽게: 새 가격으로 툭 뛰지 않고 0.15초쯤에 걸쳐 차오르거나 내려감. 숫자는 즉시 바뀜. 새 봉은 시작가에서 자라남. 폰이 버거우면 저절로 꺼짐 */
-let EZ=null,REAL=null,RSV=null,BBV=null;const ease=()=>{const k=K[K.length-1],id=sym+tf,now=performance.now();if(!k||still||quickMs>11||(V.off-1)*($('wrap').clientWidth-AX-PF)/V.n>PF){EZ=null;return false}
+let EZ=null,REAL=null,RSV=null,BBV=null;const ease=()=>{const k=K[K.length-1],id=sym+tf,now=performance.now();if(!k||still||quickMs>11||(V.off-1)*($('wrap').clientWidth-AX-PF)/V.n>PF+AX){EZ=null;return false}
 if(!EZ||EZ.id!==id||k.t<EZ.t){EZ={id,t:k.t,c:k.c,h:k.h,l:k.l,at:now,on:false};return false}if(k.t>EZ.t){EZ.t=k.t;EZ.c=EZ.h=EZ.l=k.o}
 const f=1-Math.exp(-Math.min(34,now-EZ.at)/50);EZ.at=now;for(const q of['c','h','l'])EZ[q]+=(k[q]-EZ[q])*f;const e=ys?(ys[1]-ys[0])/1600:0;EZ.on=Math.abs(k.c-EZ.c)+Math.abs(k.h-EZ.h)+Math.abs(k.l-EZ.l)>e;if(!EZ.on){EZ.c=k.c;EZ.h=k.h;EZ.l=k.l}return EZ.on};
 function paint(){const n=K.length-1;REAL=K[n];if(REAL&&EZ&&EZ.on&&EZ.id===sym+tf&&EZ.t===REAL.t){RSV=RH?rsi()[n]:null;BBV=bbOn?band(n):null;K[n]={...REAL,c:EZ.c,h:EZ.h,l:EZ.l}}else RSV=BBV=null;try{paintAll()}finally{if(REAL)K[n]=REAL}}
@@ -158,36 +158,37 @@ function paintAll(){
   if(!K.length||!G||$('wrap').clientWidth<AX+PF||$('wrap').clientHeight<TB+VH+RH+60)return;const c=$('c'),r=Math.min(3,devicePixelRatio||1),g=geo(),{W,H,pw,cw,ph,N,end,X,Y}=g;
   if(c.width!==Math.round(W*r)||c.height!==Math.round(H*r)){c.width=Math.round(W*r);c.height=Math.round(H*r)}
   const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.fillStyle='#10171d';x.fillRect(0,0,W,H);
-  x.save();x.beginPath();x.rect(0,0,pw,ph);x.clip();x.imageSmoothingEnabled=false;
-  const a=Math.max(0,Math.floor(end-V.n)),one=cw*r<7?1:Math.max(1,Math.round(r)),bd=(w=>w-one&1?w+1<=cw*r+.3?w+1:w-1:w)(Math.max(one,Math.round(cw*r*.78))),R1=Math.min(N,Math.ceil(end+PF/cw)+1);
-  /* 눈금선 */
+  x.save();x.beginPath();x.rect(0,0,W,ph);x.clip();x.imageSmoothingEnabled=false;
+  const a=Math.max(0,Math.floor(end-V.n)),one=cw*r<7?1:Math.max(1,Math.round(r)),bd=(w=>w-one&1?w+1<=cw*r+.3?w+1:w-1:w)(Math.max(one,Math.round(cw*r*.78))),R1=Math.min(N,Math.ceil(end+(PF+AX)/cw)+1);
+  /* 눈금선: 바이낸스처럼 가격 칸에서 끊지 않고 화면 끝까지. 가격은 선 바로 위에 얹음 */
   const sp=g.y[1]-g.y[0],raw=sp/6.5,e10=10**Math.floor(Math.log10(raw)),st=[1,2,5,10].map(m=>m*e10).sort((a,b)=>Math.abs(Math.log(a/raw))-Math.abs(Math.log(b/raw)))[0],every=Math.max(1,Math.ceil(76/cw)),hair=v=>(Math.round(v*r)+.5)/r;
-  x.strokeStyle='#ffffff12';x.lineWidth=1/r;x.beginPath();for(let p=Math.ceil(g.y[0]/st)*st;p<g.y[1];p+=st){const v=hair(Y(p));x.moveTo(0,v);x.lineTo(pw,v)}for(let i=Math.ceil(a/every)*every;i<N;i+=every){const m=hair(X(i)+cw/2);x.moveTo(m,0);x.lineTo(m,ph)}x.stroke();
+  x.strokeStyle='#ffffff1e';x.lineWidth=1/r;x.beginPath();for(let p=Math.ceil(g.y[0]/st)*st;p<g.y[1];p+=st){const v=hair(Y(p));x.moveTo(0,v);x.lineTo(W,v)}for(let i=Math.ceil(a/every)*every;i<N;i+=every){const m=hair(X(i)+cw/2);x.moveTo(m,0);x.lineTo(m,ph)}x.stroke();
   /* 바이낸스처럼 세로 눈금선이 거래량까지 이어지고, 거래량에도 가로 눈금선 */
-  {x.restore();x.save();x.beginPath();for(let i=Math.ceil(a/every)*every;i<N;i+=every){const m=hair(X(i)+cw/2);if(m<pw){x.moveTo(m,ph);x.lineTo(m,H-TB)}}for(const v of[H-TB,...RH?[H-TB-RH]:[],...VH>=128?[(ph+24+H-TB-RH)/2]:[]]){const q=hair(v);x.moveTo(0,q);x.lineTo(pw,q)}x.strokeStyle='#ffffff12';x.lineWidth=1/r;x.stroke();x.beginPath();x.rect(0,0,pw,ph);x.clip();x.imageSmoothingEnabled=false}
-  /* 청산맵 막대 길이 계산. 그리는 것은 아래에서 가격 글씨 바로 뒤에 */
+  {x.restore();x.save();x.beginPath();for(let i=Math.ceil(a/every)*every;i<N;i+=every){const m=hair(X(i)+cw/2);if(m<W){x.moveTo(m,ph);x.lineTo(m,H-TB)}}for(const v of[H-TB,...RH?[H-TB-RH]:[],...VH>=128?[(ph+24+H-TB-RH)/2]:[]]){const q=hair(v);x.moveTo(0,q);x.lineTo(W,q)}x.strokeStyle='#ffffff1e';x.lineWidth=1/r;x.stroke();x.beginPath();x.rect(0,0,W,ph);x.clip();x.imageSmoothingEnabled=false}
+  /* 청산맵: 화면 오른쪽 끝에서 왼쪽으로. 봉과 가격 글씨보다 뒤에 그림 */
   const px=REAL.c;let mx=0;const rows=new Float64Array(Math.ceil(ph/3)+1);
   /* 가격 한 칸이 막대 한 줄보다 넓게 확대되면 이웃 칸 사이를 이어서 빈 줄 없이 채움. 이미 지나가서 청산된 자리(0)는 그대로 비움 */
   const bh=Y(G.lo)-Y(G.lo+G.step),Lv=b=>b>=0&&b<G.B?G.live[b]:0;
   if(bh>=3)for(let q=0;q<rows.length;q++){const f=(g.P(q*3+1.5)-G.lo)/G.step-.5,b=Math.floor(f),t=f-b,m=Lv(b),n=Lv(b+1);if(t<.5?m:n)rows[q]=m&&n?m+(n-m)*t:m||n}
   else for(let b=0;b<G.B;b++){const v=G.live[b];if(!v)continue;const y0=Y(G.lo+(b+1)*G.step)/3,y1=y0+bh/3;if(y1<=0||y0>=rows.length)continue;const q=Math.floor(y0),k=Math.min(1,(q+1-y0)/(y1-y0));if(q>=0)rows[q]+=v*k;if(q+1<rows.length&&k<1)rows[q+1]+=v*(1-k)}
   for(const v of rows)mx=Math.max(mx,v);const yp=Y(K[N-1].c);
+  rows.forEach((v,q)=>{if(!v)return;const w=Math.max(1,v/mx*(AX-3));x.fillStyle=q*3<yp?'#f6465dc4':'#2ebd85bc';x.fillRect(W-w,q*3,w,2.4)});
   /* 화면의 점(픽셀)에 딱 맞춰서 그림: 아무리 축소해도 봉이 번지거나 끊기지 않음 */
   const pix=(v,w)=>Math.round(v*r)-(w>>1),bar1=(m,w,t,b)=>{const q=Math.round(t*r);x.fillRect(pix(m,w)/r,q/r,w/r,Math.max(1,Math.round(b*r)-q)/r)};
   for(let i=a;i<R1;i++){const k=K[i],m=X(i)+cw/2,t=Y(Math.max(k.o,k.c)),b=Y(Math.min(k.o,k.c));x.fillStyle=k.c>=k.o?'#2ebd85':'#f6465d';bar1(m,one,Y(k.h),Y(k.l));bar1(m,bd,t,Math.max(b,t+Math.min(1,cw)))}
   if(bbOn){const q=[];for(let i=a;i<R1;i++){const v=band(i);if(v)q.push([X(i)+cw/2,v])}x.lineWidth=1.1;x.lineJoin='round';for(const[j,c]of[[1,'#f6465db8'],[2,'#4fb3d9b8'],[0,'#ffa94dc8']]){x.strokeStyle=c;x.beginPath();q.forEach((v,i)=>x[i?'lineTo':'moveTo'](v[0],Y(v[1][j])));x.stroke()}}
   /* 현재가 점선: 작은 차트와 같은 색, 두께, 간격으로 끝까지 한 줄 */
-  {const w=Math.max(1,Math.round(r)),v=(Math.round(yp*r-w/2)+w/2)/r;x.setLineDash([3,3]);x.strokeStyle='#e8eef399';x.lineWidth=w/r;x.beginPath();x.moveTo(0,v);x.lineTo(pw,v);x.stroke()}
-  x.setLineDash([5,3]);x.lineWidth=1;for(const a of AL)if(a.s===sym){x.strokeStyle=mv?.a===a?'#ffb547f0':'#ffb54780';const v=(Math.round(Y(a.p)*r)+.5)/r;if(v>0&&v<ph){x.beginPath();x.moveTo(0,v);x.lineTo(pw,v);x.stroke()}}
+  {const w=Math.max(1,Math.round(r)),v=(Math.round(yp*r-w/2)+w/2)/r;x.setLineDash([3,3]);x.strokeStyle='#e8eef399';x.lineWidth=w/r;x.beginPath();x.moveTo(0,v);x.lineTo(W,v);x.stroke()}
+  x.setLineDash([5,3]);x.lineWidth=1;for(const a of AL)if(a.s===sym){x.strokeStyle=mv?.a===a?'#ffb547f0':'#ffb54780';const v=(Math.round(Y(a.p)*r)+.5)/r;if(v>0&&v<ph){x.beginPath();x.moveTo(0,v);x.lineTo(W,v);x.stroke()}}
   x.setLineDash([4,3]);x.lineWidth=1;
-  {let u=-1,d=-1;for(let i=Math.max(a,Math.ceil(end-V.n));i<Math.min(N,Math.ceil(end));i++){if(u<0||K[i].h>K[u].h)u=i;if(d<0||K[i].l<K[d].l)d=i}
+  {let u=-1,d=-1;for(let i=Math.max(a,Math.ceil(end-V.n));i<R1;i++){if(X(i)>W-4)break;if(u<0||K[i].h>K[u].h)u=i;if(d<0||K[i].l<K[d].l)d=i}
   x.font='600 12px '+FT;x.textBaseline='middle';x.setLineDash([]);for(const[i,v,o]of[[u,K[u]?.h,-1],[d,K[d]?.l,8]]){if(i<0||mine().some(d=>d.k==='fib'&&d.p.some(p=>p[1]===v)))continue;const m=X(i)+cw/2,y=Y(v)+o,e=m>(pw-PF)/2,w_=f0(i===N-1?REAL[o<0?'h':'l']:v),t=e?w_+' ─':'─ '+w_;if(y<4||y>ph-4||cross&&Math.abs(cross[1]-y)<10)continue;x.textAlign=e?'end':'start';x.lineWidth=3;x.strokeStyle='#10171dd0';x.strokeText(t,m+(e?-5:5),y);x.fillStyle='#e8eef3';x.fillText(t,m+(e?-5:5),y)}x.textAlign='start';x.lineWidth=1}
   x.save();lines(x,g);x.restore();const cm=cross?X(Math.max(0,Math.min(N-1,Math.floor(cross[0]/cw+end-V.n))))+cw/2:0;x.setLineDash([4,3]);x.lineWidth=1;
-  if(cross){x.strokeStyle='#e8eef3';x.beginPath();x.moveTo(cm,0);x.lineTo(cm,ph);x.moveTo(0,cross[1]);x.lineTo(pw,cross[1]);x.stroke();x.setLineDash([]);x.beginPath();x.arc(cm,cross[1],4.5,0,7);x.fillStyle='#fff';x.fill();x.lineWidth=1.5;x.strokeStyle='#10171d';x.stroke();x.lineWidth=1}
+  if(cross){x.strokeStyle='#e8eef3';x.beginPath();x.moveTo(cm,0);x.lineTo(cm,ph);x.moveTo(0,cross[1]);x.lineTo(W,cross[1]);x.stroke();x.setLineDash([]);x.beginPath();x.arc(cm,cross[1],4.5,0,7);x.fillStyle='#fff';x.fill();x.lineWidth=1.5;x.strokeStyle='#10171d';x.stroke();x.lineWidth=1}
   x.setLineDash([]);x.restore();
   /* 거래량: 선택한 봉 간격마다 막대 하나, 색은 캔들과 같게 */
   const vb=H-TB-RH,rb=H-TB,vt=ph+24,HOT='#2fdc8c',hot=[];let vm=0;for(let i=a;i<R1;i++)vm=Math.max(vm,K[i].v);
-  x.save();x.beginPath();x.rect(0,ph,pw,VH);x.clip();
+  x.save();x.beginPath();x.rect(0,ph,W,VH);x.clip();
   for(let i=a;i<R1;i++){const k=K[i],h=vm?Math.max(1,k.v/vm*(vb-vt)):0;const r=mult(i),big3=r>=3&&k.q>=1e5;x.fillStyle=big3?HOT:k.c>=k.o?'#2ebd85a8':'#f6465da8';bar1(X(i)+cw/2,bd,vb-h,vb);if(big3)hot.push([r,X(i)+cw/2,vb-h])}
   if(cross){x.setLineDash([4,3]);x.strokeStyle='#c9d0e4';x.lineWidth=1;x.beginPath();x.moveTo(cm,ph);x.lineTo(cm,vb);x.stroke();x.setLineDash([])}
   /* 3배 이상이면 막대 위에 배수 이름표, 겹치면 위로 쌓고 자리가 없으면 큰 것부터 표시 */
@@ -198,10 +199,9 @@ function paintAll(){
   for(const p of put){x.fillStyle=HOT;x.fillRect(p.l,p.y,p.r-p.l,17);x.fillStyle='#07130d';x.fillText(p.s,p.l+5,p.y+9)}
   const vi=cross?Math.max(0,Math.min(N-1,Math.floor(cross[0]/cw+end-V.n))):N-1,vk=K[vi],vr=mult(vi);
   x.font='12px -apple-system,"Noto Sans CJK KR",sans-serif';x.textBaseline='middle';x.restore();
-  x.font='12px -apple-system,"Noto Sans CJK KR",sans-serif';x.textBaseline='middle';x.fillStyle='#9aa3b8';if(vm&&!SPLIT){x.fillText(big(vm),pw+5,PC?vt+2:ph+10,AX-8);if(PC&&VH>=128)x.fillText(big(vm/2),pw+5,(vt+vb)/2,AX-8)}
+  const word=(s,y)=>{x.lineJoin='round';x.lineWidth=4;x.strokeStyle='#10171df0';x.strokeText(s,pw+5,y,AX-6);x.fillStyle='#c6cedb';x.fillText(s,pw+5,y,AX-6);x.lineWidth=1};
+  x.font='12px '+FT;x.textBaseline='middle';if(vm&&!SPLIT){word(big(vm),PC?vt+2:ph+10);if(PC&&VH>=128)word(big(vm/2),(vt+vb)/2-8)}
   x.font='12px -apple-system,"Noto Sans CJK KR",sans-serif';x.textBaseline='middle';x.fillStyle='#9aa3b8';
-  /* 청산맵: 오른쪽 가격 칸 안에 화면 끝에서 왼쪽으로. 가격 글씨는 어두운 테두리를 둘러 막대 위에서도 읽힘 */
-  x.save();x.beginPath();x.rect(pw,0,AX,ph);x.clip();rows.forEach((v,q)=>{if(!v)return;const w=Math.max(1,v/mx*(AX-3));x.fillStyle=q*3<yp?'#f6465dc4':'#2ebd85bc';x.fillRect(W-w,q*3,w,2.4)});x.restore();
   /* 오른쪽 가격 이름표: 현재가와 카운트다운 칸이 항상 1순위. 겹치는 알람, 선, 십자선 이름표는 가까운 위나 아래로 비킴 */
   const pv=Math.max(11,Math.min(ph-24,yp)),used=[[pv-12,pv+25]],tags=[],tag=(v,s,b,f)=>tags.push([v,18,(y)=>{x.fillStyle=b;x.fillRect(pw,y,AX,18);x.fillStyle=f;x.font='12px '+FT;x.fillText(s,pw+5,y+9)}]),
   seat=(v,h,go,far)=>{const at=Math.max(0,Math.min(ph-h,v-h/2));const w=v<=yp?-1:1;let y=null;for(const e of[w,-w])for(let d=0;d<=far&&y===null;d++){const q=at+d*e;if(q>=0&&q<=ph-h&&!used.some(([a,b])=>q<b&&q+h>a))y=q}if(y===null)return;used.push([y,y+h]);go(y)};
@@ -210,18 +210,18 @@ function paintAll(){
   for(const d of mine())if(d.k==='h'||d===sel&&d.k!=='fib')for(const p of d===pend&&!dg?.moved?d.p.slice(0,1):d.p){const v=Y(p[1]);if(v>=0&&v<=ph)tag(v,f0(p[1]),d.k==='range'?'#4a5474':d.c,d.k==='range'?'#fff':'#10171d')}
   if(cross){const p=g.P(cross[1]),d=(p/px-1)*100;seat(cross[1],32,y=>{x.fillStyle='#e8eef3';x.fillRect(pw,y,AX,32);x.fillStyle='#10171d';x.font='700 12px '+FT;x.fillText(f0(p),pw+5,y+9);x.font='700 11px '+FT;x.fillText((d>0?'+':'')+d.toFixed(2)+'%',pw+5,y+23)},ph)}
   for(const[v,h,go]of tags.sort((a,b)=>Math.abs(b[0]-pv)-Math.abs(a[0]-pv)).reverse())seat(v,h,go,64);x.font='12px '+FT;x.fillStyle='#9aa3b8';
-  for(let p=Math.ceil(g.y[0]/st)*st;p<g.y[1];p+=st){const v=Y(p);if(v>8&&v<ph-6&&!used.some(([a,b])=>v+7>a&&v-7<b)){x.lineJoin='round';x.lineWidth=3;x.strokeStyle='#10171dd0';x.strokeText(f0(p),pw+5,v);x.fillStyle='#dfe5ef';x.fillText(f0(p),pw+5,v)}}x.lineWidth=1;
+  for(let p=Math.ceil(g.y[0]/st)*st;p<g.y[1];p+=st){const v=Y(p)-8;if(v>8&&v<ph-6&&!used.some(([a,b])=>v+7>a&&v-7<b))word(f0(p),v)}
   {const s=Math.max(0,Math.floor((nxt(K[N-1].t)-Date.now())/1e3)),h=Math.floor(s/3600),z=v=>String(v).padStart(2,'0'),left=h>23?`${Math.floor(h/24)}일 ${h%24}시간`:h?`${h}:${z(Math.floor(s%3600/60))}:${z(s%60)}`:`${z(Math.floor(s/60))}:${z(s%60)}`,v=pv;
   const uc=K[N-1].c>=K[N-1].o?'#2ebd85':'#f6465d';x.fillStyle='#10171d';x.fillRect(pw,v-11,AX,35);x.beginPath();x.roundRect?x.roundRect(pw+.5,v-10.5,AX-2,34,4):x.rect(pw+.5,v-10.5,AX-2,34);x.fillStyle=uc+'26';x.fill();x.lineWidth=1;x.strokeStyle=uc;x.stroke();x.fillStyle='#fff';x.font='600 12px '+FT;x.fillText(f0(px),pw+5,v);x.font='11px '+FT;x.fillText(left,pw+5,v+14);x.font='12px '+FT}
   /* RSI(14): 노란 선, 70과 30은 점선 */
   if(RH){const R=rsi();let lo=22,hi=78;for(let i=a;i<R1;i++)if(R[i]!=null){lo=Math.min(lo,R[i]-4);hi=Math.max(hi,R[i]+4)}const top=vb+19,S=v=>top+(hi-v)/(hi-lo)*(rb-4-top),F2=v=>v.toFixed(1),cur=R[vi];
-  x.save();x.beginPath();x.rect(0,vb,pw,RH);x.clip();x.strokeStyle='#ffffff38';x.lineWidth=1/r;x.setLineDash([3,3]);x.beginPath();for(const v of[70,30]){x.moveTo(0,hair(S(v)));x.lineTo(pw,hair(S(v)))}x.stroke();x.setLineDash([]);
+  x.save();x.beginPath();x.rect(0,vb,W,RH);x.clip();x.strokeStyle='#ffffff38';x.lineWidth=1/r;x.setLineDash([3,3]);x.beginPath();for(const v of[70,30]){x.moveTo(0,hair(S(v)));x.lineTo(W,hair(S(v)))}x.stroke();x.setLineDash([]);
   x.strokeStyle='#f6c945';x.lineWidth=1.3;x.lineJoin='round';x.beginPath();let on=false;for(let i=Math.max(0,a-1);i<R1;i++)if(R[i]!=null){x[on?'lineTo':'moveTo'](X(i)+cw/2,S(R[i]));on=true}x.stroke();
   if(cross){x.setLineDash([4,3]);x.strokeStyle='#c9d0e4';x.lineWidth=1;x.beginPath();x.moveTo(cm,vb);x.lineTo(cm,rb);x.stroke();x.setLineDash([]);if(cur!=null){x.beginPath();x.arc(cm,S(cur),3,0,7);x.fillStyle='#f6c945';x.fill()}}
   x.font='12px '+FT;x.fillStyle='#9aa3b8';x.fillText('RSI(14)',8,vb+11);if(cur!=null){x.fillStyle='#f6c945';x.fillText(F2(vi===N-1&&RSV!=null?RSV:cur),8+x.measureText('RSI(14) ').width+2,vb+11)}x.restore();
-  const n=R[N-1],ny=n==null?-99:Math.max(vb+9,Math.min(rb-9,S(n)));x.font='12px '+FT;x.fillStyle='#9aa3b8';for(const v of[70,30])if(Math.abs(S(v)-ny)>16)x.fillText(v,pw+5,S(v));if(n!=null){x.fillStyle='#10171d';x.fillRect(pw,ny-9,AX,18);x.beginPath();x.roundRect?x.roundRect(pw+.5,ny-8.5,AX-2,17,4):x.rect(pw+.5,ny-8.5,AX-2,17);x.fillStyle='#f6c94524';x.fill();x.lineWidth=1;x.strokeStyle='#f6c945';x.stroke();x.fillStyle='#f6c945';x.font='600 12px '+FT;x.fillText(F2(RSV??n),pw+5,ny+.5);x.font='12px '+FT}}
+  const n=R[N-1],ny=n==null?-99:Math.max(vb+9,Math.min(rb-9,S(n)));x.font='12px '+FT;x.fillStyle='#9aa3b8';for(const v of[70,30])if(Math.abs(S(v)-7-ny)>16)word(v,S(v)-7);if(n!=null){x.fillStyle='#10171d';x.fillRect(pw,ny-9,AX,18);x.beginPath();x.roundRect?x.roundRect(pw+.5,ny-8.5,AX-2,17,4):x.rect(pw+.5,ny-8.5,AX-2,17);x.fillStyle='#f6c94524';x.fill();x.lineWidth=1;x.strokeStyle='#f6c945';x.stroke();x.fillStyle='#f6c945';x.font='600 12px '+FT;x.fillText(F2(RSV??n),pw+5,ny+.5);x.font='12px '+FT}}
   x.fillStyle='#9aa3b8';x.textAlign='center';
-  for(let i=Math.ceil(a/every)*every;i<N;i+=every){const m=X(i)+cw/2;if(m<30||m>pw-30)continue;const t=new Date(K[i].t),z=v=>String(v).padStart(2,'0');x.fillText(tf==='1M'?`${t.getFullYear()}/${t.getMonth()+1}`:tf==='1w'?`${String(t.getFullYear()).slice(2)}/${t.getMonth()+1}/${t.getDate()}`:tf==='1d'?`${t.getMonth()+1}/${t.getDate()}`:tf==='4h'||tf==='1h'?`${t.getMonth()+1}/${t.getDate()} ${z(t.getHours())}시`:`${z(t.getHours())}:${z(t.getMinutes())}`,m,H-TB/2)}
+  for(let i=Math.ceil(a/every)*every;i<N;i+=every){const m=X(i)+cw/2;if(m<30||m>W-30)continue;const t=new Date(K[i].t),z=v=>String(v).padStart(2,'0');x.fillText(tf==='1M'?`${t.getFullYear()}/${t.getMonth()+1}`:tf==='1w'?`${String(t.getFullYear()).slice(2)}/${t.getMonth()+1}/${t.getDate()}`:tf==='1d'?`${t.getMonth()+1}/${t.getDate()}`:tf==='4h'||tf==='1h'?`${t.getMonth()+1}/${t.getDate()} ${z(t.getHours())}시`:`${z(t.getHours())}:${z(t.getMinutes())}`,m,H-TB/2)}
   if(cross){const t=new Date(vk.t),z=v=>String(v).padStart(2,'0'),s=tf==='1M'?`${t.getFullYear()}/${t.getMonth()+1}`:LONG_TF(tf)?`${t.getFullYear()}/${t.getMonth()+1}/${t.getDate()}`:`${t.getMonth()+1}/${t.getDate()} ${z(t.getHours())}:${z(t.getMinutes())}`;x.font='700 12px '+FT;const w=x.measureText(s).width+14,l=Math.max(0,Math.min(pw-w,cm-w/2));x.fillStyle='#e8eef3';x.fillRect(l,rb+2,w,TB-4);x.fillStyle='#10171d';x.fillText(s,l+w/2,H-TB/2)}
   x.textAlign='start';
   const i=cross?Math.max(0,Math.min(N-1,Math.floor(cross[0]/cw+end-V.n))):-1;
@@ -383,12 +383,12 @@ else if(!q.moved)undo.pop();keep();bar();draw()}
 const clean=()=>{if(pend){DR[sym]=mine().filter(d=>d!==pend);undo.pop()}pend=dg=sel=snapd=null;tool='';sure=false};
 /* 화면에 그리기 */
 const BP=new Path2D('M12 3a6 6 0 0 0-6 6v4l-2 3.5h16L18 13V9a6 6 0 0 0-6-6Zm-2.2 15a2.3 2.3 0 0 0 4.4 0Z'),bellAt=(x,a,y,c,g)=>{if(y<8||y>g.ph-8)return;x.save();x.setLineDash([]);x.fillStyle='#10171dd9';x.beginPath();x.arc(a,y,10,0,7);x.fill();x.lineWidth=1;x.strokeStyle=c+'90';x.stroke();x.translate(a-6.5,y-6.8);x.scale(.54,.54);x.fillStyle=c;x.fill(BP);x.restore()};
-function lines(x,g){const px=K[K.length-1].c,R=g.pw;x.save();x.beginPath();x.rect(0,0,R,g.ph);x.clip();x.lineJoin='round';x.textBaseline='middle';
+function lines(x,g){const px=K[K.length-1].c,R=g.pw,E=g.W;x.save();x.beginPath();x.rect(0,0,E,g.ph);x.clip();x.lineJoin='round';x.textBaseline='middle';
 const word=(s,l,y,c,al)=>{x.font='600 12px '+FT;const w=x.measureText(s).width+10;l=Math.max(2,Math.min(R-w-2,al==='c'?l-w/2:l));y=Math.max(10,Math.min(g.ph-10,y));x.fillStyle='#10171de8';x.fillRect(l,y-9,w,18);x.fillStyle=c;x.fillText(s,l+5,y)},pc=(a,b)=>{const v=(b/a-1)*100;return(v>=0?'+':'')+v.toFixed(2)+'%'};
 for(const d of mine()){const on=d===sel,c=d.c;x.setLineDash([]);x.lineWidth=on?1.5:1;x.strokeStyle=on?c:c+'b8';
-if(d.k==='h'){const y=g.Y(d.p[0][1]);x.beginPath();x.moveTo(0,y);x.lineTo(R,y);x.stroke();if(d.al)bellAt(x,R-14,y,c,g)}
+if(d.k==='h'){const y=g.Y(d.p[0][1]);x.beginPath();x.moveTo(0,y);x.lineTo(E,y);x.stroke();if(d.al)bellAt(x,R-14,y,c,g)}
 else if(d!==pend||dg?.moved||dg&&!dg.first){const[p,q]=d.p.map(p=>xy(p,g)),l=Math.min(p[0],q[0]),r=Math.max(p[0],q[0]),t=Math.min(p[1],q[1]),o=Math.max(p[1],q[1]);
-if(d.k==='line'){x.beginPath();x.moveTo(...p);x.lineTo(...q);x.stroke();if(d.al&&p[0]!==q[0]){const e=p[0]>q[0]?p:q,m=(q[1]-p[1])/(q[0]-p[0]),y=e[1]+(R-e[0])*m;x.save();x.setLineDash([5,4]);x.strokeStyle=c+'a0';x.beginPath();x.moveTo(...e);x.lineTo(R,y);x.stroke();x.restore();if(R>Math.min(p[0],q[0]))bellAt(x,R-14,e[1]+(R-14-e[0])*m,c,g)}if(on)word(pc(d.p[0][1],d.p[1][1]),(p[0]+q[0])/2,Math.min(p[1],q[1])-14<12?o+16:t-14,c,'c')}
+if(d.k==='line'){x.beginPath();x.moveTo(...p);x.lineTo(...q);x.stroke();if(d.al&&p[0]!==q[0]){const e=p[0]>q[0]?p:q,m=(q[1]-p[1])/(q[0]-p[0]),y=e[1]+(E-e[0])*m;x.save();x.setLineDash([5,4]);x.strokeStyle=c+'a0';x.beginPath();x.moveTo(...e);x.lineTo(E,y);x.stroke();x.restore();if(R>Math.min(p[0],q[0]))bellAt(x,R-14,e[1]+(R-14-e[0])*m,c,g)}if(on)word(pc(d.p[0][1],d.p[1][1]),(p[0]+q[0])/2,Math.min(p[1],q[1])-14<12?o+16:t-14,c,'c')}
 if(d.k==='rect'){x.fillStyle=c+'1a';x.fillRect(l,t,r-l,o-t);x.strokeRect(l,t,r-l,o-t);if(on)word(pc(Math.min(d.p[0][1],d.p[1][1]),Math.max(d.p[0][1],d.p[1][1])).slice(1),(l+r)/2,t-14<12?o+16:t-14,c,'c')}
 if(d.k==='range'){const up=d.p[1][1]>=d.p[0][1],k=up?'#2ebd85':'#f6465d',m=(l+r)/2,s=up?1:-1;x.fillStyle=k+'22';x.fillRect(l,t,r-l,o-t);x.strokeStyle=on?k:k+'c8';x.beginPath();x.moveTo(l,p[1]);x.lineTo(r,p[1]);x.moveTo(l,q[1]);x.lineTo(r,q[1]);x.moveTo(m,p[1]);x.lineTo(m,q[1]);if(o-t>12){x.moveTo(m-5,q[1]+7*s);x.lineTo(m,q[1]);x.lineTo(m+5,q[1]+7*s)}x.stroke();
 const v=d.p[1][1]-d.p[0][1],n=Math.abs(idx(d.p[1][0])-idx(d.p[0][0]));word(`${pc(d.p[0][1],d.p[1][1])}  ${v>=0?'+':''}${f0(v)}  ${n}봉`,m,q[1]-13*s,k,'c')}
