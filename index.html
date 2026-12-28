@@ -671,9 +671,10 @@ $('try').onclick=async()=>{on=true;hello=true;keep('1');await start();toast([[3,
 document.addEventListener('touchend',wake);document.addEventListener('click',wake);
 // 진행 중인 봉과, 확인 사이에 막 끝난 직전 봉까지 살펴서 놓치지 않음. 배수와 변동률 기준을 모두 넘어야 울림
 // 오픈 첫 1시간은 원래 거래가 많아 거의 모든 미국 주식이 3배를 넘음. 그래서 평소 같은 시간보다 1.5배 넘게 터진 것만 울림. 컴퓨터의 server.py와 같은 규칙
-const SAME=1.5,sameOk=(s,t,usd)=>{if(!US.includes(s))return true;const o=openOf(t),i=(t-o)/BAR,a=o&&i>=0&&i<4?OS?.s[s]?.q?.[i]:0;return!(a>0)||usd>=SAME*a};
+const SAME=1.5,BIG=2.5,sameOk=(s,t,usd,w)=>{if(!US.includes(s)||+w.toFixed(2)>=BIG)return true; // 원래 오픈 때 많이 터지는 종목도 2.5% 넘게 움직이면 울림
+const o=openOf(t),i=(t-o)/BAR,a=o&&i>=0&&i<4?OS?.s[s]?.q?.[i]:0;return!(a>0)||usd>=SAME*a};
 function alarm(rows){if(!on)return;rows=rows.filter(r=>!r.old);const say=[],seen=(s,t,x,raw,w)=>{const lv=x>=5?5:x>=3?3:0,k=s+'|'+t;if(!lv||raw<1||+w.toFixed(2)<need(s)||sent[k]>=lv)return;sent[k]=lv;say.push([lv,x,s])};
-for(const r of rows){const h=r.hist.find(h=>h.t===r.t-BAR);if(h&&Date.now()-r.t<45e3&&sameOk(r.s,h.t,+(r.k.find(b=>+b[0]===h.t)?.[7]||0)))seen(r.s,h.t,h.x,h.x,h.w);if(r.usd>=MIN&&sameOk(r.s,r.t,r.usd))seen(r.s,r.t,r.x,r.raw,r.w)}
+for(const r of rows){const h=r.hist.find(h=>h.t===r.t-BAR);if(h&&Date.now()-r.t<45e3&&sameOk(r.s,h.t,+(r.k.find(b=>+b[0]===h.t)?.[7]||0),h.w))seen(r.s,h.t,h.x,h.x,h.w);if(r.usd>=MIN&&sameOk(r.s,r.t,r.usd,r.w))seen(r.s,r.t,r.x,r.raw,r.w)}
 for(const k in sent)if(Date.now()-k.split('|')[1]>36e5)delete sent[k];
 if(!say.length)return;say.sort((a,b)=>b[0]-a[0]||b[1]-a[1]);toast(say);speak(say.map(v=>v[2]+v[0]))}
 // 배너: 일정과 거래량 알람이 겹쳐도 서로 덮지 않고 같이 보여줌
