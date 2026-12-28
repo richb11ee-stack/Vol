@@ -65,6 +65,8 @@ details{background:var(--card);border-radius:12px;padding:0 13px;margin-top:8px}
 .fu{color:#38d191}.fd{color:#ff7580}
 #stocks .h:not(.open),#coins .h:not(.open){background:#15291f;box-shadow:inset 3px 0 #2fdc8c}#stocks .w:not(.open),#coins .w:not(.open){background:#24231a;box-shadow:inset 3px 0 #f6c945}
 .h:not(.open) .g{background:#28443a}.w:not(.open) .g{background:#423d28}.h:not(.open) .g u{background:#15291f}.w:not(.open) .g u{background:#24231a}
+/* 길게 누르거나 끌 때 글자가 파랗게 선택되지 않게. 복사가 필요한 연결 코드만 예외 */
+html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body #code{-webkit-user-select:text;user-select:text}
 /* 컴퓨터 화면(?pc): 왼쪽 종목, 가운데 큰 차트, 오른쪽 급증과 경제일정을 한 화면에 */
 .pconly,#view{display:none}@media(min-width:1000px){#view{display:block;flex:none;background:var(--card);color:var(--sub)}}
 .pc #view{display:block}.pc body{min-width:1000px}html.pc{overflow:auto hidden}
@@ -100,6 +102,7 @@ let pcv='';try{pcv=localStorage.getItem('pcview')}catch(e){}const PC=/[?&]pc\b/.
 <nav id="tabs"><button data-t="now" aria-pressed="true">거래량</button><button data-t="past" aria-pressed="false">단타</button><button data-t="liq" aria-pressed="false">차트</button><button data-t="cal" aria-pressed="false">경제일정</button></nav>
 <!-- 제목과 탭이 먼저 화면에 뜬 다음에 프로그램을 시작함: 켤 때 검은 화면이 길어지지 않게 -->
 <script type="text/plain" id="app">
+document.addEventListener('selectstart',e=>{if(!e.target.closest?.('textarea,input'))e.preventDefault()});document.addEventListener('selectionchange',()=>{const s=getSelection();if(s&&!s.isCollapsed&&!document.activeElement?.matches?.('textarea,input'))s.removeAllRanges()});
 const COINS=['BTC','ETH','ZEC','HYPE'],STOCKS=['QQQ','ANT','SOXL','XAU','SNDK','NVDA','XAG','MU','KORU','SKHYNIX','MSTR','BZ','SPCX','CL','INTC','AMD','TSLA','META','GOOGL','AMZN','ORCL','CRCL','MSFT','PLTR','RKLB','AVGO','CRWV','NBIS','MRVL'],ALL=[...COINS,...STOCKS];
 const NB=44,LEN=70,BAR=9e5,MIN=1e5; // 평균 낼 봉 개수, 15분, 최소 거래대금
 // 알림 변동률 기준(%). 컴퓨터의 server.py와 같게 유지
@@ -734,7 +737,7 @@ let picked='';const big=s=>{want=s;tab('liq')},pickSee=()=>{for(const e of docum
 function tab(t){shut();if(PC){for(const n of['now','past','cal','liq'])$(n).hidden=false;if(t==='cal'){if(foldC)setFold(false);cal();$('cal').scrollTop=0}if(want)picked=want;pickSee();if(frames.length)return tell();return open_()}// 청산맵은 덮어서 보여줌. 뒤 화면까지 숨기면 아이폰이 화면 높이를 작게 잡아 아래가 잘림
 const q=t==='liq';$('liq').hidden=!q;for(const n of['now','past','cal']){$(n).inert=q;if(!q)$(n).hidden=n!==t}for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t===t);document.querySelector('header').inert=q;if(t==='cal')cal();if(t==='past'){segAuto();opDraw();if(last.length)history(last)}scrollTo(0,0);subs();
 if(frames.length)return tell();if(t==='liq')open_()}
-function open_(){for(const f of frames)f.el.remove();frames=[];act=0;$('liq').className='s'+split;for(let i=0;i<split;i++){const el=document.createElement('iframe'),f={el,ok:false};el.title='차트';el.src='btc.html?v=52'+(PC?'&pc':'')+(split>1?'&slot='+(i+1):'');el.onload=()=>{f.ok=true;el.contentDocument?.addEventListener('touchend',wake);el.contentDocument?.addEventListener('click',wake);tell()};frames.push(f);$('liq').append(el)}mark_();if(PC)for(const b of $('split').children)b.setAttribute('aria-pressed',+b.dataset.n===split)}
+function open_(){for(const f of frames)f.el.remove();frames=[];act=0;$('liq').className='s'+split;for(let i=0;i<split;i++){const el=document.createElement('iframe'),f={el,ok:false};el.title='차트';el.src='btc.html?v=53'+(PC?'&pc':'')+(split>1?'&slot='+(i+1):'');el.onload=()=>{f.ok=true;el.contentDocument?.addEventListener('touchend',wake);el.contentDocument?.addEventListener('click',wake);tell()};frames.push(f);$('liq').append(el)}mark_();if(PC)for(const b of $('split').children)b.setAttribute('aria-pressed',+b.dataset.n===split)}
 $('tabs').onclick=e=>{const t=e.target.dataset.t;if(t)tab(t)};
 $('view').textContent=PC?'📱 폰 화면':'🖥 PC 화면';$('view').onclick=()=>{try{localStorage.setItem('pcview',PC?'0':'1')}catch(e){}location.href=PC?'./':'./?pc'};
 if(PC){$('split').onclick=e=>{const n=+e.target.dataset.n;if(!n||n===split)return;split=n;try{localStorage.setItem('split',n)}catch(x){}want=undefined;slotSym.length=0;open_();if(n>1)tell_('차트 칸을 누른 뒤 왼쪽에서 종목을 누르면 그 칸이 바뀌어요')};tab('liq');$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{});document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'⛶ 전체 화면 끄기':'⛶ 전체 화면'})}
