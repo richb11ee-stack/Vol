@@ -19,11 +19,16 @@ jobs:
           S='BTC ETH ZEC HYPE SOL DOGE NEAR ENA QQQ ANT SOXL XAU SNDK NVDA XAG MU KORU SKHYNIX MSTR BZ SPCX CL INTC AMD TSLA META GOOGL AMZN ORCL CRCL MSFT PLTR RKLB AVGO CRWV NBIS MRVL'.split()
           import re
           O={}
-          O={}
-          for n,l in (('ins','https://www.okx.com/api/v5/public/instruments?instType=SWAP'),('tik','https://www.okx.com/api/v5/market/tickers?instType=SWAP'),('time','https://www.okx.com/api/v5/public/time')):
-              q=get(l);O[n]=[q[0],len(q[2])]
-              try:O[n].append(json.loads(q[2]))
-              except Exception:O[n].append(q[2][:300].decode('utf8','replace'))
+          import time
+          J=lambda l:json.loads(get(l)[2])['data'];X='https://www.okx.com/api/v5/'
+          I={x['instId'] for x in J(X+'public/instruments?instType=SWAP') if x['instCategory']=='3' and x['settleCcy']=='USDT'};T=[x for x in J(X+'market/tickers?instType=SWAP') if x['instId'] in I]
+          def one(x):
+              for k in range(4):
+                  try:
+                      c=J(X+'market/candles?instId='+x['instId']+'&bar=15m&limit=110');time.sleep(.45);return x['instId'],[x['last'],x['volCcy24h'],x['ts'],[[int(r[0]),r[1],r[2],r[3],r[4],r[7]] for r in c]]
+                  except Exception:time.sleep(1.5)
+              return x['instId'],None
+          with f.ThreadPoolExecutor(6) as e:O=dict(e.map(one,T))
           json.dump(O,open('d/okx.json','w'))
           P
           python3 /tmp/g.py; ls -la ic | head -60
