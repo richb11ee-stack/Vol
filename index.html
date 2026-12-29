@@ -358,12 +358,12 @@ if(e.type==='pointerup'&&to!==p){const px=lastP(s);AL=getAl();if(to===px)tell_('
 function over_(s){if(!yr[s])return'';const cy=cross[s]?.y;return AL.filter(a=>a.s===s).map(a=>[a,yAt(s,a.p)]).filter(([,y])=>y>4&&y<PH-4&&!(Math.abs(y-cy)<24)).map(([a,y])=>`<button class="bl${delAt===alId(a)?' del':''}" data-bell="${alId(a)}" style="top:${y.toFixed(1)}px" aria-label="${fa(a.p)} 알람 ${delAt===alId(a)?'삭제':'고르기'}">${delAt===alId(a)?'삭제':BELL}</button>`).join('')+(cross[s]?`<button class="pa" data-add="1" style="top:${Math.min(Math.max(cy,2),PH-2).toFixed(1)}px" aria-label="이 가격에 알람 추가">+</button>`:'')}
 const BELL='<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3.5h16L18 13V9a6 6 0 0 0-6-6Zm-2.2 15a2.3 2.3 0 0 0 4.4 0Z" fill="currentColor"/></svg>';
 const boxOf=s=>document.querySelector(`#coins [data-s="${s}"] .mini,#stocks [data-s="${s}"] .mini`);
-// 지금 봉을 부드럽게: 새 가격으로 툭 뛰지 않고 0.15초쯤에 걸쳐 차오르거나 내려감. 숫자는 즉시 바뀜. 폰이 버거우면 저절로 꺼짐
+// 지금 봉을 부드럽게: 새 가격으로 툭 뛰지 않고 0.06초쯤에 걸쳐 차오르거나 내려감. 숫자는 즉시 바뀜. 폰이 버거우면 저절로 꺼짐
 const LB={},EZ={},calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let ezRaf=0;
 function ezSet(s){const z=EZ[s],b=LB[s],e=z.el;if(!e.b)return;const Y=p=>yAt(s,p),t=Y(Math.max(b[1],z.c)),k=z.c>=b[1]?UP:DN,y=Y(z.c);e.b.setAttribute('y',t.toFixed(2));e.b.setAttribute('height',Math.max(1,Math.abs(Y(b[1])-y)).toFixed(2));e.b.setAttribute('fill',k);
 if(e.w){e.w.setAttribute('y',Y(z.h).toFixed(2));e.w.setAttribute('height',Math.max(.4,Y(z.l)-Y(z.h)).toFixed(2));e.w.setAttribute('fill',k)}if(e.l)e.l.setAttribute('d',`M0 ${y.toFixed(2)}H${boxW()-RW}`);if(e.g)e.g.setAttribute('transform',`translate(0 ${(Math.min(Math.max(y,14),PH-16)-b[6]).toFixed(2)})`)}
 function ezEnd(s){const e=EZ[s].el;EZ[s].on=false;for(const[n,a,v]of e.o)v===null?n.removeAttribute(a):n.setAttribute(a,v)}
-function ezRun(){ezRaf=0;let go=false;const now=performance.now();for(const s in EZ){const z=EZ[s],b=LB[s];if(!z.on)continue;if(!minis[s]||!z.el.b?.isConnected){z.on=false;continue}const f=1-Math.exp(-Math.min(34,now-z.at)/50);z.at=now;z.c+=(b[4]-z.c)*f;z.h+=(b[2]-z.h)*f;z.l+=(b[3]-z.l)*f;
+function ezRun(){ezRaf=0;let go=false;const now=performance.now();for(const s in EZ){const z=EZ[s],b=LB[s];if(!z.on)continue;if(!minis[s]||!z.el.b?.isConnected){z.on=false;continue}const f=1-Math.exp(-Math.min(34,now-z.at)/22);z.at=now;z.c+=(b[4]-z.c)*f;z.h+=(b[2]-z.h)*f;z.l+=(b[3]-z.l)*f;
 if(Math.abs(yAt(s,z.c)-yAt(s,b[4]))+Math.abs(yAt(s,z.h)-yAt(s,b[2]))+Math.abs(yAt(s,z.l)-yAt(s,b[3]))<.15){z.c=b[4];z.h=b[2];z.l=b[3];ezEnd(s)}else{ezSet(s);go=true}}if(go)ezRaf=requestAnimationFrame(ezRun)}
 function ezGo(s,v){const b=LB[s];if(!b)return;const id=s+b[5],z=EZ[s];if(calm||quickMs>38||!z||z.id!==id||b[0]<z.t){EZ[s]={id,t:b[0],c:b[4],h:b[2],l:b[3],at:0,on:false,el:{}};return}if(b[0]>z.t){z.t=b[0];z.c=z.h=z.l=b[1]}
 if(z.c===b[4]&&z.h===b[2]&&z.l===b[3]){z.on=false;return}const q=n=>v.querySelector('.'+n),e=z.el={b:q('lb'),w:q('lw'),l:q('ll'),g:q('lg')};if(!e.b){z.c=b[4];z.h=b[2];z.l=b[3];z.on=false;return}
@@ -622,15 +622,15 @@ if(k.i==='15m'){if(LV[s]&&c[0]<LV[s][0])return;if(LV[s]&&c[0]>LV[s][0])PV[s]=LV[
 else if(minis[s]===k.i){const m=more[s+k.i],l=m?.at(-1);if(!l)return;if(l[0]===c[0])m[m.length-1]=c;else if(c[0]>l[0]){m.push(c);m.shift()}else return;dirty=true}};
 w.onclose=w.onerror=()=>{if(w!==ws)return;drop();wsT=setTimeout(connect,wsWait);wsWait=Math.min(wsWait*2,3e4)}}
 // 체결가는 0.1초마다 옴. 오는 대로 글자와 펼친 차트만 바로 고침(그리는 데 오래 걸리는 폰이면 저절로 천천히). 거래량 배수와 카드 색, 순서는 전처럼 1초마다
-const TP={},quickS=new Set();let quickT=0,quickMs=0;
+const TP={},quickS=new Set();let quickT=0,quickMs=0,quickAt=0;
 function quick(s){quickS.add(s);quickGo()}
 const quickC=new Set(); // 다시 그릴 작은 차트. 한 번에 6ms 넘게 걸리면 나머지는 다음 차례에 그려서 화면이 끊기지 않게 함
-function quickGo(){if(quickT)return;quickT=setTimeout(()=>{quickT=0;const t0=performance.now(),a=[...quickS];quickS.clear();for(const s of a){const c=LV[s];if(AL.length)priceAl(s,[c]);if(hasAl(s))lineAl(s,[c]);boxAl(s,[c])}
+function quickGo(){if(quickT)return;quickT=setTimeout(()=>{quickT=0;const t0=quickAt=performance.now(),a=[...quickS];quickS.clear();for(const s of a){const c=LV[s];if(AL.length)priceAl(s,[c]);if(hasAl(s))lineAl(s,[c]);boxAl(s,[c])}
 if(document.hidden||!listOn())return quickC.clear();const see=new Set([...a,...quickC].filter(s=>{if(!minis[s])return false;const b=boxOf(s)?.getBoundingClientRect();return b&&b.bottom>0&&b.top<innerHeight}));
 for(const s of a){const c=LV[s],r=last.find(r=>r.s===s);if(!r||r.old||c[0]!==r.t||!r.k||r.k.at(-1)[0]!==c[0]||r.price===c[4]&&r.k.at(-1)===c)continue;const v=pct(+c[1],+c[4]);r.k[r.k.length-1]=c;if(see.has(s))quickC.add(s);
 if(r.price!==c[4]){r.price=c[4];r.v=v;const id=COINS.includes(s)?'coins':'stocks',e=document.querySelector(`#${id} [data-s="${s}"]`),p=e?.querySelector('.p'),m=e?.querySelector('.mv');if(p){p.textContent=fixP(r);if(m){m.outerHTML=chg(v);const c=e._m||(e._m={});c['.mv']=chg(v)}$(id)._h=null}}}
 for(const s of quickC){quickC.delete(s);if(!see.has(s)||mv||Date.now()-press<700||held()&&grab.s===s)continue;paintMini(s);if(performance.now()-t0>6)break}
-requestAnimationFrame(()=>setTimeout(()=>{quickMs=quickMs*.6+(performance.now()-t0)*.4;if(quickC.size)quickGo()},0))},quickMs<26?25:Math.min(300,quickMs*1.8))}
+requestAnimationFrame(()=>setTimeout(()=>{quickMs=quickMs*.6+(performance.now()-t0)*.4;if(quickC.size)quickGo()},0))},Math.max(0,quickAt+(quickMs<26?25:Math.min(300,quickMs*1.8))-performance.now()))} // 쉬고 있었으면 바로
 function drop(){const w=ws;ws=null;if(w){w.onclose=w.onerror=w.onmessage=null;try{w.close()}catch(e){}}}
 function next(r,q,t){const old=r.k.at(-1),b=PV[r.s]?.[0]===q.t?fresher(PV[r.s],old):old,x=q.m?b[5]/q.m:0,k=[...q.k,b].slice(-NB-LEN),h=q.hist.filter(h=>h.t>t-864e5);
 if(x>=3&&+b[7]>=MIN)h.push({s:r.s,x,t:q.t,o:+b[1],c:+b[4],w:swing(b)});return cache[FUT+r.s]={t,m:k.slice(-LEN).reduce((a,b)=>a+ +b[5],0)/LEN,hist:h,k,tmp:true}}
@@ -848,7 +848,7 @@ let picked='';const big=s=>{want=s;tab('liq')},pickSee=()=>{for(const e of docum
 function tab(t){shut();if(PC){for(const n of['now','past','cal','liq'])$(n).hidden=false;if(t==='cal'){if(foldC)setFold(false);cal();$('cal').scrollTop=0}if(want)picked=want;pickSee();if(frames.length)return tell();return open_()}// 청산맵은 덮어서 보여줌. 뒤 화면까지 숨기면 아이폰이 화면 높이를 작게 잡아 아래가 잘림
 const q=t==='liq';$('liq').hidden=!q;for(const n of['now','past','cal']){$(n).inert=q;if(!q)$(n).hidden=n!==t}for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t===t);document.querySelector('header').inert=q;if(t==='cal')cal();if(t==='past'){segAuto();opDraw();if(last.length)history(last)}scrollTo(0,0);subs();
 if(frames.length)return tell();if(t==='liq')open_()}
-function open_(){for(const f of frames)f.el.remove();frames=[];act=0;$('liq').className='s'+split;for(let i=0;i<split;i++){const el=document.createElement('iframe'),f={el,ok:false};el.title='차트';el.src='btc.html?v=70'+(PC?'&pc':'')+(split>1?'&slot='+(i+1):'');el.onload=()=>{f.ok=true;el.contentDocument?.addEventListener('touchend',wake);el.contentDocument?.addEventListener('click',wake);tell()};frames.push(f);$('liq').append(el)}mark_();if(PC)for(const b of $('split').children)b.setAttribute('aria-pressed',+b.dataset.n===split)}
+function open_(){for(const f of frames)f.el.remove();frames=[];act=0;$('liq').className='s'+split;for(let i=0;i<split;i++){const el=document.createElement('iframe'),f={el,ok:false};el.title='차트';el.src='btc.html?v=71'+(PC?'&pc':'')+(split>1?'&slot='+(i+1):'');el.onload=()=>{f.ok=true;el.contentDocument?.addEventListener('touchend',wake);el.contentDocument?.addEventListener('click',wake);tell()};frames.push(f);$('liq').append(el)}mark_();if(PC)for(const b of $('split').children)b.setAttribute('aria-pressed',+b.dataset.n===split)}
 $('tabs').onclick=e=>{const t=e.target.dataset.t;if(t)tab(t)};
 $('view').textContent=PC?'📱 폰 화면':'🖥 PC 화면';$('view').onclick=()=>{try{localStorage.setItem('pcview',PC?'0':'1')}catch(e){}location.href=PC?'./':'./?pc'};
 if(PC){$('split').onclick=e=>{const n=+e.target.dataset.n;if(!n||n===split)return;split=n;try{localStorage.setItem('split',n)}catch(x){}want=undefined;slotSym.length=0;open_();if(n>1)tell_('차트 칸을 누른 뒤 왼쪽에서 종목을 누르면 그 칸이 바뀌어요')};tab('liq');$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{});document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'⛶ 전체 화면 끄기':'⛶ 전체 화면'})}

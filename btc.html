@@ -135,10 +135,10 @@ function geo(){const W=$('wrap').clientWidth,H=$('wrap').clientHeight;sizes(H);/
     /* 세로는 보이는 캔들에 꽉 차게 */const m=(b-a)*.05||b*.001,t=b+(bbOn&&!SPLIT&&!PC?m*2:m),g=[t-(t-a+m)*ph/pp,t];moving=false;if(!ys||still)ys=g;else{const w=g[1]-g[0],d=Math.max(Math.abs(g[0]-ys[0]),Math.abs(g[1]-ys[1]))/w;if(d<.002)ys=g;else moving=true}y=ys;ys.goal=g;if(V.z){const c=(y[0]+y[1])/2,h=(y[1]-y[0])/2*V.z;y=[c-h,c+h]}}else{ys=y;moving=false}
   /* 밀 때 봉 사이 틈이 떨리지 않게, 전체를 화면의 점 단위로만 옮김 */const D_=Math.min(3,devicePixelRatio||1),X0=Math.round((end-V.n)*cw*D_)/D_;
   return{W,H,pw,cw,ph,pp,N,end,y,X:i=>i*cw-X0,Y:p=>(y[1]-p)/(y[1]-y[0])*ph,P:v=>y[1]-v/ph*(y[1]-y[0])}}
-/* 지금 봉을 부드럽게: 새 가격으로 툭 뛰지 않고 0.15초쯤에 걸쳐 차오르거나 내려감. 숫자는 즉시 바뀜. 새 봉은 시작가에서 자라남. 폰이 버거우면 저절로 꺼짐 */
+/* 지금 봉을 부드럽게: 새 가격으로 툭 뛰지 않고 0.06초쯤에 걸쳐 차오르거나 내려감. 숫자는 즉시 바뀜. 새 봉은 시작가에서 자라남. 폰이 버거우면 저절로 꺼짐 */
 let EZ=null,REAL=null,RSV=null,BBV=null;const ease=()=>{const k=K[K.length-1],id=sym+tf,now=performance.now();if(!k||still||quickMs>11||(V.off-1)*($('wrap').clientWidth-AX-PF)/V.n>PF+AX){EZ=null;return false}
 if(!EZ||EZ.id!==id||k.t<EZ.t){EZ={id,t:k.t,c:k.c,h:k.h,l:k.l,at:now,on:false};return false}if(k.t>EZ.t){EZ.t=k.t;EZ.c=EZ.h=EZ.l=k.o}
-const f=1-Math.exp(-Math.min(34,now-EZ.at)/50);EZ.at=now;for(const q of['c','h','l'])EZ[q]+=(k[q]-EZ[q])*f;const e=ys?(ys[1]-ys[0])/1600:0;EZ.on=Math.abs(k.c-EZ.c)+Math.abs(k.h-EZ.h)+Math.abs(k.l-EZ.l)>e;if(!EZ.on){EZ.c=k.c;EZ.h=k.h;EZ.l=k.l}return EZ.on};
+const f=1-Math.exp(-Math.min(34,now-EZ.at)/22);EZ.at=now;for(const q of['c','h','l'])EZ[q]+=(k[q]-EZ[q])*f;const e=ys?(ys[1]-ys[0])/1600:0;EZ.on=Math.abs(k.c-EZ.c)+Math.abs(k.h-EZ.h)+Math.abs(k.l-EZ.l)>e;if(!EZ.on){EZ.c=k.c;EZ.h=k.h;EZ.l=k.l}return EZ.on};
 function paint(){const n=K.length-1;REAL=K[n];if(REAL&&EZ&&EZ.on&&EZ.id===sym+tf&&EZ.t===REAL.t){RSV=RH?rsi()[n]:null;BBV=bbOn?band(n):null;K[n]={...REAL,c:EZ.c,h:EZ.h,l:EZ.l}}else RSV=BBV=null;try{paintAll()}finally{if(REAL)K[n]=REAL}}
 /* 미국 주식: 오픈 첫 5분의 고가와 저가를 옅은 파란 칸으로. 1분~30분봉에서만, 장이 열려 있는 동안만 */
 let bxOn=true;try{bxOn=localStorage.box5!=='0'}catch(e){}
@@ -191,7 +191,7 @@ function paintAll(){
   for(const up of[true,false]){x.fillStyle=up?'#0ecb81':'#f6465d';for(let i=a;i<R1;i++){const k=K[i];if(k.c>=k.o!==up)continue;const m=X(i)+cw/2,t=Y(Math.max(k.o,k.c)),b=Y(Math.min(k.o,k.c));bar1(m,one,Y(k.h),Y(k.l));bar1(m,bd,t,Math.max(b,t+Math.min(1,cw)))}}
   if(bbOn){const q=[];for(let i=a;i<R1;i++){const v=band(i);if(v)q.push([X(i)+cw/2,v])}x.lineWidth=1.4;x.lineJoin='round';for(const[j,c]of[[1,'#f6465df0'],[2,'#4fb3d9f0'],[0,'#ffa94df0']]){x.strokeStyle=c;x.beginPath();q.forEach((v,i)=>x[i?'lineTo':'moveTo'](v[0],Y(v[1][j])));x.stroke()}}
   /* 현재가 점선: 작은 차트와 같은 색, 두께, 간격으로 끝까지 한 줄 */
-  {const w=Math.max(1,Math.round(r)),v=(Math.round(yp*r-w/2)+w/2)/r;x.setLineDash([3,3]);x.strokeStyle='#e8eef3cc';x.lineWidth=w/r;x.beginPath();x.moveTo(0,v);x.lineTo(W,v);x.stroke()}
+  /* 현재가 점선: 캔들을 가리지 않게 마지막 봉 오른쪽부터만. 지난 봉을 보는 중이면 가격표만 */{const w=Math.max(1,Math.round(r)),v=(Math.round(yp*r-w/2)+w/2)/r,s=Math.max(0,X(N-1)+cw+1);if(s<W){x.setLineDash([3,3]);x.strokeStyle='#e8eef3cc';x.lineWidth=w/r;x.beginPath();x.moveTo(s,v);x.lineTo(W,v);x.stroke()}}
   x.setLineDash([5,3]);x.lineWidth=1;for(const a of AL)if(a.s===sym){x.strokeStyle=mv?.a===a?'#ffb547':'#ffb547c0';const v=(Math.round(Y(a.p)*r)+.5)/r;if(v>0&&v<ph){x.beginPath();x.moveTo(0,v);x.lineTo(W,v);x.stroke()}}
   x.setLineDash([4,3]);x.lineWidth=1;
   {let u=-1,d=-1;for(let i=Math.max(a,Math.ceil(end-V.n));i<R1;i++){if(X(i)>W-4)break;if(u<0||K[i].h>K[u].h)u=i;if(d<0||K[i].l<K[d].l)d=i}
@@ -304,7 +304,7 @@ async function more(){const key=sym+tf;if(older||ended===key||K.length>=1450||!K
     if(add.length){K=add.concat(K);for(const x of o)OI.set(+x.timestamp,+x.sumOpenInterest);calc()}}
   catch(e){}finally{setTimeout(()=>{older=false},800)}}
 /* 봉 정보는 0.25초마다, 체결가는 0.1초마다 옴. 체결가로 지금 봉의 끝을 먼저 움직이고, 화면도 바로 새로 그림(그리는 데 오래 걸리는 폰이면 저절로 천천히) */
-let TP=null,quickT=0,quickMs=0;const quick=()=>{if(!quickT)quickT=setTimeout(()=>{quickT=0;if(K.length&&!document.hidden){head();draw()}},Math.max(12,Math.min(150,quickMs*3)))};
+/* 쉬고 있었으면 기다리지 않고 바로 그림. 잇따라 올 때만 폰이 버거워하지 않게 간격을 둠 */let TP=null,quickT=0,quickMs=0,quickAt=0;const quick=()=>{if(!quickT)quickT=setTimeout(()=>{quickT=0;quickAt=performance.now();if(K.length&&!document.hidden){head();draw()}},Math.max(0,quickAt+Math.max(12,Math.min(150,quickMs*3))-performance.now()))};
 function open(){TP=null;if(ws){ws.onclose=ws.onmessage=null;ws.close(1000,'')}
   const w=ws=new WebSocket(`wss://fstream.binance.com/market/stream?streams=${S().toLowerCase()}@kline_${IV(tf)}/${S().toLowerCase()}@aggTrade`);lastMsg=Date.now();w.onopen=()=>{if(w===ws)stat('실시간')};
   w.onmessage=e=>{let m;try{m=JSON.parse(e.data).data}catch(_){return}if(!m)return;lastMsg=Date.now();stat('실시간');
