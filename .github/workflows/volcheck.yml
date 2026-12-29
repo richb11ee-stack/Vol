@@ -33,14 +33,17 @@ jobs:
                       z=zipfile.ZipFile(io.BytesIO(get('https://data.binance.vision/'+k)[2]));return [l.split(',') for l in z.read(z.namelist()[0]).decode().split() if l[0].isdigit()]
                   except Exception:pass
               return []
-          import os;os.makedirs('d/ic',exist_ok=True)
-          r=rows(R+'CYPHUSDT/1m/CYPHUSDT-1m-2026-12-11.zip');json.dump([x[:8] for x in r],open('d/cyph1m.json','w'))
-          O={}
-          H['Origin']='https://richb11ee-stack.github.io';H['Referer']='https://richb11ee-stack.github.io/'
-          for n,l in (('GPRO','https://cdn.jsdelivr.net/npm/simple-icons@16.42.0/icons/gopro.svg'),('GPROo','https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/gopro.svg'),('CBRSl','https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/cerebras-color.svg'),('CBRSm','https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/cerebras.svg')):
-              q=get(l);O[n]=[q[0],len(q[2])]
-              if q[0]==200:open('d/ic/'+n+'.svg','wb').write(q[2])
-          json.dump(O,open('d/icon7.json','w'))
+          import gzip
+          S='BTC ETH ZEC HYPE SOL DOGE NEAR ENA QQQ ANT SOXL XAU SNDK NVDA XAG MU KORU SKHYNIX MSTR BZ SPCX CL INTC AMD TSLA META ORCL CRCL MSFT PLTR RKLB AVGO CRWV NBIS MRVL CBRS USAR CRML CYPH GPRO'.split()
+          with gzip.open('d/al1m.csv.gz','wt') as o,gzip.open('d/al15.csv.gz','wt') as q:
+              def one(s):
+                  A=ls(R+s+'USDT/1m/')[-5:];Z=ls(R+s+'USDT/15m/')[-14:]
+                  return s,sum([rows(k) for k in A],[]),sum([rows(k) for k in Z],[]),A[-1][-14:-4] if A else ''
+              with f.ThreadPoolExecutor(12) as e:
+                  for s,x,y,l in e.map(one,S):
+                      for r in x:o.write(','.join([s]+[r[i] for i in(0,1,2,3,4,5,7)])+'\n')
+                      for r in y:q.write(','.join([s]+[r[i] for i in(0,1,2,3,4,5,7)])+'\n')
+                      print(s,len(x),len(y),l,flush=True)
           P
           python3 /tmp/g.py; ls -la ic | head -60
           git config user.name x; git config user.email x@x; git add d; git commit -qm data; git push -q origin HEAD:volcheck
