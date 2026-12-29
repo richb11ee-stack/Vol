@@ -13,5 +13,5 @@ self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(renew().catch
 self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||e.request.mode!=='navigate')return;const k=keyOf(e.request.url);if(!k)return;
 e.respondWith((async()=>{const h=await caches.open(BOX).then(b=>b.match(k)).catch(()=>null);return h||fetch(e.request)})());if(k===ROOT)e.waitUntil(new Promise(r=>setTimeout(r,1500)).then(renew).catch(()=>{}))});
-self.addEventListener('push',e=>{const d=e.data.json();e.waitUntil(self.registration.showNotification(d.title,{body:d.body,icon:'icon.png'}))});
+self.addEventListener('push',e=>{let d={title:'거래량 알림',body:''};try{d=e.data.json()}catch(x){}e.waitUntil(self.registration.showNotification(d.title,{body:d.body,icon:'icon.png'}))});
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.openWindow('./'))});
