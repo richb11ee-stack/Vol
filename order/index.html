@@ -2,19 +2,20 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src 'self';connect-src https://fapi.binance.com https://demo-fapi.binance.com wss://ws-fapi.binance.com wss://testnet.binancefuture.com;base-uri 'none';form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src 'self';manifest-src 'self';connect-src https://fapi.binance.com https://demo-fapi.binance.com wss://ws-fapi.binance.com wss://testnet.binancefuture.com;base-uri 'none';form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="빠른주문">
 <meta name="theme-color" content="#0b1f1a">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
 <title>빠른주문</title>
 <style>
 :root{--bg:#0b1f1a;--card:#122b24;--line:#214539;--tx:#b9d8c6;--sub:#7fae97;--long:#2f8f68;--longt:#d3efdf;--short:#a64f4a;--shortt:#f3d5d0;--up:#5fc795;--down:#e08a80}
-*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html{background:var(--bg);overscroll-behavior:none}
+*{touch-action:manipulation;box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);overscroll-behavior:none;overflow:hidden;height:100%;-webkit-text-size-adjust:100%}
 body{font:16px/1.4 -apple-system,"Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;color:var(--tx);max-width:520px;margin:auto;display:flex;flex-direction:column;height:100dvh;padding:calc(env(safe-area-inset-top) + 6px) 14px calc(env(safe-area-inset-bottom) + 8px);touch-action:manipulation;-webkit-user-select:none;user-select:none;font-variant-numeric:tabular-nums}
 button{font:inherit;color:inherit;background:none;border:0;border-radius:12px;min-height:44px;cursor:pointer}
 button:active{filter:brightness(1.25)}button:disabled{opacity:.38}
@@ -164,13 +165,16 @@ class Desk{
   }
   save(){this.store(this.d)}
   async rule(sym,refresh){
+    if(this.d.rv!==2){this.d.rv=2;this.d.rules={}}
     const old=Date.now()-this.d.rulesAt>864e5;
     if(!this.d.rules[sym]||refresh&&old){
       const j=await this.api.pub("/fapi/v1/exchangeInfo"),want=new Set([...this.d.list.map(x=>x+"USDT"),this.d.sym,sym]),out={};
       for(const s of j.symbols){
         if(!want.has(s.symbol)||s.status!=="TRADING"||s.quoteAsset!=="USDT")continue;
-        const f={};s.filters.forEach(x=>f[x.filterType]=x);const l=f.LOT_SIZE,m=f.MARKET_LOT_SIZE||l;
-        out[s.symbol]={tick:f.PRICE_FILTER.tickSize,step:l.stepSize,min:+l.minQty,mstep:+m.stepSize?m.stepSize:l.stepSize,mmax:+m.maxQty,notional:+(f.MIN_NOTIONAL?f.MIN_NOTIONAL.notional:5)};
+        const f={};(s.filters||[]).forEach(x=>f[x.filterType]=x);
+        const num=(...a)=>a.map(Number).find(x=>x>0&&isFinite(x))||0,l=f.LOT_SIZE||{},m=f.MARKET_LOT_SIZE||{},mn=f.MIN_NOTIONAL||f.NOTIONAL||{};
+        const st=+l.stepSize>0?l.stepSize:(10**-(s.quantityPrecision||0)).toFixed(s.quantityPrecision||0);
+        out[s.symbol]={tick:f.PRICE_FILTER.tickSize,step:st,min:num(l.minQty,st),mstep:+m.stepSize>0?m.stepSize:st,mmax:num(m.maxQty,l.maxQty,1e12),notional:num(mn.notional,mn.minNotional)}; // 최소값을 못 읽으면 막지 않고 바이낸스 판단에 맡김
       }
       this.d.rules=out;this.d.rulesAt=Date.now();this.save();
     }
@@ -211,7 +215,7 @@ class Desk{
     await this.rule(sym,true);await this.chaseStep();
     const s=await this.look(sym),r=await this.rule(sym),p=v=>fit(v,r.tick);
     return {mode:this.mode,sym,method:this.d.method,bid:p(s.bid),tick:r.tick,lev:s.lev,margin:s.margin,seed:s.seed,unit:s.unit,fixed:this.d.fixed>0,note:this.note,plan:PLAN,list:this.d.list,tf:this.d.tf,chasing:Object.keys(this.chases).length>0,
-      buy:[1,2,3].map(n=>{const [q,v]=this.size(s,r,n,"tick","long");return {n,usd:v,ok:+q>=r.min&&v>=r.notional}}),
+      buy:[1,2,3].map(n=>{const [q,v]=this.size(s,r,n,"tick","long");return {n,usd:v,ok:+q>=r.min&&v>=r.notional,need:Math.max(r.min*s.bid,r.notional)}}),
       pos:["long","short"].filter(k=>s.pos[k]).map(k=>({side:k,units:s.pos[k].units,pnl:s.pos[k].pnl,entry:p(s.pos[k].entry),liq:p(s.pos[k].liq)})),
       orders:s.orders.map(o=>({side:o.side,cut:o.cut,units:o.units,mine:o.mine,price:p(o.price),chase:!!this.chases[o.cid]}))};
   }
@@ -299,7 +303,7 @@ class Desk{
       if(!(s.seed>0))throw new Oops("선물 지갑에 USDT가 없어요.");
       if(!s.hedge&&s.pos[other])throw new Oops("반대 포지션을 들고 있어요. 먼저 정리한 뒤에 눌러주세요.");
       let v;[q,v]=this.size(s,r,n,method,side);
-      if(+q<r.min||v<r.notional)throw new Oops(n+"개가 "+usd(s.unit*n*s.lev)+"라 최소 주문 금액 "+usd(r.notional)+"보다 작아요.");
+      if(+q<r.min||v<r.notional)throw new Oops(n+"개가 "+usd(s.unit*n*s.lev)+"라 최소 주문 금액 "+usd(Math.max(r.notional,r.min*s.bid))+"보다 작아요.");
       const have=(p?p.units:0)+s.orders.filter(o=>o.side===side&&!o.cut).reduce((t,o)=>t+o.units,0);
       if(have+n>TOTAL+.5)throw new Oops("지금 "+cute(have)+"개라서 "+n+"개를 더 넣으면 10개를 넘어요.");
       text=name+" "+ko+" "+n+"개("+usd(v)+")";
@@ -368,7 +372,7 @@ function draw(){
   document.querySelectorAll('#how button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.method));
   for(const [id,side,ko] of [['L','long','롱'],['S','short','숏']]){
     const p=S.pos.find(x=>x.side===side),n=p?next(p.units):0;
-    $(id).replaceChildren(...S.buy.map(o=>{const b=el('button',o.n===n?'hint':'',ko+' '+o.n+'개');b.append(el('small','',o.ok?usd(o.usd):'금액 부족'));if(!o.ok)b.dataset.no='1';b.onclick=()=>act({do:'in',side,n:o.n,method:S.method});return b}));
+    $(id).replaceChildren(...S.buy.map(o=>{const b=el('button',o.n===n?'hint':'',ko+' '+o.n+'개');b.append(el('small','',o.ok?usd(o.usd):'최소 '+usd(o.need)));if(!o.ok)b.dataset.no='1';b.onclick=()=>act({do:'in',side,n:o.n,method:S.method});return b}));
   }
   $('orders').replaceChildren(...S.orders.map(o=>el('div','',(o.chase?'따라가는 중 ':'대기 ')+(o.side==='long'?'롱 ':'숏 ')+(o.cut?'덜기 ':'')+cute(o.units)+'개 · '+pr(o.price,S.tick)+(o.mine?'':' (바이낸스에서 건 주문)'))));
   if(noteSeen!==null&&S.note&&S.note!==noteSeen)say(S.note);noteSeen=S.note;tfs();paint();lock();
@@ -446,6 +450,8 @@ $('ky').onclick=async()=>{
   finally{$('ky').disabled=false}
 };
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+for(const t of ['gesturestart','gesturechange','dblclick'])document.addEventListener(t,e=>e.preventDefault(),{passive:false}); // 화면 확대 막기
+let tapAt=0;document.addEventListener('touchend',e=>{const n=e.timeStamp;if(n-tapAt<350&&!e.target.closest('button:enabled,input,label')&&e.cancelable)e.preventDefault();tapAt=n},{passive:false});
 chips();lock();
 db('readonly',s=>s.get('key')).then(c=>{if(c)start(c);else{say('');$('px').textContent='빠른주문';$('mode').textContent='연결';keys()}}).catch(()=>say('이 브라우저에서는 키를 저장할 수 없어요. 비공개 모드를 꺼주세요.',1));
 </script>
