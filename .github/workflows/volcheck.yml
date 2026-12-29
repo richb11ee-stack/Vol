@@ -32,13 +32,21 @@ jobs:
               with f.ThreadPoolExecutor(24) as e:r=sum(e.map(rows,ks),[])
               r.sort(key=lambda a:int(a[0]));csv.writer(open(f'{s}-{iv}.csv','w')).writerows(r);print(s,iv,len(ks),ks[0][-14:-4] if ks else '',ks[-1][-14:-4] if ks else '')
           import gzip
-          with gzip.open('coin-5m.csv.gz','wt') as o:
-              for s in 'BTC ETH ZEC HYPE'.split():
-                  ks=[k for k in ls(R+s+'USDT/5m/','K') if k.endswith('.zip')][-180:]
+          al2=[x for x in al if x.endswith('USDT')]
+          def day(s):
+              try:
+                  ks=[k for k in ls(R+s+'/1d/','K') if k.endswith('.zip')];n=len(ks);r=sum(map(rows,ks[-30:]),[]);return s,n,ks[-1][-14:-4],sum(float(x[7]) for x in r)/max(1,len(r)),min(float(x[7]) for x in r)
+              except Exception as e:return s,0,'',0,0
+          with f.ThreadPoolExecutor(24) as e:q=list(e.map(day,al2))
+          q.sort(key=lambda x:-x[3]);last=max(x[2] for x in q);q=[x for x in q if x[2]==last][:75]
+          json.dump(q,open('top.json','w'))
+          with gzip.open('top-15m.csv.gz','wt') as o:
+              for s,*_ in q:
+                  ks=[k for k in ls(R+s+'/15m/','K') if k.endswith('.zip')][-30:]
                   with f.ThreadPoolExecutor(24) as e:r=sum(e.map(rows,ks),[])
                   r.sort(key=lambda a:int(a[0]))
                   for x in r:o.write(','.join([s,str(int(x[0])//60000),x[1],x[2],x[3],x[4],str(round(float(x[7])))])+'\n')
-                  print(s,len(ks),len(r),ks[0][-14:-4] if ks else '',ks[-1][-14:-4] if ks else '',flush=True)
+          print(last,len(al2),[(x[0],x[1],round(x[3]/1e6)) for x in q])
           P
           python3 /tmp/g.py | tee log.txt
           git config user.name x; git config user.email x@x; git add -A . ; git commit -qm data; git push -q origin HEAD:volcheck
