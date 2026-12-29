@@ -17,23 +17,30 @@ jobs:
                   r=u.urlopen(u.Request(x,headers=H),timeout=20);return r.status,dict(r.headers),r.read()
               except Exception as e:return getattr(e,'code',str(e)[:80]),{},b''
           S='BTC ETH ZEC HYPE SOL DOGE NEAR ENA QQQ ANT SOXL XAU SNDK NVDA XAG MU KORU SKHYNIX MSTR BZ SPCX CL INTC AMD TSLA META GOOGL AMZN ORCL CRCL MSFT PLTR RKLB AVGO CRWV NBIS MRVL'.split()
-          O={'try':{},'api':{}}
-          def one(s):
-              o=[]
-              for n,p in enumerate(('https://bin.bnbstatic.com/static/assets/logos/%s.png','https://bin.bnbstatic.com/static/assets/logos/%sUSDT.png')):
-                  c,h,b=get(p%s);o.append([p%s,c,h.get('Content-Type'),len(b),h.get('Cache-Control'),h.get('Access-Control-Allow-Origin')])
-                  if c==200 and b and 'image' in (h.get('Content-Type') or ''):open(f'ic/{s}-{n}.png','wb').write(b)
-              return s,o
-          with f.ThreadPoolExecutor(8) as e:O['try']=dict(e.map(one,S))
-          for a in ('https://www.binance.com/bapi/asset/v2/public/asset/asset/get-all-asset','https://www.binance.com/bapi/apex/v1/public/apex/marketing/symbol/list','https://www.binance.com/bapi/composite/v1/public/marketing/symbol/list','https://www.binance.com/bapi/futures/v1/public/future/common/get-all-symbol-info','https://fapi.binance.com/fapi/v1/time'):
-              c,h,b=get(a);O['api'][a]=[c,len(b),h.get('Access-Control-Allow-Origin'),b[:300].decode('utf8','replace')]
-              try:
-                  t=json.dumps(json.loads(b));import re
-                  O['api'][a].append({s:re.findall(r'https?://[^"]+?/(?:[^"/]*)\.(?:png|svg|jpg|webp)',t[max(0,m.start()-1500):m.start()+1500])[:3] for s in ('BTC','NVDA','SOXL','XAU','NEAR','ANT','SKHYNIX','CL') for m in [re.search('"(?:symbol|assetCode|name|baseAsset)": "%s(?:USDT)?"'%s,t)] if m})
-              except Exception as e:pass
-          json.dump(O,open('d/icon.json','w'),indent=1)
+          import re
+          O={}
+          W=['NVDA','SNDK','QQQ','SOXL','XAU','XAG','CL','BZ','ANT','ANTHROPIC','MU','KORU','SKHYNIX','SPCX','NBIS','CRWV']
+          def scan(a,b):
+              t=b.decode('utf8','replace');r={'len':len(t)}
+              for w in W:
+                  q=[]
+                  for m in list(re.finditer(r'"%s(?:USDT|X|ON|B)?"'%w,t))[:3]:
+                      q.append(t[max(0,m.start()-160):m.start()+420])
+                  if q:r[w]=q[:2]
+              return r
+          A=['https://www.binance.com/bapi/composite/v1/public/marketing/symbol/list','https://www.binance.com/bapi/asset/v2/public/asset/asset/get-all-asset',
+          'https://www.binance.com/bapi/asset/v2/public/asset-service/product/get-products?includeEtf=true','https://www.binance.com/bapi/apex/v1/public/apex/marketing/web/symbol/list',
+          'https://www.binance.com/bapi/composite/v1/public/marketing/tardingPair/detail?symbol=NVDA','https://www.binance.com/bapi/apex/v1/public/apex/marketing/tardingPair/detail?symbol=NVDA',
+          'https://www.binance.com/bapi/defi/v1/public/wallet-direct/buw/wallet/cex/alpha/all/token/list','https://www.binance.com/bapi/futures/v1/public/future/common/symbol/list',
+          'https://www.binance.com/bapi/futures/v1/public/future/tradfi/symbol/list','https://www.binance.com/bapi/futures/v2/public/future/common/symbol-info',
+          'https://www.binance.com/en/futures/NVDAUSDT','https://www.binance.com/en/markets/futures-U','https://www.binance.com/en/markets/tradfi','https://www.binance.com/en/price/nvda']
+          for a in A:
+              c,h,b=get(a);O[a]=[c,scan(a,b) if b else None]
+              if b and b[:1]==b'<':
+                  t=b.decode('utf8','replace');O[a].append(sorted(set(re.findall(r'https?://[^"\\\' ]+?\.js',t)))[:80]);O[a].append(sorted(set(re.findall(r'https?://[^"\\\' ]+?\.(?:png|svg|webp)',t)))[:60])
+          json.dump(O,open('d/icon2.json','w'),indent=1)
           P
           python3 /tmp/g.py; ls -la ic | head -60
-          git config user.name x; git config user.email x@x; git add d/icon.json; git commit -qm data; git push -q origin HEAD:volcheck
+          git config user.name x; git config user.email x@x; git add d; git commit -qm data; git push -q origin HEAD:volcheck
       - uses: actions/upload-artifact@v4
         with: {name: ic, path: ic, retention-days: 1}
