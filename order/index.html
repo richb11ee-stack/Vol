@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src 'self';connect-src https://fapi.binance.com https://demo-fapi.binance.com wss://ws-fapi.binance.com wss://testnet.binancefuture.com;base-uri 'none';form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="빠른주문">
+<meta name="theme-color" content="#0b1f1a">
+<link rel="apple-touch-icon" href="icon.png">
+<title>빠른주문</title>
+<style>
+:root{--bg:#0b1f1a;--card:#122b24;--line:#214539;--tx:#b9d8c6;--sub:#7fae97;--long:#2f8f68;--longt:#d3efdf;--short:#a64f4a;--shortt:#f3d5d0;--up:#5fc795;--down:#e08a80}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);overscroll-behavior:none}
+body{font:16px/1.4 -apple-system,"Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;color:var(--tx);max-width:520px;margin:auto;display:flex;flex-direction:column;height:100dvh;padding:calc(env(safe-area-inset-top) + 6px) 14px calc(env(safe-area-inset-bottom) + 8px);touch-action:manipulation;-webkit-user-select:none;user-select:none;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;background:none;border:0;border-radius:12px;min-height:44px;cursor:pointer}
+button:active{filter:brightness(1.25)}button:disabled{opacity:.38}
+.row{display:flex;gap:8px;align-items:center}
+#syms{overflow-x:auto;scrollbar-width:none;min-width:0;gap:2px}
+#syms button{flex:none;padding:0 13px;color:var(--sub);font-weight:600}
+#syms [aria-pressed=true]{background:var(--line);color:var(--tx)}
+#mode{margin-left:auto;flex:none;white-space:nowrap;min-height:32px;font-size:13px;font-weight:700;padding:3px 9px;border-radius:8px;background:var(--line)}
+#mode.real{background:var(--short);color:var(--shortt)}
+.head{flex:none;margin:2px 0 6px;justify-content:space-between;align-items:flex-end}
+#px{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+#seed{text-align:right;font-size:14px;color:var(--sub);padding:0;line-height:1.35}#seed b{color:var(--tx)}
+.card{background:var(--card);border-radius:14px;padding:9px 12px}
+.pt{justify-content:space-between;font-weight:700;font-size:18px}
+.up{color:var(--up)}.dn{color:var(--down)}
+.meta{font-size:14px;color:var(--sub);margin-top:2px}
+.bar{display:flex;gap:4px;flex:1}.mid{margin-top:6px}
+.bar span{height:12px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--long)}.short .bar i{background:var(--short)}
+.next{font-size:14px;color:var(--sub)}
+.cut{margin-top:7px}.cut button{flex:1;background:var(--line);font-weight:600}.cut .x{background:var(--short);color:var(--shortt)}
+.seg{flex:none;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-radius:12px;margin:8px 0}
+.seg button{color:var(--sub);font-weight:600}.seg [aria-pressed=true]{background:var(--line);color:var(--tx)}
+.go{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.go button{height:58px;font-size:18px;font-weight:700;line-height:1.2;background:var(--long);color:var(--longt)}
+.go.s button{background:var(--short);color:var(--shortt)}
+.go small{display:block;font-size:13px;font-weight:500}
+.go .hint{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--up)}.go.s .hint{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--down)}
+.foot button{flex:1;border:1px solid var(--line);font-size:15px}
+#orders{position:absolute;left:8px;top:40px;font-size:13px;color:var(--sub);pointer-events:none}
+#msg{position:absolute;left:8px;right:8px;bottom:8px;padding:10px 12px;font-size:15px;border-radius:12px;background:#1a3a30f2}#msg:empty{display:none}
+#chart{position:relative;flex:1 1 0;min-height:150px;margin-top:8px;border-radius:14px;overflow:hidden;background:var(--card)}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#tfs{position:absolute;left:4px;top:0}#tfs button{min-height:36px;min-width:42px;font-size:13px;color:var(--sub)}#tfs [aria-pressed=true]{color:var(--tx);font-weight:700}
+.foot{flex:none}.lab{display:block;font-size:14px;color:var(--sub);margin-bottom:4px}#k .hint2{font-size:14px;color:var(--sub);font-weight:400;margin:-8px 0 14px}
+dialog{border:0;border-radius:20px;background:var(--card);color:var(--tx);padding:22px;width:min(340px,calc(100vw - 40px));margin:auto;max-height:86vh;overflow:auto}
+dialog::backdrop{background:#04100ccc}
+dialog p{font-size:18px;font-weight:600;margin-bottom:18px}
+dialog .row button{flex:1;height:52px;font-weight:700;background:var(--line)}
+dialog .row .y{background:var(--short);color:var(--shortt)}
+dialog input{width:100%;font:inherit;font-size:18px;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx);margin-bottom:14px;-webkit-user-select:text;user-select:text}
+</style>
+</head>
+<body>
+<div class="row"><div class="row" id="syms"></div><button id="mode"></button></div>
+<div class="row head"><div id="px">–</div><button id="seed"></button></div>
+<div id="pos"></div>
+<div id="chart"><canvas id="cv"></canvas><div class="row" id="tfs"></div><div id="orders"></div><div id="msg" role="status">연결하는 중이에요.</div></div>
+<div class="seg" id="how"><button data-m="tick">틱</button><button data-m="chase">체이스</button><button data-m="market">시장가</button></div>
+<div class="go" id="L"></div>
+<div class="go s" id="S"></div>
+<div class="row foot"><button id="last">마지막 취소</button><button id="all">모두 취소</button></div>
+
+<dialog id="c"><p id="ct"></p><div class="row"><button id="cn">아니요</button><button id="cy" class="y">네, 할게요</button></div></dialog>
+<dialog id="e"><p id="et"></p><input id="ei"><div class="row"><button id="en">닫기</button><button id="ey">저장</button></div></dialog>
+<dialog id="k"><p>바이낸스 연결</p><p class="hint2" id="kh"></p>
+<div class="seg" style="grid-template-columns:1fr 1fr;background:var(--bg)"><button data-k="demo">연습</button><button data-k="real">실전</button></div>
+<label class="lab" for="k1">API 키</label><input id="k1" autocomplete="off" autocapitalize="off" spellcheck="false">
+<label class="lab" for="k2">시크릿 키</label><input id="k2" type="password" autocomplete="off">
+<p class="hint2 dn" id="ke" style="margin:0 0 10px"></p>
+<div class="row"><button id="kn">닫기</button><button id="ky">연결하기</button></div></dialog>
+
+<script>
+'use strict';
+const {Api,Desk,Oops}=(()=>{
+const PLAN=[1,1,2,2,2,2],TOTAL=10,TAG="qk",CHASE_MS=60000,CHASE_PCT=0.3;
+const METHODS={tick:"틱",chase:"체이스",market:"시장가"};
+const MSG={
+"-1003":"바이낸스 요청이 너무 많아요. 1분 뒤에 다시 해주세요.",
+"-1021":"폰 시간이 안 맞아요. 설정에서 날짜와 시간 자동 설정을 켜주세요.",
+"-1022":"시크릿 키가 틀렸어요. 키를 다시 넣어주세요.",
+"-2014":"API 키 모양이 틀렸어요. 키를 다시 넣어주세요.",
+"-2015":"API 키, 선물 권한, IP 제한 중 하나가 안 맞아요. 집 와이파이인지, 집 IP가 바뀌었는지 확인해주세요.",
+"-2019":"증거금이 부족해요.",
+"-2022":"정리할 물량이 없거나 이미 정리 주문이 걸려 있어요.",
+"-2027":"지금 레버리지로 들 수 있는 최대 물량을 넘어요.",
+"-4164":"주문 금액이 바이낸스 최소 금액보다 작아요.",
+"-5022":"가격이 순간 움직여서 지정가가 취소됐어요. 다시 눌러주세요."};
+class Oops extends Error{constructor(m,code){super(m);this.code=code}}
+class Unknown extends Error{}
+
+// ── 숫자 ──
+const decs=s=>{s=String(s);return s.includes(".")?s.replace(/0+$/,"").split(".")[1].length:0};
+const fit=(v,size,down)=>{const n=v/+size;return ((down?Math.floor(n+1e-7):Math.round(n))*+size).toFixed(decs(size))};
+const tidy=s=>String(s).includes(".")?String(s).replace(/\.?0+$/,""):String(s);
+const cute=u=>tidy((+u).toFixed(1));
+const usd=v=>{v=Math.abs(v);const [a,b]=v.toFixed(v>=100?0:2).split(".");return "$"+a.replace(/\B(?=(\d{3})+$)/g,",")+(b?"."+b:"")};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const day=()=>new Date(Date.now()+324e5).toISOString().slice(0,10);
+const newId=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>b.toString(16).padStart(2,"0")).join("");
+
+// ── 바이낸스 통신: 시세는 일반 요청, 내 계좌와 주문은 서명한 웹소켓 ──
+const NET={real:["https://fapi.binance.com","wss://ws-fapi.binance.com/ws-fapi/v1"],demo:["https://demo-fapi.binance.com","wss://testnet.binancefuture.com/ws-fapi/v1"]};
+class Api{
+  constructor(mode,key,secret){[this.rest,this.url]=NET[mode];this.key=key;this.secret=secret;this.off=0;this.wait=new Map();this.n=0;this.ws=null}
+  async pub(path,q={}){
+    const u=new URLSearchParams(q).toString();
+    for(let turn=0;;turn++){
+      const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
+      try{const r=await fetch(this.rest+path+(u?"?"+u:""),{signal:c.signal,cache:"no-store"}),j=await r.json();if(!r.ok){if(r.status===418||r.status===429)throw new Oops(MSG["-1003"],-1003);throw new Oops("시세를 못 받았어요 ("+(j.code||r.status)+")",j.code)}return j}
+      catch(e){if(e instanceof Oops)throw e;if(turn)throw new Oops("바이낸스에 연결이 안 돼요. 인터넷을 확인해주세요.")}
+      finally{clearTimeout(t)}
+    }
+  }
+  open(){
+    if(this.ws)return this.ws;
+    return this.ws=new Promise((ok,no)=>{
+      const w=new WebSocket(this.url);let up=false;
+      const end=()=>{clearTimeout(t);if(this.sock===w||!up){this.ws=null;this.sock=null}
+        for(const [id,p] of this.wait)if(p.w===w){this.wait.delete(id);p.no(new Unknown("연결 끊김"))}
+        no(new Oops("바이낸스 주문 서버에 연결이 안 돼요. 인터넷을 확인해주세요."))};
+      const t=setTimeout(()=>{w.close();end()},7000);
+      w.onopen=()=>{up=true;clearTimeout(t);this.sock=w;ok(w)};w.onclose=end;
+      w.onmessage=e=>{let j;try{j=JSON.parse(e.data)}catch(x){return}const p=this.wait.get(j.id);if(p){this.wait.delete(j.id);p.ok(j)}};
+    });
+  }
+  drop(){const w=this.sock;this.ws=null;this.sock=null;if(w){for(const [id,p] of this.wait)if(p.w===w){this.wait.delete(id);p.no(new Unknown("연결 끊김"))}w.onclose=null;w.close()}}
+  async sync(){const a=Date.now(),j=await this.pub("/fapi/v1/time");this.off=Math.round(j.serverTime-(a+Date.now())/2)}
+  async call(method,p={}){
+    const read=method==="order.status"||/^(v2\/)?account\./.test(method);
+    for(let turn=0;;turn++){
+      const q={...p,apiKey:this.key,recvWindow:5000},w=await this.open();q.timestamp=Date.now()+this.off;
+      const m=Object.keys(q).sort().map(k=>k+"="+q[k]).join("&"),sig=await crypto.subtle.sign("HMAC",this.secret,new TextEncoder().encode(m));
+      q.signature=Array.from(new Uint8Array(sig),b=>b.toString(16).padStart(2,"0")).join("");
+      let j;
+      try{j=await new Promise((ok,no)=>{
+        const id="q"+(++this.n);if(w.readyState!==1)return no(new Oops("연결이 끊겨서 주문을 안 보냈어요. 다시 눌러주세요.","closed"));
+        const t=setTimeout(()=>{if(this.wait.delete(id))no(new Unknown("답 없음"));if(this.sock===w)this.drop()},7000);
+        this.wait.set(id,{w,ok:v=>{clearTimeout(t);ok(v)},no:e=>{clearTimeout(t);no(e)}});w.send(JSON.stringify({id,method,params:q}))})}
+      catch(e){if(e.code==="closed"&&turn===0){if(this.sock===w)this.drop();continue}if(!read||e instanceof Oops)throw e;if(turn===0)continue;throw new Oops("바이낸스 답이 없어요. 인터넷을 확인해주세요.")} // 읽기만 다시 시도. 보낸 주문은 절대 자동으로 다시 안 보냄
+      if(j.status===200)return j.result;
+      let code=j.error&&j.error.code;const text=String(j.error&&j.error.msg||"");
+      if(code===-1021&&turn===0){await this.sync();continue}
+      if(!read&&(code===-1007||j.status>=500&&/unknown|timeout/i.test(text)))throw new Unknown(text);
+      if(j.status===418||j.status===429)code=-1003;
+      throw new Oops(MSG[code]||"바이낸스가 거절했어요 ("+(code||j.status)+" "+text.slice(0,120)+")",code);
+    }
+  }
+}
+
+// ── 주문 계산과 실행 ──
+class Desk{
+  constructor(api,mode,load,store){
+    this.api=api;this.mode=mode;this.store=store;
+    this.d={sym:"BTCUSDT",method:"tick",fixed:0,day:"",seed:0,list:["BTC","ETH","ZEC","HYPE","SOL"],rules:{},rulesAt:0,recent:{},ask:null,open:[],chases:{},tf:"15m",...load()};
+    this.slow={};this.fast={};this.done={};this.chases=this.d.chases;this.note="";
+  }
+  save(){this.store(this.d)}
+  async rule(sym,refresh){
+    const old=Date.now()-this.d.rulesAt>864e5;
+    if(!this.d.rules[sym]||refresh&&old){
+      const j=await this.api.pub("/fapi/v1/exchangeInfo"),want=new Set([...this.d.list.map(x=>x+"USDT"),this.d.sym,sym]),out={};
+      for(const s of j.symbols){
+        if(!want.has(s.symbol)||s.status!=="TRADING"||s.quoteAsset!=="USDT")continue;
+        const f={};s.filters.forEach(x=>f[x.filterType]=x);const l=f.LOT_SIZE,m=f.MARKET_LOT_SIZE||l;
+        out[s.symbol]={tick:f.PRICE_FILTER.tickSize,step:l.stepSize,min:+l.minQty,mstep:+m.stepSize?m.stepSize:l.stepSize,mmax:+m.maxQty,notional:+(f.MIN_NOTIONAL?f.MIN_NOTIONAL.notional:5)};
+      }
+      this.d.rules=out;this.d.rulesAt=Date.now();this.save();
+    }
+    if(!this.d.rules[sym])throw new Oops("바이낸스 선물에 없는 종목이에요: "+sym.replace("USDT",""));
+    return this.d.rules[sym];
+  }
+  async cached(k,ms,fn){const v=this.slow[k];if(v&&Date.now()-v[0]<ms)return v[1];const r=await fn();this.slow[k]=[Date.now(),r];return r}
+  wallet(){return this.cached("wallet",10000,async()=>{const b=(await this.api.call("v2/account.balance")).find(x=>x.asset==="USDT");return b?+b.balance:0})}
+  seed(w){ // 하루에 한 번 지갑 잔고로 정하고 그날은 그대로(다음 날 복리)
+    if(this.d.fixed>0)return Math.min(this.d.fixed,w);
+    if(this.d.day!==day()||!(this.d.seed>0)){this.d.day=day();this.d.seed=w;this.save()}
+    return this.d.seed;
+  }
+  async look(sym,fresh){
+    const v=this.fast[sym];if(v&&!fresh&&Date.now()-v[0]<900)return v[1];
+    await this.rule(sym);
+    const mine=this.d.open.filter(o=>o.sym===sym);
+    const [book,pos,w,...st]=await Promise.all([this.api.pub("/fapi/v1/ticker/bookTicker",{symbol:sym}),this.api.call("account.position",{symbol:sym}),this.wallet(),
+      ...mine.map(o=>this.api.call("order.status",{symbol:sym,origClientOrderId:o.cid}).catch(e=>{if(e.code===-2013)return {status:Date.now()-o.at>60000?"GONE":"?"};throw e}))]);
+    const dead=new Set(mine.filter((o,i)=>!["NEW","PARTIALLY_FILLED","?"].includes(st[i].status)).map(o=>o.cid)),ords=st.filter(o=>o.status==="NEW"||o.status==="PARTIALLY_FILLED");
+    if(dead.size){this.d.open=this.d.open.filter(o=>!dead.has(o.cid));this.save()}
+    const me=pos.filter(p=>p.symbol===sym);if(!me.length)throw new Oops("바이낸스에서 레버리지를 못 읽었어요. 잠시 뒤 다시 해볼게요.");
+    const hedge=me.some(p=>p.positionSide!=="BOTH"),lev=+me[0].leverage,mt=/^cross/i.test(me[0].marginType)?"교차":"격리";
+    if(!(lev>0))throw new Oops("바이낸스에서 레버리지를 못 읽었어요.");
+    const seed=this.seed(w),unit=seed/TOTAL,u=x=>unit>0?x/lev/unit:0,s={sym,bid:+book.bidPrice,ask:+book.askPrice,lev,margin:mt,hedge,seed,unit,pos:{},orders:[]};
+    for(const p of me){const a=+p.positionAmt;if(!a)continue;const side=p.positionSide==="LONG"||p.positionSide==="BOTH"&&a>0?"long":"short",qty=Math.abs(a);
+      s.pos[side]={qty,entry:+p.entryPrice,pnl:+p.unRealizedProfit,liq:+(p.liquidationPrice||0),units:u(qty*+p.entryPrice)}}
+    for(const o of ords){if(o.type!=="LIMIT")continue;const buy=o.side==="BUY",ps=o.positionSide||"BOTH",one=ps==="BOTH";
+      let side=one?(buy?"long":"short"):ps.toLowerCase();const cut=one?!!o.reduceOnly:(side==="long")!==buy;if(one&&cut)side=buy?"short":"long";
+      s.orders.push({cid:o.clientOrderId,mine:o.clientOrderId.startsWith(TAG),side,cut,price:+o.price,time:o.time||0,units:u((o.origQty-o.executedQty)*o.price)})}
+    this.fast[sym]=[Date.now(),s];return s;
+  }
+  size(s,r,n,method,side){
+    const price=(side==="long")!==(method==="market")?s.bid:s.ask;if(!(price>0))throw new Oops("지금 호가가 없어요. 잠시 뒤에 다시 해주세요.");
+    const q=fit(s.unit*n*s.lev/price,method==="market"?r.mstep:r.step);return [q,q*price];
+  }
+  async view(sym){
+    await this.rule(sym,true);await this.chaseStep();
+    const s=await this.look(sym),r=await this.rule(sym),p=v=>fit(v,r.tick);
+    return {mode:this.mode,sym,method:this.d.method,bid:p(s.bid),tick:r.tick,lev:s.lev,margin:s.margin,seed:s.seed,unit:s.unit,fixed:this.d.fixed>0,note:this.note,plan:PLAN,list:this.d.list,tf:this.d.tf,chasing:Object.keys(this.chases).length>0,
+      buy:[1,2,3].map(n=>{const [q,v]=this.size(s,r,n,"tick","long");return {n,usd:v,ok:+q>=r.min&&v>=r.notional}}),
+      pos:["long","short"].filter(k=>s.pos[k]).map(k=>({side:k,units:s.pos[k].units,pnl:s.pos[k].pnl,entry:p(s.pos[k].entry),liq:p(s.pos[k].liq)})),
+      orders:s.orders.map(o=>({side:o.side,cut:o.cut,units:o.units,mine:o.mine,price:p(o.price),chase:!!this.chases[o.cid]}))};
+  }
+  async place(sym,side,cut,qty,method,hedge){
+    const cid=TAG+newId(),p={symbol:sym,side:(side==="long")!==cut?"BUY":"SELL",quantity:qty,newClientOrderId:cid,newOrderRespType:"RESULT"};
+    if(hedge)p.positionSide=side.toUpperCase();else if(cut)p.reduceOnly="true";
+    if(method==="market")p.type="MARKET";else Object.assign(p,{type:"LIMIT",timeInForce:"GTX",priceMatch:"QUEUE"});
+    let o=null;const forget=()=>{this.d.open=this.d.open.filter(x=>x.cid!==cid);this.save()};
+    this.d.open.push({cid,sym,at:Date.now()});this.save(); // 보내기 전에 적어둬서 앱이 꺼져도 잃어버리지 않음
+    try{o=await this.api.call("order.place",p)}
+    catch(e){
+      if(!(e instanceof Unknown)){forget();throw e}
+      for(const w of [300,700,1500,2500]){await sleep(w);try{o=await this.api.call("order.status",{symbol:sym,origClientOrderId:cid});break}catch(x){}}
+      if(!o)throw new Oops("주문이 들어갔는지 확인이 안 돼요. 다시 누르지 말고 바이낸스 앱에서 먼저 확인해주세요.");
+    }finally{delete this.fast[sym];delete this.slow.wallet}
+    if(!["NEW","PARTIALLY_FILLED"].includes(o.status))forget();
+    if(["EXPIRED","CANCELED","REJECTED"].includes(o.status)&&!+o.executedQty)throw new Oops(MSG["-5022"]);
+    if(method==="chase"&&o.status!=="FILLED")this.chases[cid]={sym,bs:p.side,qty,start:+o.price,price:+o.price,end:Date.now()+CHASE_MS,at:Date.now(),fails:0},this.save();
+    return o;
+  }
+  async chaseStep(){ // 화면이 켜져 있는 동안 1초마다 맨 앞 호가로 옮김
+    for(const [cid,c] of Object.entries(this.chases)){
+      if(Date.now()-c.at<900)continue;c.at=Date.now();const id={symbol:c.sym,origClientOrderId:cid};let why="";
+      try{
+        const o=await this.api.call("order.status",id);
+        if(!["NEW","PARTIALLY_FILLED"].includes(o.status)){this.note=o.status==="FILLED"?"체이스 체결됐어요.":"체이스 주문이 취소됐어요. 체결된 물량을 확인해주세요.";delete this.chases[cid];this.save();delete this.fast[c.sym];continue}
+        const b=await this.api.pub("/fapi/v1/ticker/bookTicker",{symbol:c.sym}),best=+(c.bs==="BUY"?b.bidPrice:b.askPrice);
+        if(Date.now()>c.end)why="60초가 지나";
+        else if(Math.abs(best-c.start)/c.start*100>CHASE_PCT)why="가격이 0.3% 넘게 움직여";
+        else if(best!==c.price){c.price=+(await this.api.call("order.modify",{...id,side:c.bs,quantity:c.qty,priceMatch:"QUEUE"})).price;delete this.fast[c.sym]}
+        c.fails=0;
+      }catch(e){if(++c.fails>=5)why="연결이 불안정해"}
+      if(!why)continue;
+      delete this.chases[cid];this.save();delete this.fast[c.sym];
+      try{await this.api.call("order.cancel",id);this.note=why+" 체이스를 멈추고 남은 주문을 취소했어요."}
+      catch(e){this.note=why+" 체이스를 멈췄어요. 남은 주문이 있는지 확인해주세요."}
+    }
+  }
+  async cancel(sym,last){
+    let m=(await this.look(sym,true)).orders.filter(o=>o.mine).sort((a,b)=>a.time-b.time),n=0;if(last)m=m.slice(-1);
+    for(const o of m){
+      try{await this.api.call("order.cancel",{symbol:sym,origClientOrderId:o.cid});n++}
+      catch(e){if(e instanceof Unknown)throw new Oops("취소됐는지 확인이 안 돼요. 바이낸스 앱에서 확인해주세요.");if(e.code!==-2011)throw e} // -2011: 그사이 이미 체결되거나 취소됨
+      delete this.chases[o.cid];
+    }
+    this.save();delete this.fast[sym];return n;
+  }
+  async act(a,rid,sure){
+    if(rid&&this.done[rid])return this.done[rid];
+    const key=JSON.stringify([a.do,a.sym,a.side,a.n,a.method]),now=Date.now();
+    for(const k in this.d.recent)if(now-this.d.recent[k]>1500)delete this.d.recent[k];
+    if(!sure&&this.d.recent[key])throw new Oops("방금 누른 주문이에요. 두 번 들어가지 않게 막았어요.");
+    const r=await this.run(a,sure);
+    if(!r.ask){this.d.recent[key]=Date.now();this.save()}
+    if(rid)this.done[rid]=r;return r;
+  }
+  ask(a,text){const pid=newId();this.d.ask={pid,a,at:Date.now()};this.save();return {ask:text,pid}}
+  async yes(pid){
+    const v=this.d.ask;this.d.ask=null;this.save(); // 확인은 한 번만 쓸 수 있음
+    if(!v||pid&&v.pid!==pid||Date.now()-v.at>20000)throw new Oops("확인 시간이 지났어요. 다시 눌러주세요.");
+    return this.act(v.a,null,true);
+  }
+  async run(a,sure){
+    const sym=a.sym,name=sym.replace("USDT",""),r=await this.rule(sym);
+    if(a.do==="last"||a.do==="all"){const n=await this.cancel(sym,a.do==="last");return {ok:n?name+" 대기 주문 "+n+"개를 취소했어요.":"취소할 주문이 없어요."}}
+    const side=a.side;if(side!=="long"&&side!=="short")throw new Oops("롱이나 숏을 골라주세요.");
+    const ko=side==="long"?"롱":"숏",other=side==="long"?"short":"long",s=await this.look(sym,true);let p=s.pos[side];
+    if(a.do==="close"){
+      if(!p)throw new Oops("정리할 "+ko+" 포지션이 없어요.");
+      if(!sure)return this.ask(a,name+" "+ko+" "+cute(p.units)+"개를 시장가로 전량 정리할까요? 지금 손익 "+(p.pnl>=0?"+":"-")+usd(p.pnl));
+      await this.cancel(sym); // 정리한 뒤 남은 주문이 다시 체결되지 않게
+      p=(await this.look(sym,true)).pos[side];let left=p?p.qty:0;
+      while(left>+r.mstep/2){const q=fit(Math.min(left,r.mmax),r.mstep);await this.place(sym,side,true,q,"market",s.hedge);left-=+q}
+      return {ok:name+" "+ko+" 전량 정리했어요."};
+    }
+    const method=a.method,mk=method==="market";if(!METHODS[method])throw new Oops("주문 방법을 골라주세요.");
+    let q,text,cut=false;
+    if(a.do==="half"){
+      if(!p)throw new Oops("덜어낼 "+ko+" 포지션이 없어요.");
+      if(s.orders.some(o=>o.cut&&o.side===side))throw new Oops("덜어내는 주문이 이미 걸려 있어요. 취소하고 다시 눌러주세요.");
+      q=fit(p.qty/2,mk?r.mstep:r.step,true);if(+q<r.min||!+q)throw new Oops("물량이 작아서 반으로 못 나눠요. 전량 정리를 써주세요.");
+      text=name+" "+ko+" 반("+cute(p.units/2)+"개)";cut=true;
+    }else if(a.do==="in"){
+      const n=a.n;if(![1,2,3].includes(n))throw new Oops("1개, 2개, 3개만 넣을 수 있어요.");
+      if(!(s.seed>0))throw new Oops("선물 지갑에 USDT가 없어요.");
+      if(!s.hedge&&s.pos[other])throw new Oops("반대 포지션을 들고 있어요. 먼저 정리한 뒤에 눌러주세요.");
+      let v;[q,v]=this.size(s,r,n,method,side);
+      if(+q<r.min||v<r.notional)throw new Oops(n+"개가 "+usd(s.unit*n*s.lev)+"라 최소 주문 금액 "+usd(r.notional)+"보다 작아요.");
+      const have=(p?p.units:0)+s.orders.filter(o=>o.side===side&&!o.cut).reduce((t,o)=>t+o.units,0);
+      if(have+n>TOTAL+.5)throw new Oops("지금 "+cute(have)+"개라서 "+n+"개를 더 넣으면 10개를 넘어요.");
+      text=name+" "+ko+" "+n+"개("+usd(v)+")";
+    }else throw new Oops("모르는 버튼이에요.");
+    if(mk&&!sure)return this.ask(a,text+", 시장가로 바로 "+(cut?"덜어낼":"들어갈")+"까요?");
+    const o=await this.place(sym,side,cut,q,method,s.hedge),pr=+o.avgPrice||+o.price,at=pr?tidy(fit(pr,r.tick)):"됐어요.";
+    return {ok:mk?text+" 시장가 체결 "+at:text+" "+at+"에 "+(method==="chase"?"걸고 따라가는 중이에요.":"걸었어요.")};
+  }
+  // ── 화면에서 온 요청 ──
+  async handle(path,j){
+    try{
+      if(path==="state")return await this.view(j.sym||this.d.sym);
+      if(path==="act")return await this.act(j,j.rid);
+      if(path==="confirm")return await this.yes(String(j.pid));
+      if(path==="set"){
+        if(j.sym){
+          const n=j.sym.replace("USDT","");await this.rule(j.sym);this.d.sym=j.sym;if(!this.d.list.includes(n))this.d.list.push(n);
+        }
+        if(j.tf)this.d.tf=j.tf;
+        if(METHODS[j.method])this.d.method=j.method;
+        if("seed" in j){const v=Number(j.seed||0);if(!(v>=0&&isFinite(v)))throw new Oops("시드는 숫자로 적어주세요.");this.d.fixed=v;this.d.day="";delete this.slow.wallet}
+        this.fast={};this.save();return {ok:""};
+      }
+      return {err:"잘못된 요청이에요."};
+    }catch(e){return {err:explain(e)}}
+  }
+}
+const explain=e=>e instanceof Oops?e.message:e instanceof Unknown?"확인이 안 돼요. 바이낸스 앱을 확인해주세요.":"프로그램 오류예요. 바이낸스 앱에서 주문을 확인해주세요. ("+String(e&&e.message||e).slice(0,100)+")";
+
+return {Api,Desk,Oops}})();
+// ── 화면 ──
+const $=q=>document.getElementById(q),_=0;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const usd=(v,d)=>'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:d??(Math.abs(v)<100?2:0),maximumFractionDigits:d??(Math.abs(v)<100?2:0)});
+const pr=(v,tick)=>{const d=(String(+tick<1e-6?(+tick).toFixed(10):tick).replace(/0+$/,'').split('.')[1]||'').length;return (+v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
+const cute=u=>{const r=Math.round(u*10)/10;return Number.isInteger(r)?String(r):r.toFixed(1)};
+let S=null,busy=false,sym='',seq=0,noteSeen=null,timer=0;
+let list=['BTC','ETH','ZEC','HYPE','SOL'];
+const api=(path,body={})=>desk?desk.handle(path,body):Promise.resolve({err:'먼저 바이낸스를 연결해주세요.'});
+let hush=0;const say=(t,bad)=>{clearTimeout(hush);$('msg').textContent=t;$('msg').className=bad?'dn':'';if(t&&!bad)hush=setTimeout(()=>$('msg').textContent='',6000)};
+function lock(){document.querySelectorAll('.go button,.cut button,.foot button').forEach(b=>b.disabled=busy||!S||b.dataset.no==='1')}
+function chips(){
+  $('syms').replaceChildren(...list.map(n=>{const b=el('button','',n);b.setAttribute('aria-pressed',n+'USDT'===sym);b.onclick=()=>choose(n);return b}),
+    Object.assign(el('button','','+'),{onclick:()=>edit('추가할 종목 이름 (예: NVDA)','',async v=>{const n=v.toUpperCase().replace(/USDT$/,'').trim();if(n)await choose(n)})}));
+}
+async function choose(n){
+  const r=await api('set',{sym:n+'USDT'});if(r.err){say(r.err,1);return false}
+  sym=n+'USDT';S=null;seq++;$('px').textContent='–';$('pos').replaceChildren();$('orders').textContent='';K=[];off=0;paint();lock();chips();say('');candles();await load();return true;
+}
+function next(u){let a=0;for(const w of S.plan){a+=w;if(u<a-.5)return w}return 0}
+function posCard(p){
+  const c=el('div','card '+p.side),t=el('div','row pt'),ko=p.side==='long'?'롱':'숏';
+  t.append(el('span',p.side==='long'?'up':'dn',ko+' '+cute(p.units)+'개'),el('span',p.pnl>=0?'up':'dn',(p.pnl>=0?'+':'-')+usd(p.pnl,2)));
+  const b=el('div','bar');let a=0;S.plan.forEach(w=>{const s=el('span'),i=el('i');s.style.flex=w;i.style.width=Math.max(0,Math.min(1,(p.units-a)/w))*100+'%';a+=w;s.append(i);b.append(s)});
+  const n=next(p.units),k=el('div','row cut'),h=el('button','','반 덜기'),x=el('button','x','전량 정리');
+  h.onclick=()=>act({do:'half',side:p.side,method:S.method});x.onclick=()=>act({do:'close',side:p.side});k.append(h,x);
+  const m=el('div','row mid');m.append(b,el('span','next',n?'다음 '+n+'개':'10개 다 탐'));
+  c.append(t,el('div','meta','평단 '+pr(p.entry,S.tick)+(+p.liq>0?' · 청산가 '+pr(p.liq,S.tick):'')),m,k);return c;
+}
+function draw(){
+  $('mode').textContent=S.mode==='real'?'실전':'연습';$('mode').className=S.mode;
+  $('px').textContent=pr(S.bid,S.tick);
+  const sd=$('seed');sd.replaceChildren(el('b','','1개 '+usd(S.unit)),el('br'),'시드 '+usd(S.seed)+' · '+S.margin+' '+S.lev+'배');
+  if(S.pos.length)$('pos').replaceChildren(...S.pos.map(posCard));
+  else{const c=el('div','card');c.append(el('div','pt','포지션 없음'),el('div','meta','1·1·2·2·2·2 중 첫 1개부터'));$('pos').replaceChildren(c)}
+  document.querySelectorAll('#how button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.method));
+  for(const [id,side,ko] of [['L','long','롱'],['S','short','숏']]){
+    const p=S.pos.find(x=>x.side===side),n=p?next(p.units):0;
+    $(id).replaceChildren(...S.buy.map(o=>{const b=el('button',o.n===n?'hint':'',ko+' '+o.n+'개');b.append(el('small','',o.ok?usd(o.usd):'금액 부족'));if(!o.ok)b.dataset.no='1';b.onclick=()=>act({do:'in',side,n:o.n,method:S.method});return b}));
+  }
+  $('orders').replaceChildren(...S.orders.map(o=>el('div','',(o.chase?'따라가는 중 ':'대기 ')+(o.side==='long'?'롱 ':'숏 ')+(o.cut?'덜기 ':'')+cute(o.units)+'개 · '+pr(o.price,S.tick)+(o.mine?'':' (바이낸스에서 건 주문)'))));
+  if(noteSeen!==null&&S.note&&S.note!==noteSeen)say(S.note);noteSeen=S.note;tfs();paint();lock();
+}
+async function load(){
+  const q=++seq,r=await api('state',{sym});if(q!==seq)return;
+  if(r.err){S=null;lock();say(r.err,1);return}
+  const first=!S;S=r;if(sym!==r.sym||r.list.length!==list.length){sym=r.sym;list=r.list;chips();candles()}else if(Date.now()-kAt>(K.length?15000:4000))candles();if(first&&!busy&&$('msg').className==='dn'||$('msg').textContent==='연결하는 중이에요.')say('');draw();
+}
+function loop(){clearTimeout(timer);if(document.hidden||!desk)return;(busy?Promise.resolve():load()).finally(()=>{clearTimeout(timer);timer=setTimeout(loop,S&&S.chasing?1000:2000)})}
+let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){away=Date.now();clearTimeout(timer)}else{if(desk&&!busy&&Date.now()-away>5000)desk.api.drop();loop()}});
+const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>b.toString(16).padStart(2,'0')).join('');
+async function act(a){
+  if(busy||!S)return;busy=true;lock();say('보내는 중이에요.');
+  let r=await api('act',{...a,sym,rid:rid()});
+  if(r.ask){say('');r=await ask(r.ask)?(say('보내는 중이에요.'),await api('confirm',{pid:r.pid})):{ok:'주문 안 넣었어요.'}}
+  say(r.err||r.ok,!!r.err);seq++;busy=false;const t=$('msg').textContent,c=$('msg').className;await load();if(S){$('msg').textContent=t;$('msg').className=c}lock();
+}
+function ask(t){return new Promise(f=>{$('ct').textContent=t;const d=$('c');let y=false;$('cy').onclick=()=>{y=true;d.close()};$('cn').onclick=()=>d.close();d.onclose=()=>f(y);d.showModal();$('cn').focus()})}
+function edit(t,v,ok){$('et').textContent=t;$('ei').value=v;$('ey').onclick=()=>{$('e').close();ok($('ei').value.trim())};$('en').onclick=()=>$('e').close();$('e').showModal()}
+document.querySelectorAll('#how button').forEach(b=>b.onclick=async()=>{if(busy||!S)return;busy=true;lock();const r=await api('set',{method:b.dataset.m});seq++;busy=false;if(r.err)say(r.err,1);else S.method=b.dataset.m;draw()});
+$('last').onclick=()=>act({do:'last'});$('all').onclick=()=>act({do:'all'});
+$('seed').onclick=()=>edit('시드를 직접 정할까요? 비워두면 지금 지갑 잔고로 다시 계산해요.',S&&S.fixed?String(S.seed):'',async v=>{const r=await api('set',{seed:v.replace(/[$,\s]/g,'')});say(r.err||'시드를 다시 계산했어요.',!!r.err);await load()});
+
+// ── 차트 ──
+let K=[],kAt=0,kq=0,shown=60,off=0;const TF=[['1m','1분'],['5m','5분'],['15m','15분'],['1h','1시간'],['4h','4시간']];
+async function candles(){
+  if(!desk||!sym)return;kAt=Date.now();const q=++kq,s=sym,tf=desk.d.tf;
+  try{const r=await desk.api.pub('/fapi/v1/klines',{symbol:s,interval:tf,limit:300});if(q!==kq)return;if(off&&K.length)off+=Math.max(0,r.filter(x=>x[0]>K[K.length-1][0]).length);K=r.map(x=>[x[0],+x[1],+x[2],+x[3],+x[4]]);paint()}catch{}
+}
+function tfs(){if($('tfs').dataset.v===desk.d.tf)return;$('tfs').dataset.v=desk.d.tf;$('tfs').replaceChildren(...TF.map(([v,t])=>{const b=el('button','',t);b.setAttribute('aria-pressed',v===desk.d.tf);b.onclick=async()=>{await api('set',{tf:v});K=[];off=0;tfs();paint();candles()};return b}))}
+let raf=0;function paint(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;chart()})}
+function chart(){
+  const c=$('cv'),w=c.clientWidth,h=c.clientHeight,d=Math.min(3,devicePixelRatio||1);if(!w||!h)return;
+  if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+  const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);if(!K.length)return;
+  off=Math.max(0,Math.min(off,K.length-10));const e=K.length-Math.round(off),v=K.slice(Math.max(0,e-shown),e),R=66,W=w-R,T=S&&S.orders.length?46+18*Math.min(3,S.orders.length):40,B=h-10;
+  if(!off&&S&&+S.bid>0){const l=v[v.length-1]=v[v.length-1].slice(),b=+S.bid;l[4]=b;l[2]=Math.max(l[2],b);l[3]=Math.min(l[3],b)}
+  let hi=-1/0,lo=1/0;v.forEach(k=>{hi=Math.max(hi,k[2]);lo=Math.min(lo,k[3])});const span=(hi-lo)||hi*.001,L=[];
+  if(S){S.pos.forEach(p=>L.push([+p.entry,'평단',p.side==='long'?'#5fc795':'#e08a80']));S.orders.forEach(o=>L.push([+o.price,o.cut?'덜기':'대기','#7fae97']))}
+  L.forEach(([p])=>{if(p>hi&&p<hi+span*.6)hi=p;if(p<lo&&p>lo-span*.6)lo=p});const pad=(hi-lo||span)*.06;hi+=pad;lo-=pad;
+  const Y=p=>T+(hi-p)/(hi-lo)*(B-T),x=W/shown,bw=Math.max(1,x*.66),t=S?S.tick:'0.1';g.font='12px -apple-system,sans-serif';g.textBaseline='middle';
+  g.fillStyle='#7fae97';g.strokeStyle='#1c3b31';g.lineWidth=1;for(let i=0;i<4;i++){const y=T+(B-T)*(i+.5)/4,p=hi-(hi-lo)*(i+.5)/4;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();if(!S||Math.abs(y-(T+(hi-S.bid)/(hi-lo)*(B-T)))>18)g.fillText(pr(p,t),W+4,y,R-6)}
+  v.forEach((k,i)=>{const X=W-(v.length-i-.5)*x,up=k[4]>=k[1];g.fillStyle=g.strokeStyle=up?'#3fa67a':'#b9605a';g.beginPath();g.moveTo(X,Y(k[2]));g.lineTo(X,Y(k[3]));g.stroke();const a=Y(Math.max(k[1],k[4]));g.fillRect(X-bw/2,a,bw,Math.max(1,Y(Math.min(k[1],k[4]))-a))});
+  const line=(p,n,col,dash)=>{const y=Y(p);if(y<T-8||y>B+8)return;g.strokeStyle=col;g.setLineDash(dash);g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();g.setLineDash([]);if(n){g.fillStyle='#122b24';const q=g.measureText(n).width+8;g.fillRect(4,y-9,q,18);g.fillStyle=col;g.fillText(n,8,y)}};
+  L.forEach(([p,n,c])=>line(p,n,c,n==='평단'?[]:[4,4]));
+  if(S){line(+S.bid,'','#b9d8c6',[2,4]);const y=Y(+S.bid);if(y>T-8&&y<B+8){g.fillStyle='#214539';g.fillRect(W,y-10,R,20);g.fillStyle='#d3efdf';g.fillText(pr(S.bid,t),W+4,y,R-6)}}
+}
+{const P=new Map(),c=$('cv');let gap=0;
+ c.onpointerdown=e=>{P.set(e.pointerId,e.clientX);try{c.setPointerCapture(e.pointerId)}catch{}gap=0};c.onpointerup=c.onpointercancel=e=>{P.delete(e.pointerId);gap=0;if(off<1){off=0;paint()}};
+ c.onpointermove=e=>{if(!P.has(e.pointerId))return;const dx=e.clientX-P.get(e.pointerId);P.set(e.pointerId,e.clientX);
+  if(P.size===1)off=Math.max(0,off+dx/((c.clientWidth-66)/shown));else{const [a,b]=[...P.values()],n=Math.abs(a-b);if(gap>10&&n>10)shown=Math.max(15,Math.min(200,shown*gap/n));gap=n}paint()};
+ new ResizeObserver(paint).observe($('chart'))}
+
+// ── 키 보관: 시크릿은 다시 꺼내 볼 수 없는 형태로만 저장 ──
+const db=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open('quickorder',1);o.onupgradeneeded=()=>o.result.createObjectStore('k');o.onerror=()=>no(o.error);o.onsuccess=()=>{const t=o.result.transaction('k',mode),r=fn(t.objectStore('k'));t.oncomplete=()=>{o.result.close();ok(r.result)};t.onerror=t.onabort=()=>{o.result.close();no(t.error)}}});
+const DATA='quickorder.data',readData=()=>{try{return JSON.parse(localStorage.getItem(DATA))||{}}catch{return {}}},saveData=d=>{try{localStorage.setItem(DATA,JSON.stringify(d))}catch{}};
+let desk=null,km='demo';
+function start(c){if(desk)desk.api.drop();desk=new Desk(new Api(c.mode,c.key,c.secret),c.mode,readData,saveData);S=null;sym='';list=desk.d.list;$('mode').textContent=c.mode==='real'?'실전':'연습';$('mode').className=c.mode;seq++;K=[];say('연결하는 중이에요.');loop()}
+function keys(){$('ke').textContent='';$('k1').value=$('k2').value='';const home=navigator.standalone===false;
+ $('kh').textContent=home?'먼저 사파리 공유 버튼에서 홈 화면에 추가하고, 그 아이콘으로 열어서 키를 넣어주세요. 여기서 넣으면 홈 화면 앱에는 안 넘어가요.':'키는 이 폰에만 저장돼요. 출금 권한은 꺼주세요.';
+ kmode(desk?desk.mode:'demo');if(!$('k').open)$('k').showModal()}
+function kmode(m){km=m;document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===m))}
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>kmode(b.dataset.k));
+$('mode').onclick=()=>{if(!busy)keys()};$('kn').onclick=()=>$('k').close();
+$('ky').onclick=async()=>{
+  const key=$('k1').value.trim(),sec=$('k2').value.trim(),E=t=>$('ke').textContent=t,ok=/^[A-Za-z0-9]{20,}$/;if(!ok.test(key)||!ok.test(sec))return E('키가 비었거나 잘못 복사됐어요. System generated(HMAC) 키인지 확인해주세요.');
+  if(km==='real'&&!await ask('실전은 진짜 돈으로 주문이 나가요. 연결할까요?'))return;
+  $('ky').disabled=true;E('확인하는 중이에요.');
+  try{const secret=await crypto.subtle.importKey('raw',new TextEncoder().encode(sec),{name:'HMAC',hash:'SHA-256'},false,['sign']),t=new Api(km,key,secret);
+    try{await t.call('v2/account.balance')}finally{t.drop()}
+    const c={mode:km,key,secret};await db('readwrite',s=>s.put(c,'key'));if(!desk||desk.mode!==km||desk.api.key!==key)localStorage.removeItem(DATA); // 연습 시드가 실전에 섞이지 않게
+    $('k1').value=$('k2').value='';$('k').close();start(c)}
+  catch(e){E(e instanceof Oops?e.message:'연결하지 못했어요. ('+String(e&&e.message||e).slice(0,80)+')')}
+  finally{$('ky').disabled=false}
+};
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+chips();lock();
+db('readonly',s=>s.get('key')).then(c=>{if(c)start(c);else{say('');$('px').textContent='빠른주문';$('mode').textContent='연결';keys()}}).catch(()=>say('이 브라우저에서는 키를 저장할 수 없어요. 비공개 모드를 꺼주세요.',1));
+</script>
+</body>
+</html>
