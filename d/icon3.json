@@ -1,0 +1,849 @@
+{
+ "BTC": [
+  [
+   "asset",
+   "BTC",
+   "Bitcoin",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20201110/87496d50-2408-43e1-ad4c-78b47b448a6a.png",
+   [
+    200,
+    "image/png",
+    1125,
+    "public, max-age=31536000"
+   ]
+  ]
+ ],
+ "ETH": [
+  [
+   "asset",
+   "ETH",
+   "Ethereum",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20201110/3a8c9fe6-2a76-4ace-aa07-415d994de6f0.png",
+   [
+    200,
+    "image/png",
+    1100,
+    "public, max-age=31536000"
+   ]
+  ]
+ ],
+ "ZEC": [
+  [
+   "asset",
+   "ZEC",
+   "Zcash",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20201110/4d538dc7-6543-4bd0-ab9a-cfc37363cab8.png",
+   [
+    200,
+    "image/png",
+    1543,
+    "public, max-age=31536000"
+   ]
+  ]
+ ],
+ "HYPE": [
+  [
+   "asset",
+   "HYPE",
+   "Hyperliquid",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20260924/e525c247-9348-4ff3-bb85-7bf5c6e9d515.png",
+   [
+    200,
+    "image/png",
+    5870,
+    null
+   ]
+  ]
+ ],
+ "SOL": [
+  [
+   "asset",
+   "SOL",
+   "Solana",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20230404/b2f0c70f-4fb2-4472-9fe7-480ad1592421.png",
+   [
+    200,
+    "image/png",
+    404,
+    "public, max-age=31536000"
+   ]
+  ]
+ ],
+ "DOGE": [
+  [
+   "asset",
+   "DOGE",
+   "Dogecoin",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20201110/22ef2baf-b210-4882-afd9-1317bb7a3603.png",
+   [
+    200,
+    "image/png",
+    2808,
+    "public, max-age=31536000"
+   ]
+  ]
+ ],
+ "NEAR": [
+  [
+   "asset",
+   "NEAR",
+   "NEAR Protocol",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20230403/60e9f278-b213-4bca-849f-7dc425f46ad1.png",
+   [
+    200,
+    "image/png",
+    352,
+    "public, max-age=31536000"
+   ]
+  ]
+ ],
+ "ENA": [
+  [
+   "asset",
+   "ENA",
+   "Ethena",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20240329/2ec2f51d-813a-43da-8b1a-0d27b8ad744b.png",
+   [
+    200,
+    "image/png",
+    5645,
+    "public, max-age=31536000"
+   ]
+  ]
+ ],
+ "QQQ": [
+  [
+   "asset",
+   "QQQB",
+   "Invesco QQQ Trust (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20260628/35109755-aa9d-4c0b-95a9-bdbd37e7f482.png",
+   [
+    200,
+    "image/png",
+    3456,
+    "public, max-age=31536000"
+   ]
+  ],
+  [
+   "alpha",
+   "QQQon",
+   "Invesco QQQ (Ondo)",
+   "https://bin.bnbstatic.com/images/web3-data/public/token/logos/ea86a889fa294afabb701e007e7951d3.png",
+   [
+    200,
+    "image/png",
+    5409,
+    null
+   ]
+  ]
+ ],
+ "ANT": [
+  [
+   "asset",
+   "ANTB",
+   "Anthropic (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20261117/b5d05382-daa3-4fdf-9318-328229c22856.png",
+   [
+    200,
+    "image/png",
+    3927,
+    null
+   ]
+  ]
+ ],
+ "SOXL": [
+  [
+   "asset",
+   "SOXLB",
+   "Semicon Bull 3X ETF (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20260705/a123cf2e-5e04-417f-8ee7-3ccaf386bcb0.png",
+   [
+    200,
+    "image/png",
+    3554,
+    "public, max-age=31536000"
+   ]
+  ]
+ ],
+ "XAU": [],
+ "SNDK": [
+  [
+   "asset",
+   "SNDKB",
+   "SanDisk (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20260609/435b9745-9714-495c-9db9-ab15bffb0667.png",
+   [
+    200,
+    "image/png",
+    10895,
+    "public, max-age=31536000"
+   ]
+  ]
+ ],
+ "NVDA": [
+  [
+   "asset",
+   "NVDAB",
+   "NVIDIA (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20260609/1a7dd0c6-e431-4ef3-a19f-4f9b8940712e.png",
+   [
+    200,
+    "image/png",
+    10687,
+    "public, max-age=31536000"
+   ]
+  ],
+  [
+   "alpha",
+   "NVDAon",
+   "NVIDIA (Ondo)",
+   "https://bin.bnbstatic.com/images/web3-data/public/token/logos/4357ecbcd49d4dea9bca1072cb0da0f6.png",
+   [
+    200,
+    "image/png",
+    25418,
+    null
+   ]
+  ]
+ ],
+ "XAG": [],
+ "MU": [
+  [
+   "asset",
+   "MUB",
+   "Micron Technology (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20260609/3cd64427-39e0-4c46-9304-9bfe37414993.png",
+   [
+    200,
+    "image/png",
+    9919,
+    "public, max-age=31536000"
+   ]
+  ],
+  [
+   "alpha",
+   "MUon",
+   "Micron Technology (Ondo)",
+   "https://bin.bnbstatic.com/images/web3-data/public/token/logos/945F21CCD5250BFE862DFF026620EC66.png",
+   [
+    200,
+    "image/png",
+    3756,
+    null
+   ]
+  ]
+ ],
+ "KORU": [
+  [
+   "asset",
+   "KORUB",
+   "South Korea Bull 3X ETF (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20260719/fe6b8338-2594-4582-a78c-26d54b1c0e88.png",
+   [
+    200,
+    "image/png",
+    3554,
+    "public, max-age=31536000"
+   ]
+  ]
+ ],
+ "SKHYNIX": [],
+ "MSTR": [
+  [
+   "asset",
+   "MSTRB",
+   "Strategy (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20260622/98cf316a-ee4c-432b-adba-198f6814ad18.png",
+   [
+    200,
+    "image/png",
+    7033,
+    "public, max-age=31536000"
+   ]
+  ],
+  [
+   "alpha",
+   "MSTRon",
+   "MicroStrategy (Ondo)",
+   "https://bin.bnbstatic.com/images/web3-data/public/token/logos/1823A092E8375E2BAFBBB3EBBF6266A7.png",
+   [
+    200,
+    "image/png",
+    3775,
+    null
+   ]
+  ]
+ ],
+ "BZ": [],
+ "SPCX": [
+  [
+   "asset",
+   "SPCXB",
+   "SpaceX (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20260611/7e8ad4e1-b452-4eca-b533-ef150ba92e0e.png",
+   [
+    200,
+    "image/png",
+    5283,
+    "public, max-age=31536000"
+   ]
+  ]
+ ],
+ "CL": [],
+ "INTC": [
+  [
+   "asset",
+   "INTCB",
+   "Intel (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20260622/1d64fbff-07af-4b57-8cbe-7f716f66247b.png",
+   [
+    200,
+    "image/png",
+    13661,
+    "public, max-age=31536000"
+   ]
+  ],
+  [
+   "alpha",
+   "INTCon",
+   "Intel (Ondo)",
+   "https://bin.bnbstatic.com/images/web3-data/public/token/logos/922E812D0B7B93C980A5A84EF94EF840.png",
+   [
+    200,
+    "image/png",
+    4636,
+    null
+   ]
+  ]
+ ],
+ "AMD": [
+  [
+   "asset",
+   "AMDB",
+   "Advanced Micro Devices (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20260622/6b1bf5e9-09bb-4e67-a806-96b28ab3477f.png",
+   [
+    200,
+    "image/png",
+    7469,
+    "public, max-age=31536000"
+   ]
+  ],
+  [
+   "alpha",
+   "AMDon",
+   "AMD (Ondo)",
+   "https://bin.bnbstatic.com/images/web3-data/public/token/logos/19D19E5AC3A027EC54F5CA681306DF40.png",
+   [
+    200,
+    "image/png",
+    4488,
+    null
+   ]
+  ]
+ ],
+ "TSLA": [
+  [
+   "asset",
+   "TSLAB",
+   "Tesla (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20260609/140cfbca-4de9-47ac-93e8-88868f63d600.png",
+   [
+    200,
+    "image/png",
+    11334,
+    "public, max-age=31536000"
+   ]
+  ],
+  [
+   "alpha",
+   "TSLAon",
+   "Tesla (Ondo)",
+   "https://bin.bnbstatic.com/images/web3-data/public/token/logos/0801972E9B193A41F25981BCA9F31DCE.png",
+   [
+    200,
+    "image/png",
+    4823,
+    null
+   ]
+  ]
+ ],
+ "META": [
+  [
+   "asset",
+   "METAB",
+   "Meta (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20260628/5b4a4309-c178-48ca-b03f-8436ff2c793e.png",
+   [
+    200,
+    "image/png",
+    3562,
+    "public, max-age=31536000"
+   ]
+  ],
+  [
+   "alpha",
+   "METAon",
+   "Meta Platforms (Ondo)",
+   "https://bin.bnbstatic.com/images/web3-data/public/token/logos/14f042c077df4bf4952b1a8bed8e8493.png",
+   [
+    200,
+    "image/png",
+    4848,
+    null
+   ]
+  ]
+ ],
+ "GOOGL": [
+  [
+   "asset",
+   "GOOGLB",
+   "Alphabet (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20260705/60011c61-52f9-44c8-9d66-006cde36ad04.png",
+   [
+    200,
+    "image/png",
+    3270,
+    "public, max-age=31536000"
+   ]
+  ],
+  [
+   "alpha",
+   "GOOGLon",
+   "Alphabet Class A (Ondo)",
+   "https://bin.bnbstatic.com/images/web3-data/public/token/logos/a22fa1251d0e4f34b50aa5ca37efadcc.png",
+   [
+    200,
+    "image/png",
+    4690,
+    null
+   ]
+  ]
+ ],
+ "AMZN": [
+  [
+   "asset",
+   "AMZNB",
+   "Amazon (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20260727/6ba2e54d-865c-48fd-bc04-4f87d575e1c3.png",
+   [
+    200,
+    "image/png",
+    3197,
+    "public, max-age=31536000"
+   ]
+  ],
+  [
+   "alpha",
+   "AMZNon",
+   "Amazon (Ondo)",
+   "https://bin.bnbstatic.com/images/web3-data/public/token/logos/5A6A9D0CA5F6FBD3E321D63E62716E9C.png",
+   [
+    200,
+    "image/png",
+    4958,
+    null
+   ]
+  ]
+ ],
+ "ORCL": [
+  [
+   "asset",
+   "ORCLB",
+   "Oracle (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20260719/a8bbb4c9-9c5b-43eb-b24b-b28fbd917185.png",
+   [
+    200,
+    "image/png",
+    3379,
+    "public, max-age=31536000"
+   ]
+  ],
+  [
+   "alpha",
+   "ORCLon",
+   "Oracle (Ondo)",
+   "https://bin.bnbstatic.com/images/web3-data/public/token/logos/89D66133855B648AA46AB294C7C05D48.png",
+   [
+    200,
+    "image/png",
+    4732,
+    null
+   ]
+  ]
+ ],
+ "CRCL": [
+  [
+   "asset",
+   "CRCLB",
+   "Circle Internet Group (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20260609/3eb2b5b9-22ab-4951-a1dc-55ce15cd6e52.png",
+   [
+    200,
+    "image/png",
+    6594,
+    "public, max-age=31536000"
+   ]
+  ],
+  [
+   "alpha",
+   "CRCLon",
+   "Circle Internet Group (Ondo)",
+   "https://bin.bnbstatic.com/images/web3-data/public/token/logos/c6086c812ce64998982fb1cd9d76cc06.png",
+   [
+    200,
+    "image/png",
+    5091,
+    null
+   ]
+  ]
+ ],
+ "MSFT": [
+  [
+   "asset",
+   "MSFTB",
+   "Microsoft (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20260628/69665bdf-8c09-4c3e-a765-39fa18cee172.png",
+   [
+    200,
+    "image/png",
+    2238,
+    "public, max-age=31536000"
+   ]
+  ],
+  [
+   "alpha",
+   "MSFTon",
+   "Microsoft (Ondo)",
+   "https://bin.bnbstatic.com/images/web3-data/public/token/logos/E2451A2BC812A4FDD0E4A9EC3889D422.png",
+   [
+    200,
+    "image/png",
+    3347,
+    null
+   ]
+  ]
+ ],
+ "PLTR": [
+  [
+   "asset",
+   "PLTRB",
+   "Palantir (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20260628/3d96f3e2-90e7-4480-b962-237afaf71748.png",
+   [
+    200,
+    "image/png",
+    11754,
+    "public, max-age=31536000"
+   ]
+  ],
+  [
+   "alpha",
+   "PLTRon",
+   "Palantir Technologies (Ondo)",
+   "https://bin.bnbstatic.com/images/web3-data/public/token/logos/C0B67E5431057F682A9B7F47C61D2173.png",
+   [
+    200,
+    "image/png",
+    4901,
+    null
+   ]
+  ]
+ ],
+ "RKLB": [
+  [
+   "asset",
+   "RKLBB",
+   "Rocket Lab (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20260712/4f110a85-4b12-422f-bc98-48e758c89454.png",
+   [
+    200,
+    "image/png",
+    4320,
+    "public, max-age=31536000"
+   ]
+  ]
+ ],
+ "AVGO": [
+  [
+   "asset",
+   "AVGOB",
+   "Broadcom (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20260712/4db2b863-c33f-4b93-ac51-6afff33c4e84.png",
+   [
+    200,
+    "image/png",
+    3242,
+    "public, max-age=31536000"
+   ]
+  ],
+  [
+   "alpha",
+   "AVGOon",
+   "Broadcom (Ondo)",
+   "https://bin.bnbstatic.com/images/web3-data/public/token/logos/37bea78932224e6c99a796b57fb031d6.png",
+   [
+    200,
+    "image/png",
+    2727,
+    null
+   ]
+  ]
+ ],
+ "CRWV": [
+  [
+   "asset",
+   "CRWVB",
+   "CoreWeave (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20260719/bfeaaf63-9123-4578-918f-dfbc8f5e8fc8.png",
+   [
+    200,
+    "image/png",
+    3995,
+    "public, max-age=31536000"
+   ]
+  ]
+ ],
+ "NBIS": [
+  [
+   "asset",
+   "NBISB",
+   "Nebius (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20260705/7ded22a8-7feb-4494-9f06-a323c56818b3.png",
+   [
+    200,
+    "image/png",
+    2943,
+    "public, max-age=31536000"
+   ]
+  ]
+ ],
+ "MRVL": [
+  [
+   "asset",
+   "MRVLB",
+   "Marvell Technology (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20260712/d43fbf43-983e-45ed-92b7-004e9afe99b3.png",
+   [
+    200,
+    "image/png",
+    3070,
+    "public, max-age=31536000"
+   ]
+  ],
+  [
+   "alpha",
+   "MRVLon",
+   "Marvell Technology (Ondo)",
+   "https://bin.bnbstatic.com/images/web3-data/public/token/logos/B3FE793FE031951B96089FD592F6F476.png",
+   [
+    200,
+    "image/png",
+    3854,
+    null
+   ]
+  ]
+ ],
+ "near": [
+  [
+   "AGLD",
+   "Adventure Gold",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20220126/e074c75b-96a5-413f-8231-17e1d22754c8.png",
+   [
+    200,
+    "image/png",
+    2786,
+    "public, max-age=31536000"
+   ]
+  ],
+  [
+   "XAUT",
+   "Tether Gold",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20260326/95524eaf-76d3-4928-baab-1c87147e7c79.png",
+   [
+    200,
+    "image/png",
+    2095,
+    "public, max-age=31536000"
+   ]
+  ],
+  [
+   "SPCXB",
+   "SpaceX (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20260611/7e8ad4e1-b452-4eca-b533-ef150ba92e0e.png",
+   [
+    200,
+    "image/png",
+    5283,
+    "public, max-age=31536000"
+   ]
+  ],
+  [
+   "EWYB",
+   "iShares MSCI South Korea ETF (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20261118/5fd818ac-6614-4c17-891c-4e2bdefc8607.png",
+   [
+    200,
+    "image/png",
+    4135,
+    null
+   ]
+  ],
+  [
+   "SKHYB",
+   "SK Hynix (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20260705/d76160d6-bf62-4854-a2a5-c8ceacdb7666.png",
+   [
+    200,
+    "image/png",
+    3839,
+    "public, max-age=31536000"
+   ]
+  ],
+  [
+   "KORUB",
+   "South Korea Bull 3X ETF (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20260719/fe6b8338-2594-4582-a78c-26d54b1c0e88.png",
+   [
+    200,
+    "image/png",
+    3554,
+    "public, max-age=31536000"
+   ]
+  ],
+  [
+   "GSB",
+   "Goldman Sachs (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20260727/ee4476f0-87f5-4e57-a267-f954ed11dbb9.png",
+   [
+    200,
+    "image/png",
+    4502,
+    "public, max-age=31536000"
+   ]
+  ],
+  [
+   "SKDDB",
+   "GraniteShares 2x Short SK Hynix Daily ETF (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20261028/4290e3dc-7a95-4470-8fbb-ae21399d5c96.png",
+   [
+    200,
+    "image/png",
+    4306,
+    null
+   ]
+  ],
+  [
+   "SKUUB",
+   "GraniteShares 2x Long SK Hynix Daily ETF (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20261028/91613027-13f5-493a-a1a8-3aadfeb20ea8.png",
+   [
+    200,
+    "image/png",
+    4306,
+    null
+   ]
+  ],
+  [
+   "ANTB",
+   "Anthropic (bStocks)",
+   "https://bin.bnbstatic.com/image/admin_mgs_image_upload/20261117/b5d05382-daa3-4fdf-9318-328229c22856.png",
+   [
+    200,
+    "image/png",
+    3927,
+    null
+   ]
+  ],
+  [
+   "BTG",
+   "Bitcoin Gold",
+   "https://bin.bnbstatic.com/images/20191211/262ad6d4-eb36-4288-aaf0-c127bace866f.png",
+   [
+    200,
+    "image/png",
+    8372,
+    null
+   ]
+  ],
+  [
+   "KRW",
+   "Korean Won",
+   "https://bin.bnbstatic.com/images/20200610/6fe6ef35-caa5-462f-a07c-37b845d59900.png",
+   [
+    200,
+    "image/png",
+    994,
+    null
+   ]
+  ],
+  [
+   "PAXG",
+   "PAX Gold",
+   "https://bin.bnbstatic.com/images/20200825/18a638a4-aed3-4306-9e18-ad35e03d442a.png",
+   [
+    200,
+    "image/png",
+    2078,
+    null
+   ]
+  ]
+ ],
+ "near2": [
+  [
+   "USOon",
+   "United States Oil Fund (Ondo)",
+   "https://bin.bnbstatic.com/images/web3-data/public/token/logos/33F5247BF0EDBDE2ACC2C07EA25C44B3.png",
+   [
+    200,
+    "image/png",
+    2149,
+    null
+   ]
+  ],
+  [
+   "TSMon",
+   "Taiwan Semiconductor Manufacturing (Ondo)",
+   "https://bin.bnbstatic.com/images/web3-data/public/token/logos/54C776D987C804415A443F0A5C0CB60D.png",
+   [
+    200,
+    "image/png",
+    4759,
+    null
+   ]
+  ],
+  [
+   "GLDon",
+   "SPDR Gold Shares (Ondo)",
+   "https://bin.bnbstatic.com/images/web3-data/public/token/logos/48BDBEE03E18EE61BDDA9E9A3AAB5D25.png",
+   [
+    200,
+    "image/png",
+    2327,
+    null
+   ]
+  ],
+  [
+   "IAUon",
+   "iShares Gold Trust (Ondo)",
+   "https://bin.bnbstatic.com/images/web3-data/public/token/logos/790245DB7A40DCF73DE1970974C50AD5.png",
+   [
+    200,
+    "image/png",
+    4667,
+    null
+   ]
+  ],
+  [
+   "SLVon",
+   "iShares Silver Trust (Ondo)",
+   "https://bin.bnbstatic.com/images/web3-data/public/token/logos/40C214E4D68E0C3D987A5873447B5187.png",
+   [
+    200,
+    "image/png",
+    4667,
+    null
+   ]
+  ]
+ ]
+}
