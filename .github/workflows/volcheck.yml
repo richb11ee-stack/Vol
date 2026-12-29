@@ -19,30 +19,13 @@ jobs:
           S='BTC ETH ZEC HYPE SOL DOGE NEAR ENA QQQ ANT SOXL XAU SNDK NVDA XAG MU KORU SKHYNIX MSTR BZ SPCX CL INTC AMD TSLA META GOOGL AMZN ORCL CRCL MSFT PLTR RKLB AVGO CRWV NBIS MRVL'.split()
           import re
           O={}
-          J=lambda a:json.loads(get(a)[2])['data']
-          L=J('https://www.binance.com/bapi/asset/v2/public/asset/asset/get-all-asset');T=J('https://www.binance.com/bapi/defi/v1/public/wallet-direct/buw/wallet/cex/alpha/all/token/list')
-          def jobs():
-              for x in S:
-                  c=[]
-                  for y in L:
-                      n=(y.get('assetName') or '')
-                      if (y['assetCode']==x and x in S[:8]) or (x not in S[:8] and ((y.get('uq')==x) or (y['assetCode'] in (x+'B',x+'ON') and 'Stock' in n))):c.append(['asset',y['assetCode'],n,y.get('logoUrl')])
-                  for y in T:
-                      m=((y.get('stockState') is not None and y.get('rwaInfo')) or y.get('rwaInfo') or {});t=json.dumps(y)
-                      if '"ticker": "%s"'%x in t:c.append(['alpha',y.get('symbol'),y.get('name'),y.get('iconUrl')])
-                  yield x,c
-          O=dict(jobs())
-          O['near']=[[y['assetCode'],y.get('assetName'),y.get('logoUrl')] for y in L if y['assetCode'] in('PAXG','XAUT','XAU','XAG','CL','BZ','SKHYNIX','SKHY','ANTHROPIC','KAG','SLVB','GLDB','USOB') or any(k in (y.get('assetName') or '') for k in('Gold','Silver','Crude','Brent','Hynix','Anthropic','SpaceX','Korea'))]
-          O['near2']=[[y.get('symbol'),y.get('name'),y.get('iconUrl')] for y in T if any(k in (y.get('name') or '') for k in('Gold','Silver','Crude','Oil','Hynix','Anthropic','SpaceX','Korea','Semicon'))]
-          n=0
-          for x in S+['near','near2']:
-              for i,c in enumerate(O[x]):
-                  if c[-1]:
-                      q=get(c[-1]);c.append([q[0],q[1].get('Content-Type'),len(q[2]),q[1].get('Cache-Control')])
-                      if q[0]==200:open('ic/%s_%d_%s'%(x,i,re.sub(r'[^A-Za-z0-9]','',str(c[1] if len(c)>4 else c[0])))+'.'+(q[1].get('Content-Type') or 'image/png').split('/')[1].split('+')[0],'wb').write(q[2])
-          json.dump(O,open('d/icon3.json','w'),indent=1)
+          M=json.load(open('d/icon3.json'));U={x:M[x][0][3] for x in S if M[x]};U['SKHYNIX']=[c[2] for c in M['near'] if c[0]=='SKHYB'][0]
+          H['Referer']='https://richb11ee-stack.github.io/Vol/';H['Sec-Fetch-Dest']='image';H['Sec-Fetch-Mode']='no-cors';H['Sec-Fetch-Site']='cross-site'
+          import os;os.makedirs('d/ic',exist_ok=True);O={}
+          for x,l in U.items():
+              q=get(l);O[x]=[l,q[0],len(q[2]),q[1].get('Cross-Origin-Resource-Policy'),q[1].get('Last-Modified')]
+              if q[0]==200:open('d/ic/%s.png'%x,'wb').write(q[2])
+          json.dump(O,open('d/icon4.json','w'),indent=1)
           P
           python3 /tmp/g.py; ls -la ic | head -60
           git config user.name x; git config user.email x@x; git add d; git commit -qm data; git push -q origin HEAD:volcheck
-      - uses: actions/upload-artifact@v4
-        with: {name: ic, path: ic, retention-days: 1}
