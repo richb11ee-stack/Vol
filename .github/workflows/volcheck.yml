@@ -19,13 +19,10 @@ jobs:
           S='BTC ETH ZEC HYPE SOL DOGE NEAR ENA QQQ ANT SOXL XAU SNDK NVDA XAG MU KORU SKHYNIX MSTR BZ SPCX CL INTC AMD TSLA META GOOGL AMZN ORCL CRCL MSFT PLTR RKLB AVGO CRWV NBIS MRVL'.split()
           import re
           O={}
-          M=json.load(open('d/icon3.json'));U={x:M[x][0][3] for x in S if M[x]};U['SKHYNIX']=[c[2] for c in M['near'] if c[0]=='SKHYB'][0]
-          H['Referer']='https://richb11ee-stack.github.io/Vol/';H['Sec-Fetch-Dest']='image';H['Sec-Fetch-Mode']='no-cors';H['Sec-Fetch-Site']='cross-site'
-          import os;os.makedirs('d/ic',exist_ok=True);O={}
-          for x,l in U.items():
-              q=get(l);O[x]=[l,q[0],len(q[2]),q[1].get('Cross-Origin-Resource-Policy'),q[1].get('Last-Modified')]
-              if q[0]==200:open('d/ic/%s.png'%x,'wb').write(q[2])
-          json.dump(O,open('d/icon4.json','w'),indent=1)
+          l='https://bin.bnbstatic.com/image/admin_mgs_image_upload/20201110/87496d50-2408-43e1-ad4c-78b47b448a6a.png';B=dict(H);O=[]
+          for n,x in (('그냥',{}),('앱 주소',{'Referer':'https://richb11ee-stack.github.io/'}),('바이낸스 주소',{'Referer':'https://www.binance.com/'}),('다른 사이트',{'Referer':'https://example.com/'}),('그냥 다시',{})):
+              H.clear();H.update(B);H.update(x);q=get(l);O.append([n,q[0],len(q[2])])
+          json.dump(O,open('d/icon5.json','w'),ensure_ascii=False)
           P
           python3 /tmp/g.py; ls -la ic | head -60
           git config user.name x; git config user.email x@x; git add d; git commit -qm data; git push -q origin HEAD:volcheck
