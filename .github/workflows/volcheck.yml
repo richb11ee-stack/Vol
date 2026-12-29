@@ -19,17 +19,28 @@ jobs:
           S='BTC ETH ZEC HYPE SOL DOGE NEAR ENA QQQ ANT SOXL XAU SNDK NVDA XAG MU KORU SKHYNIX MSTR BZ SPCX CL INTC AMD TSLA META GOOGL AMZN ORCL CRCL MSFT PLTR RKLB AVGO CRWV NBIS MRVL'.split()
           import re
           O={}
-          import time
-          J=lambda l:json.loads(get(l)[2])['data'];X='https://www.okx.com/api/v5/'
-          I={x['instId'] for x in J(X+'public/instruments?instType=SWAP') if x['instCategory']=='3' and x['settleCcy']=='USDT'};T=[x for x in J(X+'market/tickers?instType=SWAP') if x['instId'] in I]
-          def one(x):
-              for k in range(4):
+          import re,zipfile,io,gzip
+          B='https://s3-ap-northeast-1.amazonaws.com/data.binance.vision';R='data/futures/um/daily/klines/'
+          def ls(pre):
+              o=[];m=''
+              while 1:
+                  t=get(B+'?prefix='+pre+'&marker='+m)[2].decode();k=re.findall('<Key>(.*?)</Key>',t);o+=k
+                  if '<IsTruncated>true' not in t or not k:return sorted(x for x in o if x.endswith('.zip'))
+                  m=k[-1]
+          def rows(k):
+              for _ in range(3):
                   try:
-                      c=J(X+'market/candles?instId='+x['instId']+'&bar=15m&limit=110');time.sleep(.45);return x['instId'],[x['last'],x['volCcy24h'],x['ts'],[[int(r[0]),r[1],r[2],r[3],r[4],r[7]] for r in c]]
-                  except Exception:time.sleep(1.5)
-              return x['instId'],None
-          with f.ThreadPoolExecutor(6) as e:O=dict(e.map(one,T))
-          json.dump(O,open('d/okx.json','w'))
+                      z=zipfile.ZipFile(io.BytesIO(get('https://data.binance.vision/'+k)[2]));return [l.split(',') for l in z.read(z.namelist()[0]).decode().split() if l[0].isdigit()]
+                  except Exception:pass
+              return []
+          with gzip.open('d/new5.csv.gz','wt') as o:
+              for s in 'CRML GPRO USAR CBRS CYPH'.split():
+                  for iv,n in (('1d',120),('1h',30),('15m',12),('5m',6)):
+                      ks=ls(R+s+'USDT/'+iv+'/')[-n:]
+                      with f.ThreadPoolExecutor(24) as e:r=sum(e.map(rows,ks),[])
+                      r.sort(key=lambda x:int(x[0]))
+                      for x in r:o.write(','.join([s,iv]+x[:8])+'\n')
+                      print(s,iv,len(ks),len(r),ks[0][-14:-4] if ks else '',ks[-1][-14:-4] if ks else '',flush=True)
           P
           python3 /tmp/g.py; ls -la ic | head -60
           git config user.name x; git config user.email x@x; git add d; git commit -qm data; git push -q origin HEAD:volcheck
