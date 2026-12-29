@@ -5,48 +5,35 @@ jobs:
   get:
     if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v5
       - run: |
-          mkdir -p d && cd d
-          cat > /tmp/g.py <<'P'
-          import urllib.request as u,re,io,zipfile,concurrent.futures as f,csv,json
-          B='https://s3-ap-northeast-1.amazonaws.com/data.binance.vision?delimiter=/&prefix=';D='https://data.binance.vision/'
+          mkdir -p d ic && cat > /tmp/g.py <<'P'
+          import urllib.request as u,json,concurrent.futures as f
+          H={'User-Agent':'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1'}
           def get(x):
-              for i in range(4):
-                  try:return u.urlopen(x,timeout=30).read()
-                  except Exception as e:er=e
-              raise er
-          def ls(p,tag):
-              o=[];m=''
-              while 1:
-                  t=get(B+p+'&marker='+m).decode();g=re.findall(r'<Prefix>([^<]+)</Prefix>' if tag=='P' else r'<Key>([^<]+)</Key>',t);g=[x for x in g if x!=p];o+=g
-                  if '<IsTruncated>true' not in t or not g:return o
-                  m=g[-1]
-          R='data/futures/um/daily/klines/';al=[x.split('/')[-2] for x in ls(R,'P')];open('all.txt','w').write('\n'.join(al))
-          def rows(k):
-              z=zipfile.ZipFile(io.BytesIO(get(D+k)));return [r for r in csv.reader(io.TextIOWrapper(z.open(z.namelist()[0]))) if r and r[0].isdigit()]
-          def pull(s,iv):
-              ks=[k for k in ls(R+s+'USDT/'+iv+'/','K') if k.endswith('.zip')];ks=ks[-(420 if iv=='1d' else 90 if iv=='4h' else 25 if iv=='1h' else 9 if iv=='15m' else 4):]
-              with f.ThreadPoolExecutor(24) as e:r=sum(e.map(rows,ks),[])
-              r.sort(key=lambda a:int(a[0]));csv.writer(open(f'{s}-{iv}.csv','w')).writerows(r);print(s,iv,len(ks),ks[0][-14:-4] if ks else '',ks[-1][-14:-4] if ks else '')
-          import gzip
-          al2=[x for x in al if x.endswith('USDT')]
-          def day(s):
               try:
-                  ks=[k for k in ls(R+s+'/1d/','K') if k.endswith('.zip')];n=len(ks);r=sum(map(rows,ks[-30:]),[]);return s,n,ks[-1][-14:-4],sum(float(x[7]) for x in r)/max(1,len(r)),min(float(x[7]) for x in r)
-              except Exception as e:return s,0,'',0,0
-          with f.ThreadPoolExecutor(24) as e:q=list(e.map(day,al2))
-          q.sort(key=lambda x:-x[3]);last=max(x[2] for x in q);q=[x for x in q if x[2]==last][:75]
-          json.dump(q,open('top.json','w'))
-          with gzip.open('top-15m.csv.gz','wt') as o:
-              for s,*_ in q:
-                  ks=[k for k in ls(R+s+'/15m/','K') if k.endswith('.zip')][-30:]
-                  with f.ThreadPoolExecutor(24) as e:r=sum(e.map(rows,ks),[])
-                  r.sort(key=lambda a:int(a[0]))
-                  for x in r:o.write(','.join([s,str(int(x[0])//60000),x[1],x[2],x[3],x[4],str(round(float(x[7])))])+'\n')
-          print(last,len(al2),[(x[0],x[1],round(x[3]/1e6)) for x in q])
+                  r=u.urlopen(u.Request(x,headers=H),timeout=20);return r.status,dict(r.headers),r.read()
+              except Exception as e:return getattr(e,'code',str(e)[:80]),{},b''
+          S='BTC ETH ZEC HYPE SOL DOGE NEAR ENA QQQ ANT SOXL XAU SNDK NVDA XAG MU KORU SKHYNIX MSTR BZ SPCX CL INTC AMD TSLA META GOOGL AMZN ORCL CRCL MSFT PLTR RKLB AVGO CRWV NBIS MRVL'.split()
+          O={'try':{},'api':{}}
+          def one(s):
+              o=[]
+              for n,p in enumerate(('https://bin.bnbstatic.com/static/assets/logos/%s.png','https://bin.bnbstatic.com/static/assets/logos/%sUSDT.png')):
+                  c,h,b=get(p%s);o.append([p%s,c,h.get('Content-Type'),len(b),h.get('Cache-Control'),h.get('Access-Control-Allow-Origin')])
+                  if c==200 and b and 'image' in (h.get('Content-Type') or ''):open(f'ic/{s}-{n}.png','wb').write(b)
+              return s,o
+          with f.ThreadPoolExecutor(8) as e:O['try']=dict(e.map(one,S))
+          for a in ('https://www.binance.com/bapi/asset/v2/public/asset/asset/get-all-asset','https://www.binance.com/bapi/apex/v1/public/apex/marketing/symbol/list','https://www.binance.com/bapi/composite/v1/public/marketing/symbol/list','https://www.binance.com/bapi/futures/v1/public/future/common/get-all-symbol-info','https://fapi.binance.com/fapi/v1/time'):
+              c,h,b=get(a);O['api'][a]=[c,len(b),h.get('Access-Control-Allow-Origin'),b[:300].decode('utf8','replace')]
+              try:
+                  t=json.dumps(json.loads(b));import re
+                  O['api'][a].append({s:re.findall(r'https?://[^"]+?/(?:[^"/]*)\.(?:png|svg|jpg|webp)',t[max(0,m.start()-1500):m.start()+1500])[:3] for s in ('BTC','NVDA','SOXL','XAU','NEAR','ANT','SKHYNIX','CL') for m in [re.search('"(?:symbol|assetCode|name|baseAsset)": "%s(?:USDT)?"'%s,t)] if m})
+              except Exception as e:pass
+          json.dump(O,open('d/icon.json','w'),indent=1)
           P
-          python3 /tmp/g.py | tee log.txt
-          git config user.name x; git config user.email x@x; git add -A . ; git commit -qm data; git push -q origin HEAD:volcheck
+          python3 /tmp/g.py; ls -la ic | head -60
+          git config user.name x; git config user.email x@x; git add d/icon.json; git commit -qm data; git push -q origin HEAD:volcheck
+      - uses: actions/upload-artifact@v4
+        with: {name: ic, path: ic, retention-days: 1}
