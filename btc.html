@@ -61,7 +61,7 @@ const PC=/[?&]pc\b/.test(location.search);const SLOT=(/[?&]slot=(\d)/.exec(locat
 <div id="first">
 <header><div><div class="id"><i id="lg" class="ic" aria-hidden="true"></i><span id="nm"></span><em>Perp</em><button id="fav" aria-label="즐겨찾기" aria-pressed="false"><svg viewBox="0 0 24 24" width="26" height="26" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8Z"/></svg></button></div><div id="px">-</div><div class="mv"><span id="chg"></span><span id="st">연결 중</span><span id="who" hidden></span></div></div><dl id="d24"></dl><div id="sub2"><span id="rk" hidden></span><p id="nt" hidden></p></div></header>
 <div class="row" id="tfs" aria-label="봉 간격과 기간"></div>
-<div id="wrap"><canvas id="c" aria-label="캔들 차트와 예상 청산 구간"></canvas><div id="tip"></div><div id="ov"></div><button id="pen" data-a="pen" aria-label="그리기"><svg viewBox="0 0 28 28" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22l1.2-5L18.5 5.7a2 2 0 0 1 2.8 0l1 1a2 2 0 0 1 0 2.8L11 20.8ZM16.5 7.8l3.8 3.8"/></svg></button><button id="now" class="on" aria-label="오토: 자동 맞춤과 최신으로">A</button><div id="hint" hidden></div><div id="msg">불러오는 중</div></div>
+<div id="wrap"><canvas id="c" aria-label="캔들 차트와 예상 청산맵"></canvas><div id="tip"></div><div id="ov"></div><button id="pen" data-a="pen" aria-label="그리기"><svg viewBox="0 0 28 28" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22l1.2-5L18.5 5.7a2 2 0 0 1 2.8 0l1 1a2 2 0 0 1 0 2.8L11 20.8ZM16.5 7.8l3.8 3.8"/></svg></button><button id="now" class="on" aria-label="오토: 자동 맞춤과 최신으로">A</button><div id="hint" hidden></div><div id="msg">불러오는 중</div></div>
 <div id="ind"><div id="dt"></div><button id="bb" aria-label="볼린저 밴드">BOLL</button><button id="rs" aria-label="RSI">RSI</button><button id="bx" aria-label="스엔박스" hidden>스엔박스</button><span id="bxi" hidden></span></div>
 </div>
 </main>
@@ -73,13 +73,11 @@ const $=i=>document.getElementById(i),API='https://fapi.binance.com',COINS=['BTC
 const TF={'1m':['1m',6e4,.01],'5m':['5m',3e5,.018],'15m':['15m',9e5,.026],'30m':['30m',18e5,.035],'1h':['1h',36e5,.045],'4h':['4h',144e5,.09],'1d':['1D',864e5,0,'1d',365],'1w':['1W',6048e5,0,'1w',200],'1M':['1M',26298e5,0,'1M',200]},IV=t=>TF[t][3]||t,CNT=t=>TF[t][4]||499,LONG_TF=t=>t==='1d'||t==='1w'||t==='1M',
 /* 달마다 길이가 달라서 월봉은 달력으로 계산 */
 mon=t=>{const d=new Date(t);return d.getUTCFullYear()*12+d.getUTCMonth()},nxt=(t,n=1)=>tf==='1M'?Date.UTC(Math.floor((mon(t)+n)/12),(mon(t)+n)%12):t+n*TF[tf][1],ago=(t,b)=>tf==='1M'?mon(t)-mon(b):Math.floor((t-b)/TF[tf][1]),view=()=>({n:PC?Math.max(SPLIT?44:88,Math.min(260,Math.round(($('wrap').clientWidth-114)/6.6))):Math.max(20,Math.min(60,Math.round((($('wrap').clientWidth||innerWidth||375)-90)/10.2)))/* 폰: OKX와 같은 봉 굵기(375px에서 28개) */,off:0,y:null});
-/* 코인과 원자재는 100배까지, 주식은 25배까지로 계산 */
-const HI=[[100,.2],[50,.3],[25,.3],[10,.2]],LO=[[25,.2],[20,.3],[10,.3],[5,.2]];
 let mem={};try{mem=JSON.parse(localStorage['btcliq'+SLOT]||(SPLIT?JSON.stringify({sym:{1:'BTC',2:'QQQ',3:'NVDA',4:'SOXL'}[SLOT]}):'{}'))}catch(e){}
 let tf=TF[mem.tf]?mem.tf:'15m',sym=SYMS.includes(mem.sym)?mem.sym:'BTC';
-const S=()=>sym+'USDT',stock=()=>!COINS.includes(sym)&&!GOODS.includes(sym),boxy=()=>!GOODS.includes(sym),LEV=()=>stock()?LO:HI;
+const S=()=>sym+'USDT',stock=()=>!COINS.includes(sym)&&!GOODS.includes(sym),boxy=()=>!GOODS.includes(sym);
 let dec=0;const setDec=p=>{dec=p>=1e4?0:p>=10?2:p>=1?3:p>=.3?4:5};
-let K=[],OI=new Map(),BK=null,lastLoad=0,G=null,Z=[],V=view(),cross=null,ws,gen=0,raf=0,lastCalc=0,lastMsg=0,day=null;
+let K=[],lastLoad=0,G=null,V=view(),cross=null,ws,gen=0,raf=0,lastCalc=0,lastMsg=0,day=null;
 const save=()=>{try{localStorage['btcliq'+SLOT]=JSON.stringify({tf,sym})}catch(e){}};
 const NF={},fx=(v,d)=>(NF[d]||=new Intl.NumberFormat('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})).format(v),f0=v=>fx(v,dec),f1=v=>fx(v,Math.max(1,dec));
 /* 거래량 순위: 앱이 가진 종목끼리 최근 24시간 거래대금으로 매긴 등수(index.html이 1분마다 적어 둠). 5위까지는 불꽃 */
@@ -88,33 +86,29 @@ let rkL='';const rank=()=>{let n=0,all=0;try{const j=JSON.parse(localStorage.vra
 /* 종목 이름과 분야: 앱(index.html)의 종목 묶음을 그대로 가져다 씀 */const who=()=>{let q=null;try{q=JSON.parse(localStorage.names)[sym]}catch(e){}const e=$('who');e.hidden=!q;e.innerHTML=q?`<span>${q[0]}</span><i> · ${q[1]}</i>`:''};
 const stat=t=>{const e=$('st');if(e.textContent!==t)e.textContent=t;e.className=t==='실시간'?'on':''};
 
-const RR=()=>{const a=K.slice(-Math.min(K.length,50)),c=K[K.length-1].c;let m=0;for(const k of a)m=Math.max(m,k.h/c-1,1-k.l/c);return Math.max(stock()?.045:.014,Math.min(LONG_TF(tf)?.12:.35,m*1.12))};
-
-/* 청산맵 계산: 새로 늘어난 미결제약정을 레버리지별 청산가에 쌓고, 가격이 닿으면 지운다 */
-function calc(){
-  const N=K.length;if(!N)return;lastCalc=Date.now();allMult();
-  const far=stock()?.21:.11,mmr=stock()?.01:.004,Q=BK||K,M=Q.length;
-  if(BK){const p=K[N-1].c,z=BK[M-1];z.c=p;z.h=Math.max(z.h,p);z.l=Math.min(z.l,p)}
-  let lo=Infinity,hi=0;for(const k of Q){lo=Math.min(lo,k.l);hi=Math.max(hi,k.h)}
-  lo*=1-far;hi*=1+far;const step=Math.max(K[N-1].c*.0006,(hi-lo)/1600),lo0=lo=Math.floor(lo/step)*step,B=Math.ceil((hi-lo)/step),live=new Float64Array(B);
-  const dur=BK?144e5:TF[tf][1],keep=Math.exp(-dur/12096e5),d=Q.map(k=>{const a=OI.get(k.t),b=OI.get(k.t+dur);return a&&b?[(b-a)*k.c,(b-a)/a]:null});
-  let p=0,q=0;const M0=BK?0:Math.max(0,M-CNT(tf));d.forEach((x,i)=>{if(x&&i>=M0){p+=Math.max(0,x[0]);q+=Q[i].q}});const kq=p>0?p/q:.02;
-  const bin=x=>Math.floor((x-lo)/step),add=(x,v)=>{const b=bin(x);if(b>0&&b<B-1){live[b]+=v*.5;live[b-1]+=v*.25;live[b+1]+=v*.25}};
-  for(let i=0;i<M;i++){const k=Q[i];if(i===M0)live.fill(0);
-    for(let b=0;b<B;b++)live[b]*=keep;
-    live.fill(0,Math.max(0,bin(k.l)),Math.min(B,bin(k.h)+1));
-    const x=d[i],last=i===M-1;let amt=x?Math.max(0,x[0]):last?0:k.q*kq;
-    if(x&&x[1]<0){const m=1+x[1];for(let b=0;b<B;b++)live[b]*=m}
-    if(amt){const buy=k.q?k.b/k.q:.5;for(const[e,w]of[[k.h,.2],[k.l,.2],[(k.o+k.c)/2,.6]])for(const[L,r]of LEV()){
-      const g=1/L-mmr;add(e*(1-g),amt*buy*w*r);add(e*(1+g),amt*(1-buy)*w*r)}}
-    }
-  G={lo,step,B,live};if(half)Z=[],live.fill(0);else zones();draw()}
-
-function zones(){
-  const px=K[K.length-1].c,W=5,out=(s,lim)=>{const a=[];for(let b=0;b+W<=G.B;b+=1){const m=G.lo+(b+W/2)*G.step;if(Math.sign(m-px)!==s||Math.abs(m/px-1)>lim)continue;let v=0;for(let j=0;j<W;j++)v+=G.live[b+j];if(v>0)a.push([m,v])}
-    a.sort((x,y)=>y[1]-x[1]);const r=[];for(const x of a){if(r.every(y=>Math.abs(y[0]/x[0]-1)>.005))r.push(x);if(r.length===3)break}return r.sort((x,y)=>y[0]-x[0])};
-  const FAR=stock()?.21:.11,u=out(1,FAR),d=out(-1,FAR),R=RR(),big=(s,all)=>{const n=out(s,R*.93);return(n.length?n:all).reduce((m,x)=>!m||x[1]>m[1]?x:m,null)};
-  Z=[big(1,u),big(-1,d)];}
+/* 청산맵: 5분마다의 미결제약정(실제 기록)으로 어느 가격에 포지션이 새로 생겼는지 쌓고, 가격이 닿은 자리는 지움. 봉 간격을 바꿔도 같은 지도.
+   배율별 무게는 2026년 9월 28일~12월 28일 기록에서 '그 자리를 지날 때 실제로 미결제약정이 같은 크기의 움직임보다 얼마나 더 줄었나'에 맞춘 값.
+   맞출 때 안 쓴 기간으로 채점(순위 상관): BTC .074에서 .109, ETH .096에서 .145, ZEC .069에서 .118, SOL .054에서 .086, HYPE .025에서 .057. 25배보다 낮은 배율 자리는 관계가 없어서 뺌.
+   LQK는 예상 금액이 실제 감소량과 맞게 하는 값. 채점하지 않은 종목과 미국 주식은 금액을 보여주지 않음 */
+const LQK={BTC:.9,ETH:1.3,ZEC:1.25,SOL:1,HYPE:.35},LQ=new Map(),lqW=s=>s==='BTC'||s==='ETH'?[.004,[[150,.004],[100,.004],[75,.002],[50,.003],[25,.003]]]:[.01,[[75,.005],[50,.005],[25,.003]]];
+function lqCalc(s){const c=LQ.get(s);if(!c)return null;const T=[...c.k.keys()].sort((a,b)=>a-b);if(T.length<30)return null;let lo=Infinity,hi=0;for(const t of T){const k=c.k.get(t);lo=Math.min(lo,k[2]);hi=Math.max(hi,k[1])}
+  const px=c.k.get(T.at(-1))[3],step=px*.0006,[mm,LV]=lqW(s),live=new Float64Array(Math.ceil((hi*1.055-lo*.945)/step)+3);lo*=.945;const n=live.length,bin=x=>Math.floor((x-lo)/step),
+  LS=LV.flatMap(([l,w])=>[[(1-1/l)/(1-mm),w],[(1+1/l)/(1+mm),w]]);let has=0;
+  for(const t of T){const[o,h,l,e,q]=c.k.get(t),a=c.o.get(t);if(!a)continue;const b=c.o.get(t+3e5),z=b?b/a-1:0,rel=Math.abs(z)<.4?z:0,oi=a*o,turn=Math.min(.5,q/oi);has++;
+    live.fill(0,Math.max(0,bin(l)),Math.min(n,bin(h)+1));const m=(1-turn)*(1+Math.min(0,rel)),A=(Math.max(0,rel)+turn)*oi;for(let i=0;i<n;i++)live[i]*=m;
+    if(A>0)for(const[p,f]of[[h,.2],[l,.2],[(o+e)/2,.6]])for(const[g,w]of LS){const i=bin(p*g),v=A*f*w;if(i>0&&i<n-1){live[i]+=v*.5;live[i-1]+=v*.25;live[i+1]+=v*.25}}}
+  return has<30?null:{s,lo,step,B:n,live,p:px}}
+/* 가격이 지나간 자리는 바로 지움 */
+const lqHit=p=>{if(!G||G.s!==sym||!(p>0)||p===G.p)return;const a=Math.max(0,Math.floor((Math.min(p,G.p)-G.lo)/G.step)),b=Math.min(G.B,Math.floor((Math.max(p,G.p)-G.lo)/G.step)+1);if(b>a)G.live.fill(0,a,b);G.p=p},
+lqSum=(p,w)=>{if(!G||G.s!==sym)return 0;let v=0;for(let i=Math.max(0,Math.floor((p*(1-w)-G.lo)/G.step)),e=Math.min(G.B-1,Math.floor((p*(1+w)-G.lo)/G.step));i<=e;i++)v+=G.live[i];return v*(LQK[sym]||0)},
+usd=v=>'$'+(v>=1e6?(v/1e6).toFixed(1)+'M':Math.round(v/1e3)+'K');let lqBusy='';
+async function lqLoad(){const s=sym,now=Date.now();let c=LQ.get(s);if(document.hidden||asleep||lqBusy===s||c&&now<c.next)return;lqBusy=s;
+  try{const few=c&&now-c.last<54e5,n=few?24:500,[k,o]=await Promise.all([few?get(`/fapi/v1/klines?symbol=${s}USDT&interval=5m&limit=${n}`):kGet(s,'5m'),get(`/futures/data/openInterestHist?symbol=${s}USDT&period=5m&limit=${n}`)]);
+    if(!k?.length||!o?.length)throw 0;if(!few)c={k:new Map(),o:new Map()};for(const x of k)c.k.set(+x[0],[+x[1],+x[2],+x[3],+x[4],+x[7]]);for(const x of o)if(+x.sumOpenInterest>0)c.o.set(+x.timestamp,+x.sumOpenInterest);
+    for(const m of[c.k,c.o])if(m.size>1500)for(const t of[...m.keys()].sort((a,b)=>a-b).slice(0,m.size-1500))m.delete(t);c.last=+o.at(-1).timestamp;c.next=Math.max(Date.now()+3e4,c.last+325e3);LQ.delete(s);LQ.set(s,c);if(LQ.size>12)LQ.delete(LQ.keys().next().value);if(s===sym){G=lqCalc(s);draw()}}
+  catch(e){const w=Date.now()+(e?.name==="AbortError"?1e3:3e4);if(c)c.next=w;else LQ.set(s,{k:new Map(),o:new Map(),last:0,next:w})}finally{if(lqBusy===s)lqBusy=''}}
+setInterval(()=>{if(K.length)lqLoad()},5e3);
+function calc(){if(!K.length)return;lastCalc=Date.now();allMult();draw()}
 
 /* AX: 오른쪽 가격 칸(청산맵도 여기에 겹쳐 그림), PF: 마지막 봉과 가격 칸 사이 빈자리 */
 const AX=62,PF=28,TB=22,LEN=70;let VH=150,RH=0;
@@ -153,7 +147,7 @@ const p=K[K.length-1].c;obI=[co?2:cl,p>b.h?(p/b.h-1)*100:p<b.l?(p/b.l-1)*100:0];
 let bxL='';function bxInfo(){const q=obI,g=q&&q[1],s=q?`${q[0]===2?'<i class="lg">첫 30분 박스 </i>':`<i>${q[0]?'마감':'오픈'} </i><i class="lg">5분 박스 </i>`}<b class="${g>0?'u':g<0?'d':''}">${g?`${g>0?'위 +':'아래 '}${(Math.sign(g)*Math.max(.1,Math.abs(g))).toFixed(1)}%`:'안'}</b>`:'';if(s!==bxL){bxL=s;$('bxi').innerHTML=s;$('bxi').hidden=!s}}
 const draw=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;const go=ease();if(!V.y&&ys&&ys.goal&&moving){const g=ys.goal;ys=[ys[0]+(g[0]-ys[0])*.22,ys[1]+(g[1]-ys[1])*.22]}const t0=performance.now();paint();setTimeout(()=>{quickMs=quickMs*.8+(performance.now()-t0)*.2},0);$('now').className=V.f?'':'on';if(moving||go)draw()})};
 function paintAll(){
-  if(!K.length||!G||$('wrap').clientWidth<AX+PF||$('wrap').clientHeight<TB+VH+RH+60)return;const c=$('c'),r=Math.min(3,devicePixelRatio||1),g=geo(),{W,H,pw,cw,ph,pp,N,end,X,Y}=g;
+  if(!K.length||$('wrap').clientWidth<AX+PF||$('wrap').clientHeight<TB+VH+RH+60)return;const c=$('c'),r=Math.min(3,devicePixelRatio||1),g=geo(),{W,H,pw,cw,ph,pp,N,end,X,Y}=g;
   if(c.width!==Math.round(W*r)||c.height!==Math.round(H*r)){c.width=Math.round(W*r);c.height=Math.round(H*r)}
   const x=c.getContext('2d',{alpha:false});x.setTransform(r,0,0,r,0,0);x.fillStyle=blk_('#10171d');x.fillRect(0,0,W,H);
   x.save();x.beginPath();x.rect(0,0,W,ph);x.clip();x.imageSmoothingEnabled=false;
@@ -164,13 +158,13 @@ function paintAll(){
   /* 바이낸스처럼 세로 눈금선이 거래량까지 이어지고, 거래량에도 가로 눈금선 */
   {x.restore();x.save();x.beginPath();for(let i=Math.ceil(a/every)*every;i<Math.max(N,W/cw+end-V.n);i+=every){const m=hair(X(i)+cw/2);if(m<W){x.moveTo(m,ph);x.lineTo(m,H-TB)}}for(const v of[H-TB,...RH?[H-TB-RH]:[]]){const q=hair(v);x.moveTo(0,q);x.lineTo(W,q)}x.strokeStyle='#ffffff1e';x.lineWidth=1/r;x.stroke();x.beginPath();x.rect(0,0,W,ph);x.clip();x.imageSmoothingEnabled=false}
   /* 청산맵: 화면 오른쪽 끝에서 왼쪽으로. 봉과 가격 글씨보다 뒤에 그림 */
-  const px=REAL.c;let mx=0;const rows=new Float64Array(Math.ceil(ph/3)+1);
+  const px=REAL.c;lqHit(px);let mx=0;const rows=new Float64Array(Math.ceil(ph/3)+1);
   /* 가격 한 칸이 막대 한 줄보다 넓게 확대되면 이웃 칸 사이를 이어서 빈 줄 없이 채움. 이미 지나가서 청산된 자리(0)는 그대로 비움 */
-  const bh=Y(G.lo)-Y(G.lo+G.step),Lv=b=>b>=0&&b<G.B?G.live[b]:0;
+  if(G&&G.s===sym){const bh=Y(G.lo)-Y(G.lo+G.step),Lv=b=>b>=0&&b<G.B?G.live[b]:0;
   if(bh>=3)for(let q=0;q<rows.length;q++){const f=(g.P(q*3+1.5)-G.lo)/G.step-.5,b=Math.floor(f),t=f-b,m=Lv(b),n=Lv(b+1);if(t<.5?m:n)rows[q]=m&&n?m+(n-m)*t:m||n}
-  else for(let b=0;b<G.B;b++){const v=G.live[b];if(!v)continue;const y0=Y(G.lo+(b+1)*G.step)/3,y1=y0+bh/3;if(y1<=0||y0>=rows.length)continue;const q=Math.floor(y0),k=Math.min(1,(q+1-y0)/(y1-y0));if(q>=0)rows[q]+=v*k;if(q+1<rows.length&&k<1)rows[q+1]+=v*(1-k)}
+  else for(let b=0;b<G.B;b++){const v=G.live[b];if(!v)continue;const y0=Y(G.lo+(b+1)*G.step)/3,y1=y0+bh/3;if(y1<=0||y0>=rows.length)continue;const q=Math.floor(y0),k=Math.min(1,(q+1-y0)/(y1-y0));if(q>=0)rows[q]+=v*k;if(q+1<rows.length&&k<1)rows[q+1]+=v*(1-k)}}
   for(const v of rows)mx=Math.max(mx,v);const yp=Y(K[N-1].c);
-  rows.forEach((v,q)=>{if(v<mx*.012)return;const w=Math.max(1,v/mx*(AX-3));x.fillStyle=q*3<yp?'#f6465dc4':'#0ecb81bc';x.fillRect(W-w,q*3,w,2.4)});
+  rows.forEach((v,q)=>{if(v<mx*.012)return;const w=Math.max(1,v/mx*(AX-3));x.globalAlpha=.34+.66*(v/mx)**1.3;x.fillStyle=q*3<yp?'#f6465d':'#0ecb81';x.fillRect(W-w,q*3,w,2.4)});x.globalAlpha=1;
   /* 화면의 점(픽셀)에 딱 맞춰서 그림: 아무리 축소해도 봉이 번지거나 끊기지 않음 */
   const pix=(v,w)=>Math.round(v*r)-(w>>1),bar1=(m,w,t,b)=>{const q=Math.round(t*r);x.fillRect(pix(m,w)/r,q/r,w/r,Math.max(1,Math.round(b*r)-q)/r)};
   /* 거래량: 차트 바닥에 깔린 막대. 봉보다 뒤에 그려서 봉을 가리지 않음 */
@@ -183,6 +177,8 @@ function paintAll(){
   /* 현재가 점선: 캔들을 가리지 않게 마지막 봉 오른쪽부터만. 지난 봉을 보는 중이면 가격표만 */{const w=Math.max(1,Math.round(r)),v=(Math.round(yp*r-w/2)+w/2)/r,s=Math.max(0,X(N-1)+cw+1);if(s<W){x.setLineDash([3,3]);x.strokeStyle=blk_('#e8eef3cc');x.lineWidth=w/r;x.beginPath();x.moveTo(s,v);x.lineTo(W,v);x.stroke()}}
   x.setLineDash([5,3]);x.lineWidth=1;for(const a of AL)if(a.s===sym){x.strokeStyle=mv?.a===a?'#ffb547':'#ffb547c0';const v=(Math.round(Y(a.p)*r)+.5)/r;if(v>0&&v<ph){x.beginPath();x.moveTo(0,v);x.lineTo(W,v);x.stroke()}}
   x.setLineDash([4,3]);x.lineWidth=1;
+  if(LQK[sym]&&G&&G.s===sym&&mx>0&&!cross){x.font='600 11px '+FT;x.textBaseline='middle';x.textAlign='end';x.setLineDash([]);x.lineJoin='round';for(const s of[1,-1]){let bv=0,bp=0;for(let i=0;i+5<=G.B;i++){const p=G.lo+(i+2.5)*G.step;if(Math.sign(p-px)!==s)continue;const y=Y(p);if(y<20||y>ph-24||Math.abs(y-yp)<22)continue;let v=0;for(let j=0;j<5;j++)v+=G.live[i+j];if(v>bv){bv=v;bp=p}}
+    const v=bv*LQK[sym];if(v<2e4)continue;const y=Y(bp),q=Math.floor(y/3);let w=0;for(let j=-2;j<3;j++)w=Math.max(w,(rows[q+j]||0)/mx*(AX-3));const t=usd(v),X0=Math.min(W-w-5,pw-1);x.lineWidth=3;x.strokeStyle=blk_('#10171de0');x.strokeText(t,X0,y);x.fillStyle=s>0?'#ff8a98':'#3fdca0';x.fillText(t,X0,y)}x.textAlign='start';x.lineWidth=1}
   {let u=-1,d=-1;for(let i=Math.max(a,Math.ceil(end-V.n));i<R1;i++){if(X(i)>W-4)break;if(u<0||K[i].h>K[u].h)u=i;if(d<0||K[i].l<K[d].l)d=i}
   x.font='600 12px '+FT;x.textBaseline='middle';x.setLineDash([]);for(const[i,v,o]of[[u,K[u]?.h,-1],[d,K[d]?.l,8]]){if(i<0||mine().some(d=>d.k==='fib'&&d.p.some(p=>p[1]===v)))continue;const m=X(i)+cw/2,y=Y(v)+o,e=m>(pw-PF)/2,w_=f0(i===N-1?REAL[o<0?'h':'l']:v),t=e?w_+' ─':'─ '+w_;if(y<4||y>ph-4||cross&&Math.abs(cross[1]-y)<10)continue;x.textAlign=e?'end':'start';x.lineWidth=3;x.strokeStyle=blk_('#10171dd0');x.strokeText(t,m+(e?-5:5),y);x.fillStyle=blk_('#e8eef3');x.fillText(t,m+(e?-5:5),y)}x.textAlign='start';x.lineWidth=1}
   obox(x,g,r);x.save();lines(x,g);x.restore();bxInfo();const ci=cross?Math.max(0,Math.floor(cross[0]/cw+end-V.n)):0,fut=ci>=N,cm=cross?Math.min(pw,X(ci)+cw/2):0;/* ci: 누른 칸. 마지막 봉보다 오른쪽 빈 공간이면 fut */x.setLineDash([4,3]);x.lineWidth=1;
@@ -224,7 +220,7 @@ function paintAll(){
   for(let i=Math.ceil(a/every)*every;i<Math.max(N,W/cw+end-V.n);i+=every){const m=X(i)+cw/2;if(m<30||m>W-30)continue;const t=new Date(tm(i)),z=v=>String(v).padStart(2,'0');x.fillText(tf==='1M'?`${t.getFullYear()}/${t.getMonth()+1}`:tf==='1w'?`${String(t.getFullYear()).slice(2)}/${t.getMonth()+1}/${t.getDate()}`:tf==='1d'?`${t.getMonth()+1}/${t.getDate()}`:tf==='4h'||tf==='1h'?`${t.getMonth()+1}/${t.getDate()} ${z(t.getHours())}시`:`${z(t.getHours())}:${z(t.getMinutes())}`,m,H-TB/2)}
   if(cross){const t=new Date(tm(ci)),z=v=>String(v).padStart(2,'0'),s=tf==='1M'?`${t.getFullYear()}/${t.getMonth()+1}`:LONG_TF(tf)?`${t.getFullYear()}/${t.getMonth()+1}/${t.getDate()}`:`${t.getMonth()+1}/${t.getDate()} ${z(t.getHours())}:${z(t.getMinutes())}`;x.font='700 12px '+FT;const w=x.measureText(s).width+14,l=Math.max(0,Math.min(pw-w,cm-w/2));x.fillStyle=blk_('#e8eef3');x.fillRect(l,rb+2,w,TB-4);x.fillStyle=blk_('#10171d');x.fillText(s,l+w/2,H-TB/2)}
   x.textAlign='start';
-  if(cross){const k=ci===N-1?REAL:K[vi],p=g.P(cross[1]),t=new Date(tm(ci));$('tip').innerHTML=`${t.toLocaleString('ko-KR',tf==='1M'?{year:'numeric',month:'long'}:LONG_TF(tf)?{year:'2-digit',month:'numeric',day:'numeric'}:{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})}${fut?'':`<br>시 ${f0(k.o)} 고 ${f0(k.h)}<br>저 ${f0(k.l)} 종 ${f0(k.c)}<br>이 봉 <span class="${k.c>=k.o?'up':'dn'}">${k.c>=k.o?'+':''}${((k.c/k.o-1)*100).toFixed(2)}%</span><br>거래 ${big(k.q)}${vr?` <b class="${vr>=3?'up':''}">x${vr.toFixed(1)}</b>`:''}`}<br>선택 ${f0(p)} (${p>=px?'+':''}${((p/px-1)*100).toFixed(2)}%)`}
+  if(cross){const k=ci===N-1?REAL:K[vi],p=g.P(cross[1]),t=new Date(tm(ci));$('tip').innerHTML=`${t.toLocaleString('ko-KR',tf==='1M'?{year:'numeric',month:'long'}:LONG_TF(tf)?{year:'2-digit',month:'numeric',day:'numeric'}:{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})}${fut?'':`<br>시 ${f0(k.o)} 고 ${f0(k.h)}<br>저 ${f0(k.l)} 종 ${f0(k.c)}<br>이 봉 <span class="${k.c>=k.o?'up':'dn'}">${k.c>=k.o?'+':''}${((k.c/k.o-1)*100).toFixed(2)}%</span><br>거래 ${big(k.q)}${vr?` <b class="${vr>=3?'up':''}">x${vr.toFixed(1)}</b>`:''}`}<br>선택 ${f0(p)} (${p>=px?'+':''}${((p/px-1)*100).toFixed(2)}%)${(v=>v>=1e4?`<br>근처 청산 예상 <b>${usd(v)}</b>`:'')(lqSum(p,.0015))}`}
   if(bbOn&&!cross&&$('hint').hidden){const q=BBV||band(N-1);if(q){let l=8;x.font='500 11px '+FT;x.textBaseline='middle';x.lineWidth=3;x.strokeStyle=blk_('#10171de0');for(const[t,c]of[['BOLL',blk_('#9aa3b8')],['상 '+f0(q[1]),'#ff7a8b'],['중 '+f0(q[0]),'#ffa94d'],['하 '+f0(q[2]),'#4fc3ea']]){x.strokeText(t,l,11);x.fillStyle=c;x.fillText(t,l,11);l+=x.measureText(t).width+8}x.lineWidth=1}}
   over(g);lens(x,g,r);$('tip').hidden=!cross;if(cross){const left=cross[0]<pw/2;$('tip').style.left=left?'auto':'8px';$('tip').style.right=left?AX+PF+6+'px':'auto'}}
 /* 24시간 정보: 1분마다 새로 받고, 그 사이 최고·최저를 넘으면 바로 반영 */
@@ -259,17 +255,17 @@ splFix=(s,k)=>{if(SPLNO.includes(s)||!Array.isArray(k)||!k.length||!Array.isArra
 const splTry=new Set();async function splFind(s,k){if(SPLNO.includes(s)||splTry.has(s))return;const b=k.find(r=>r[2]/r[3]>1.9&&+r[7]>0);if(!b)return;splTry.add(s);try{const n=(SPL[s]||[]).length,ok=()=>(SPL[s]||[]).length>n;let h=[b];if(b[6]-b[0]>36e5){h=await get(`/fapi/v1/klines?symbol=${s}USDT&interval=1h&startTime=${b[0]}&limit=${Math.min(1000,Math.ceil((b[6]-b[0])/36e5)+1)}`,true)}if(!ok()){const q=h.find(r=>r[2]/r[3]>1.9);if(q)await get(`/fapi/v1/klines?symbol=${s}USDT&interval=1m&startTime=${q[0]}&limit=${Math.min(1000,Math.ceil((q[6]-q[0])/6e4))}`,true)}if(ok()){pre.clear();for(const x of[...seen.keys()])if(x.startsWith(s))seen.delete(x);if(s===sym){K=[];change(sym,tf)}}}catch(e){splTry.delete(s)}}
 const get=async(u,keep)=>{const a=new AbortController,t=setTimeout(()=>a.abort(),12000);if(!keep)flying.add(a);try{const r=await fetch(API+u,{signal:a.signal});if(!r.ok)throw Error(r.status);return splUrl(u,await r.json())}finally{clearTimeout(t);flying.delete(a)}};
 /* 봤던 종목은 기억해 두었다가 바로 보여주고, 뒤에서 최신으로 바꿈 */
-/* 봉 간격을 누르면 바로 바뀌게: 지금 종목의 다른 간격 봉도 미리 받아둠. 봉부터 그리고, 청산 막대는 미결제약정을 받은 뒤에 그림(half) */
+/* 봉 간격을 누르면 바로 바뀌게: 지금 종목의 다른 간격 봉도 미리 받아둠. 봉부터 그림(half). 청산맵은 따로 받음 */
 let half=false;const pre=new Map(),kGet=(s,t)=>{const key=s+t,o=pre.get(key);if(o&&!o.v&&Date.now()-o.at<5e3)return o.p;const e={at:Date.now(),v:null};e.p=get(`/fapi/v1/klines?symbol=${s}USDT&interval=${IV(t)}&limit=${CNT(t)}`,true).then(k=>past(s,t,k,CNT(t))).then(k=>{splFind(s,k);return e.v=k},x=>{pre.delete(key);throw x});pre.delete(key);pre.set(key,e);if(pre.size>20)pre.delete(pre.keys().next().value);return e.p},
 kWarm=(s,t)=>{const v=pre.get(s+t)?.v;if(!v?.length)return null;const o=+v[v.length-1][0],d=new Date(o);return Date.now()<(t==='1M'?Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1):o+TF[t][1])?v:null};
 let warmOn=false,warmNo=0;const warmUp=async()=>{if(warmOn||SPLIT||document.hidden||asleep||!ws||half||Date.now()<warmNo)return;warmOn=true;const s=sym;try{for(const t in TF){if(t===tf||kWarm(s,t))continue;if(s!==sym||document.hidden||asleep)return;await kGet(s,t);await new Promise(r=>setTimeout(r,80))}}catch(e){warmNo=Date.now()+3e4}finally{warmOn=false}};setInterval(warmUp,2e3);
 /* 봉만 먼저 보여주기 */
 const show=(k,old)=>{K=k.map(kl);const L=K[K.length-1],p=old&&lastP&&lastP.s===sym&&Date.now()-lastP.at<5e3?lastP.p:0;if(p&&Date.now()<nxt(L.t)){L.c=p;L.h=Math.max(L.h,p);L.l=Math.min(L.l,p)}half=true;setDec(L.c);V.n=Math.min(V.n,Math.max(20,K.length));$('msg').hidden=true;head();calc();if(!ws)open()};let lastP=null;
-const seen=new Map(),stash=()=>{if(!K.length||!G||half)return;const k=sym+tf;seen.delete(k);seen.set(k,{K:K.slice(-CNT(tf)),OI,BK,day,T24,at:Date.now()});if(seen.size>14)seen.delete(seen.keys().next().value)};
+const seen=new Map(),stash=()=>{if(!K.length||half)return;const k=sym+tf;seen.delete(k);seen.set(k,{K:K.slice(-CNT(tf)),day,T24,at:Date.now()});if(seen.size>14)seen.delete(seen.keys().next().value)};
 const change=(s2,t2)=>{const same=s2===sym;if(K.length){lastP={s:sym,p:K[K.length-1].c,at:Date.now()};clean()}half=false;if(s2!==sym)undo=[];stash();gen++;drop();stop();clearTimeout(hold);P.clear();mode='';if(ws){ws.onclose=ws.onmessage=ws.onopen=null;ws.close(1000,'');ws=null}
   if(s2!==sym){day=T24=null;$('d24').innerHTML=$('d24')._h='';}
-  if(PC&&s2!==sym&&parent!==window)parent.postMessage({sym:s2,slot:SLOT},location.origin);sym=s2;tf=t2;bxSet();ys=null;ended='';older=false;K=[];OI=new Map();BK=null;G=null;Z=[];cross=null;$('tip').hidden=true;V=view();save();marks();bar();stat('연결 중');
-  const m=seen.get(sym+tf);if(m&&Date.now()-m.at<6e5){K=m.K;OI=m.OI;BK=m.BK;day=m.day;T24=m.T24;setDec(K[K.length-1].c);V.n=Math.min(V.n,Math.max(20,K.length));$('msg').hidden=true;head();calc();if(!asleep){open();load(false)}}
+  if(PC&&s2!==sym&&parent!==window)parent.postMessage({sym:s2,slot:SLOT},location.origin);sym=s2;tf=t2;bxSet();ys=null;ended='';older=false;K=[];if(!same){const c=LQ.get(sym);G=c&&Date.now()-c.last<9e5?lqCalc(sym):null}cross=null;$('tip').hidden=true;V=view();save();marks();bar();stat('연결 중');
+  const m=seen.get(sym+tf);if(m&&Date.now()-m.at<6e5){K=m.K;day=m.day;T24=m.T24;setDec(K[K.length-1].c);V.n=Math.min(V.n,Math.max(20,K.length));$('msg').hidden=true;head();calc();if(!asleep){open();load(false)}}
   else if(!asleep&&kWarm(sym,tf)){show(kWarm(sym,tf),true);load(false)}
   else{if(!same){$('px').textContent='-';$('px').className='';$('chg').textContent=''}if(!asleep)load(true)}};
 /* 이름이 바뀐 종목: 바이낸스는 새 이름의 기록만 주므로, 옛 이름(ANTHROPICUSDT, 2026-11-17 17:30까지) 기록을 13.116으로 나눠 앞에 이어 붙임 */
@@ -278,19 +274,16 @@ async function past(s,t,k,n,end){const f=OLD[s]?.[t];if(!f||!Array.isArray(k))re
 const d=await(oldJ[s]||(oldJ[s]=fetch(s.toLowerCase()+'-old.json').then(r=>r.ok?r.json():null).catch(()=>null)));if(!d){delete oldJ[s];return k}
 let o=d[t].map(r=>[r[0],r[1],r[2],r[3],r[4],r[5],0,r[6],0,r[7],r[8]]);if(k.length){const p=o.at(-1),q=k[0];if(p[0]===q[0]){o.pop();k[0]=[q[0],p[1],Math.max(p[2],q[2]),Math.min(p[3],q[3]),q[4],p[5]+ +q[5],q[6],p[7]+ +q[7],q[8],p[9]+ +q[9],p[10]+ +q[10]]}}else o=o.filter(r=>r[0]<=end);return o.concat(k).slice(-n)}
 const kl=r=>({t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],q:+r[7],b:+r[10],v:+r[5]});
-/* 미결제약정은 5분 단위가 가장 짧아서, 1분봉에서는 5분 사이를 고르게 나눠 채움 */
-const oiP=t=>t==='1m'?'5m':IV(t),oiN=t=>t==='1m'?101:CNT(t),oiFill=(t,o)=>t!=='1m'||!Array.isArray(o)?o:o.flatMap((a,i)=>{const b=o[i+1],T=+a.timestamp,v=+a.sumOpenInterest,m=b?Math.round((b.timestamp-T)/6e4):1;return m<2||m>5?[a]:Array.from({length:m},(_,j)=>({timestamp:T+j*6e4,sumOpenInterest:v+(b.sumOpenInterest-v)*j/m}))});
 async function load(full){const id=++gen,t=tf,sy=sym;if(full){$('msg').hidden=false;$('msg').textContent='불러오는 중'}
-  try{const long=LONG_TF(t),[k,o,d,bk]=await Promise.all([kGet(sy,t).then(k=>{if(full&&id===gen&&!K.length&&k.length)show(k);return k}),get(`/futures/data/openInterestHist?symbol=${S()}&period=${long?'4h':oiP(t)}&limit=${long||t==='4h'?170:oiN(t)}`).then(o=>oiFill(t,o)).catch(()=>[]),get(`/fapi/v1/ticker/24hr?symbol=${S()}`).catch(()=>null),long?get(`/fapi/v1/klines?symbol=${S()}&interval=4h&limit=499`).then(k=>past(sy,'4h',k,499)):null]);
-    if(id!==gen)return;if(!k.length)throw Error('empty');const was=half;half=false;if(!(full&&was&&K.length)){const nk=k.map(kl),L=K[K.length-1],d=TF[t][1];if(!full&&L&&K[0].t<nk[0].t&&L.t>=nk[0].t-d){if(V.off>.5)V.off+=Math.max(0,Math.round((nk[nk.length-1].t-L.t)/d));K=K.filter(x=>x.t<nk[0].t).concat(nk);o.unshift(...[...OI].map(([timestamp,sumOpenInterest])=>({timestamp,sumOpenInterest})))}else{K=nk;if(L)V.off=0}}{const L=K[K.length-1];if(TP&&Date.now()-TP.T<2e3&&TP.T>=L.t&&TP.T<nxt(L.t)){L.c=TP.p;L.h=Math.max(L.h,TP.p);L.l=Math.min(L.l,TP.p)}}BK=bk&&bk.length?bk.map(kl):null;lastLoad=Date.now();OI=new Map(o.map(x=>[+x.timestamp,+x.sumOpenInterest]));tick(d);
+  try{const[k,d]=await Promise.all([kGet(sy,t).then(k=>{if(full&&id===gen&&!K.length&&k.length)show(k);return k}),get(`/fapi/v1/ticker/24hr?symbol=${S()}`).catch(()=>null)]);
+    if(id!==gen)return;if(!k.length)throw Error('empty');const was=half;half=false;if(!(full&&was&&K.length)){const nk=k.map(kl),L=K[K.length-1],d=TF[t][1];if(!full&&L&&K[0].t<nk[0].t&&L.t>=nk[0].t-d){if(V.off>.5)V.off+=Math.max(0,Math.round((nk[nk.length-1].t-L.t)/d));K=K.filter(x=>x.t<nk[0].t).concat(nk)}else{K=nk;if(L)V.off=0}}{const L=K[K.length-1];if(TP&&Date.now()-TP.T<2e3&&TP.T>=L.t&&TP.T<nxt(L.t)){L.c=TP.p;L.h=Math.max(L.h,TP.p);L.l=Math.min(L.l,TP.p)}}lastLoad=Date.now();tick(d);lqLoad();
     $('msg').hidden=true;setDec(K[K.length-1].c);V.n=Math.min(V.n,Math.max(20,K.length));$('msg').hidden=true;$('nm').textContent=S();lgSet();head();calc();if(!ws||full&&!was)open();setTimeout(oldLines,300)}
   catch(e){if(id!==gen)return;const sh=half&&K.length;half=false;if(sh){calc();setTimeout(()=>{if(id===gen&&!asleep&&!document.hidden)load(false)},5000);return}if(!K.length||full){$('msg').hidden=false;$('msg').innerHTML='바이낸스에 연결하지 못했어요<button id="re">다시 시도</button>';$('re').onclick=()=>load(true)}stat('연결 끊김')}}
 let older=false,ended='';
 async function more(){const key=sym+tf;if(older||ended===key||K.length>=1450||!K.length||K.length-V.off-V.n>60)return;older=true;
-  try{const end=K[0].t-1,dur=TF[tf][1],n=CNT(tf),t=tf,sy=sym,[k,o]=await Promise.all([get(`/fapi/v1/klines?symbol=${S()}&interval=${IV(t)}&endTime=${end}&limit=${n}`).then(k=>past(sy,t,k,n,end)),
-      LONG_TF(t)||Date.now()-end>25*864e5?[]:get(`/futures/data/openInterestHist?symbol=${S()}&period=${oiP(t)}&startTime=${Math.max(end+1-n*dur,Date.now()-28*864e5)}&endTime=${end+1}&limit=500`).then(o=>oiFill(t,o)).catch(()=>[])]);
+  try{const end=K[0].t-1,n=CNT(tf),t=tf,sy=sym,k=await get(`/fapi/v1/klines?symbol=${S()}&interval=${IV(t)}&endTime=${end}&limit=${n}`).then(k=>past(sy,t,k,n,end));
     if(key!==sym+tf||!K.length)return;const add=k.map(kl).filter(x=>x.t<K[0].t);if(add.length<n*.5)ended=key;
-    if(add.length){K=add.concat(K);for(const x of o)OI.set(+x.timestamp,+x.sumOpenInterest);calc()}}
+    if(add.length){K=add.concat(K);calc()}}
   catch(e){}finally{setTimeout(()=>{older=false},800)}}
 /* 봉 정보는 0.25초마다, 체결가는 0.1초마다 옴. 체결가로 지금 봉의 끝을 먼저 움직이고, 화면도 바로 새로 그림(그리는 데 오래 걸리는 폰이면 저절로 천천히) */
 /* 쉬고 있었으면 기다리지 않고 바로 그림. 잇따라 올 때만 폰이 버거워하지 않게 간격을 둠 */let TP=null,quickT=0,quickMs=0,quickAt=0;const quick=()=>{if(!quickT)quickT=setTimeout(()=>{quickT=0;quickAt=performance.now();if(K.length&&!document.hidden){head();draw()}},Math.max(0,quickAt+Math.max(12,Math.min(150,quickMs*3))-performance.now()))};
@@ -302,7 +295,7 @@ function open(){TP=null;if(ws){ws.onclose=ws.onmessage=null;ws.close(1000,'')}
       if(n.t===L.t)K[K.length-1]=n;else if(n.t>L.t){if(n.t>nxt(L.t)){load(false);return}K.push(n);if(K.length>1500)K.shift();if(V.off>.5)V.off++;setTimeout(()=>{if(ws)load(false)},20000);calc()}
       head();if(Date.now()-lastCalc>(K.length>600?9000:4000)&&!P.size&&!fling)calc();else{lastMult();draw()}}};
   w.onclose=()=>{if(w===ws){ws=null;stat('다시 연결 중');setTimeout(()=>{if(!ws&&!asleep&&!document.hidden)load(false)},3000)}}}
-setInterval(()=>{if(BK&&ws&&!document.hidden&&!asleep&&Date.now()>BK[BK.length-1].t+1442e4&&Date.now()-lastLoad>6e4){lastLoad=Date.now();load(false)}
+setInterval(()=>{
   if(!document.hidden&&!asleep&&K.length&&(!ws||Date.now()-lastMsg>90000)){if(ws){ws.onclose=null;ws.close(1000,'');ws=null}stat('다시 연결 중');load(false)}},10000);
 let asleep=false;setInterval(()=>{if(!document.hidden&&!asleep&&K.length&&!P.size)draw()},1000);
 const rest=()=>{const h=document.hidden||asleep;if(h){gen++;if(ws){ws.onclose=ws.onmessage=null;ws.close(1000,'');ws=null}}else if(!ws)load(!K.length)};
