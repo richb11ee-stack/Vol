@@ -110,7 +110,7 @@ let pcv='';try{pcv=localStorage.getItem('pcview')}catch(e){}const PC=/[?&]pc\b/.
 <script type="text/plain" id="app">
 document.addEventListener('selectstart',e=>{if(!e.target.closest?.('textarea,input'))e.preventDefault()});document.addEventListener('selectionchange',()=>{const s=getSelection();if(s&&!s.isCollapsed&&!document.activeElement?.matches?.('textarea,input'))s.removeAllRanges()});
 const COINS=['BTC','ETH','ZEC','HYPE','SOL','DOGE','NEAR','ENA'],STOCKS=['QQQ','ANT','SOXL','XAU','SNDK','NVDA','XAG','MU','KORU','SKHYNIX','MSTR','BZ','SPCX','CL','INTC','AMD','TSLA','META','ORCL','CRCL','MSFT','PLTR','RKLB','AVGO','CRWV','NBIS','MRVL','CBRS','USAR','CRML','CYPH','GPRO'],ALL=[...COINS,...STOCKS];
-const NB=41,LEN=70,BAR=9e5,MIN=1e5; // 평균 낼 봉 개수, 15분, 최소 거래대금
+const NB=44,LEN=70,BAR=9e5,MIN=1e5; // 평균 낼 봉 개수, 15분, 최소 거래대금
 // 알림 변동률 기준(%). 컴퓨터의 server.py와 같게 유지
 const MOVE={BTC:.3,ETH:.3},need=s=>MOVE[s]||1;
 // 종목 묶음과 한글 이름
