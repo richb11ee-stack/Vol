@@ -13,5 +13,6 @@ self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(renew().catch
 self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||e.request.mode!=='navigate')return;const k=keyOf(e.request.url);if(!k)return;
 e.respondWith((async()=>{const h=await caches.open(BOX).then(b=>b.match(k)).catch(()=>null);return h||fetch(e.request)})());if(k===ROOT)e.waitUntil(new Promise(r=>setTimeout(r,1500)).then(renew).catch(()=>{}))});
-self.addEventListener('push',e=>{let d={title:'거래량 알림',body:''};try{d=e.data.json()}catch(x){}e.waitUntil(self.registration.showNotification(d.title,{body:d.body,icon:'icon.png'}))});
-self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.openWindow('./'))});
+self.addEventListener('push',e=>{let d={title:'거래량 알림',body:''};try{d=e.data.json()}catch(x){}e.waitUntil(self.registration.showNotification(d.title,{body:d.body,icon:'icon.png',silent:false}))});
+/* 켜져 있는 앱이 있으면 그 화면을 앞으로. 새로 열면 뒤로 갈 화면이 쌓여서 왼쪽에서 밀 때 예전 화면이 나옴 */
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil((async()=>{for(const c of await clients.matchAll({type:'window',includeUncontrolled:true}))if(keyOf(c.url)===ROOT)try{if(await c.focus())return}catch(x){}return clients.openWindow('./')})())});
