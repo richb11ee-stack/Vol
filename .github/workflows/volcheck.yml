@@ -4,50 +4,17 @@ permissions: {contents: write}
 jobs:
   get:
     if: github.actor != 'github-actions[bot]'
-    runs-on: ubuntu-latest
-    timeout-minutes: 6
+    runs-on: macos-15
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v5
       - run: |
-          pip install -q playwright websockets
-          mkdir -p d && cat > /tmp/g.py <<'P'
-          import json,time
-          from playwright.sync_api import sync_playwright
-          O={}
-          mk=lambda t:(lambda r:r.fulfill(body=t,content_type='text/html; charset=utf-8'))
-          with sync_playwright() as p:
-              b=p.chromium.launch(channel='chrome')
-              for nm,vp,q in(('m',{'width':375,'height':812},''),('p',{'width':1920,'height':950},'?pc')):
-                  c=b.new_context(viewport=vp,device_scale_factor=2 if nm=='m' else 1,has_touch=nm=='m',locale='ko-KR',timezone_id='Asia/Seoul',service_workers='block')
-                  for n in('index','btc'):
-                      t=open('d/site/'+n+'.html',encoding='utf-8').read()
-                      if n=='btc':k=t.rindex('\n}</script>');t=t[:k]+'\nwindow.__e=z=>eval(z);'+t[k:]
-                      c.route('**/Vol/'+('?*' if n=='index' else 'btc.html*'),mk(t))
-                      if n=='index':c.route('**/Vol/',mk(t))
-                  g=c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)));t0=time.time();g.goto('https://richb11ee-stack.github.io/Vol/'+q)
-                  if nm=='m':g.wait_for_timeout(1500);t0=time.time();g.click('[data-t=liq]')
-                  f=None
-                  for _ in range(200):
-                      f=next((x for x in g.frames if 'btc.html' in x.url),None)
-                      try:
-                          if f and f.evaluate("__e('K.length')")>300:break
-                      except Exception:pass
-                      g.wait_for_timeout(50)
-                  O[nm+' first']=round(time.time()-t0,2)
-                  st=lambda:f.evaluate("[document.querySelector('#ex').textContent,document.querySelector('#px').textContent,document.querySelector('#st').textContent,document.querySelector('#msg').hidden,__e('K.length'),__e('sym'),__e('SK'),__e('quickMs')]")
-                  g.wait_for_timeout(4000);O[nm]=st();g.screenshot(path='d/site/'+nm+'1.png')
-                  O[nm+' px']=f.evaluate("new Promise(ok=>{const e=document.querySelector('#px');let n=0,l=e.textContent,G=[],a=performance.now();const m=new MutationObserver(()=>{if(e.textContent!==l){l=e.textContent;n++;const b=performance.now();G.push(Math.round(b-a));a=b}});m.observe(e,{childList:true,characterData:true,subtree:true});setTimeout(()=>ok([n,G.sort((x,y)=>x-y)[G.length>>1]]),20000)})")
-                  O[nm+' lag']=f.evaluate("new Promise(ok=>{const D=[];const t=setInterval(()=>{const q=__e('TP&&TP.T');if(q&&D.at(-1)?.[0]!==q)D.push([q,Date.now()-q])},5);setTimeout(()=>{clearInterval(t);const d=D.map(x=>x[1]).sort((a,b)=>a-b);ok([d.length,d[d.length>>1],d[Math.floor(d.length*.9)]])},12000)})")
-                  for s,tf in(('NVDA','15m'),('ANT','1h'),('CL','1d'),('SKHYNIX','4h'),('ZEC','1m'),('XAU','1w'),('CRML','5m')):
-                      f.evaluate(f"__e(\"change('{s}','{tf}')\")");t1=time.time()
-                      for _ in range(120):
-                          if f.evaluate("__e('K.length')")>20:break
-                          g.wait_for_timeout(30)
-                      d=round(time.time()-t1,2);g.wait_for_timeout(1800);O[nm+' '+s+' '+tf]=[d]+st()+[f.evaluate("__e('K.slice(1).filter((k,i)=>k.t<=K[i].t).length')")]
-                  g.screenshot(path='d/site/'+nm+'2.png');O[nm+' err']=E;c.close()
-              b.close()
-          json.dump(O,open('d/site/o.json','w'),ensure_ascii=False)
-
-          P
-          python3 /tmp/g.py
-          git config user.name x; git config user.email x@x; git add d; git commit -qm data; git push -q origin HEAD:volcheck
+          set -x
+          mkdir -p d/lb; (cd d && python3 -m http.server 8123 >/dev/null 2>&1 &)
+          D=$(xcrun simctl list devices available -j | python3 -c "import json,sys;j=json.load(sys.stdin)['devices'];l=[(k,d['name'],d['udid']) for k,v in j.items() if 'iOS' in k for d in v if 'iPhone' in d['name']];print(l,file=sys.stderr);print(sorted(l)[-1][2])")
+          xcrun simctl boot $D; xcrun simctl bootstatus $D -b
+          xcrun simctl openurl $D http://localhost:8123/lb.html; sleep 45
+          xcrun simctl io $D screenshot d/lb/ios.png; sleep 20; xcrun simctl io $D screenshot d/lb/ios2.png
+      - run: |
+          git config user.name github-actions[bot]; git config user.email github-actions[bot]@users.noreply.github.com
+          git add d/lb && git commit -qm "sim" && git push -q
