@@ -160,7 +160,7 @@ function paintAll(){
   if(c.width!==Math.round(W*r)||c.height!==Math.round(H*r)){c.width=Math.round(W*r);c.height=Math.round(H*r)}
   const x=c.getContext('2d',{alpha:false});x.setTransform(r,0,0,r,0,0);x.fillStyle=blk_('#10171d');x.fillRect(0,0,W,H);
   x.save();x.beginPath();x.rect(0,0,W,ph);x.clip();x.imageSmoothingEnabled=false;
-  const a=Math.max(0,Math.floor(end-V.n)),one=cw*r<7?1:Math.max(1,Math.round(r)),bd=(w=>w-one&1?w+1<=cw*r+.3?w+1:w-1:w)(Math.max(one,Math.round(cw*r*.78))),R1=Math.min(N,Math.ceil(end+(PF+AX)/cw)+1);
+  const a=Math.max(0,Math.floor(end-V.n)),one=cw*r<7?1:Math.max(1,Math.round(r)),bd=(w=>w-one&1?w+1<=cw*r-1?w+1:Math.max(one,w-1):w)(Math.max(one,Math.round(cw*r*.78))),R1=Math.min(N,Math.ceil(end+(PF+AX)/cw)+1);
   /* 눈금선: 바이낸스처럼 가격 칸에서 끊지 않고 화면 끝까지. 가격은 선 바로 위에 얹음 */
   const sp=g.y[1]-g.y[0],raw=sp/(6.5*ph/pp),e10=10**Math.floor(Math.log10(raw)),st=[1,2,5,10].map(m=>m*e10).sort((a,b)=>Math.abs(Math.log(a/raw))-Math.abs(Math.log(b/raw)))[0],every=Math.max(1,Math.ceil(76/cw)),hair=v=>(Math.round(v*r)+.5)/r;
   x.strokeStyle=GRID;x.lineWidth=1/r;x.beginPath();for(let p=Math.ceil(Math.max(0,g.y[0])/st)*st;p<g.y[1];p+=st){const v=hair(Y(p));x.moveTo(0,v);x.lineTo(W,v)}for(let i=Math.ceil(a/every)*every;i<Math.max(N,W/cw+end-V.n);i+=every){const m=hair(X(i)+cw/2);x.moveTo(m,0);x.lineTo(m,ph)}x.stroke();
@@ -296,7 +296,7 @@ let half=false;const pre=new Map(),kGet=(s,t)=>{const key=s+t,o=pre.get(key);if(
 kWarm=(s,t)=>{const v=pre.get(s+t)?.v;if(!v?.length)return null;const o=+v[v.length-1][0],d=new Date(o);return Date.now()<(t==='1M'?Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1):o+TF[t][1])?v:null};
 let warmOn=false,warmNo=0;const warmUp=async()=>{if(warmOn||SPLIT||document.hidden||asleep||!ws||half||Date.now()<warmNo)return;warmOn=true;const s=sym;try{for(const t in TF){if(t===tf||kWarm(s,t))continue;if(s!==sym||document.hidden||asleep)return;await kGet(s,t);await new Promise(r=>setTimeout(r,80))}}catch(e){warmNo=Date.now()+3e4}finally{warmOn=false}};setInterval(warmUp,2e3);
 /* 봉만 먼저 보여주기 */
-const show=(k,old)=>{K=k.map(kl);const L=K[K.length-1],p=old&&lastP&&lastP.s===sym&&Date.now()-lastP.at<5e3?lastP.p:0;if(p&&Date.now()<nxt(L.t)){L.c=p;L.h=Math.max(L.h,p);L.l=Math.min(L.l,p)}half=true;setDec(L.c);V.n=Math.min(V.n,Math.max(20,K.length));$('msg').hidden=true;head();calc();if(!ws)open()};let lastP=null;
+const show=(k,old)=>{swp=false;K=k.map(kl);const L=K[K.length-1],p=old&&lastP&&lastP.s===sym&&Date.now()-lastP.at<5e3?lastP.p:0;if(p&&Date.now()<nxt(L.t)){L.c=p;L.h=Math.max(L.h,p);L.l=Math.min(L.l,p)}half=true;setDec(L.c);V.n=Math.min(V.n,Math.max(20,K.length));$('msg').hidden=true;head();calc();if(!ws)open()};let lastP=null;
 const seen=new Map(),stash=()=>{if(!K.length||half)return;const k=sym+tf;seen.delete(k);seen.set(k,{K:K.slice(-CNT(tf)),day,T24,at:Date.now()});if(seen.size>14)seen.delete(seen.keys().next().value)};
 const change=(s2,t2)=>{const same=s2===sym;if(K.length){lastP={s:sym,p:K[K.length-1].c,at:Date.now()};clean()}half=false;if(s2!==sym)undo=[];stash();gen++;drop();stop();clearTimeout(hold);P.clear();mode='';if(ws){ws.onclose=ws.onmessage=ws.onopen=null;ws.close(1000,'');ws=null}
   if(s2!==sym){day=T24=null;$('d24').innerHTML=$('d24')._h='';}
@@ -322,7 +322,7 @@ async function more(){const key=sym+tf;if(older||ended===key||K.length>=1450||!K
     if(add.length){K=add.concat(K);calc()}}
   catch(e){}finally{setTimeout(()=>{older=false},800)}}
 /* 봉 정보는 0.25초마다, 체결가는 0.1초마다 옴. 체결가로 지금 봉의 끝을 먼저 움직이고, 화면도 바로 새로 그림(그리는 데 오래 걸리는 폰이면 저절로 천천히) */
-/* 쉬고 있었으면 기다리지 않고 바로 그림. 잇따라 올 때만 폰이 버거워하지 않게 간격을 둠 */let TP=null,quickT=0,quickMs=0,quickAt=0;const quick=()=>{if(!quickT)quickT=setTimeout(()=>{quickT=0;quickAt=performance.now();if(K.length&&!document.hidden){head();draw()}},Math.max(0,quickAt+Math.max(12,Math.min(150,quickMs*3))-performance.now()))};
+/* 쉬고 있었으면 기다리지 않고 바로 그림. 잇따라 올 때만 폰이 버거워하지 않게 간격을 둠 */let TP=null,quickT=0,quickMs=0,quickAt=0;const quick=()=>{if(!quickT)quickT=setTimeout(()=>{quickT=0;quickAt=performance.now();if(K.length&&!document.hidden){head();draw()}},Math.max(0,quickAt+Math.max(8,Math.min(150,quickMs*2))-performance.now()))};
 function open(){TP=null;if(ws){ws.onclose=ws.onmessage=null;ws.close(1000,'')}
   const ox=OX,iv=IV(tf),inst=OXID(sym);let w,got=false,hb;try{w=ws=new WebSocket(ox?'wss://ws.okx.com:8443/ws/v5/business':`wss://fstream.binance.com/market/stream?streams=${S().toLowerCase()}@kline_${iv}/${S().toLowerCase()}@aggTrade`)}catch(e){return}lastMsg=Date.now();w.onopen=()=>{if(w!==ws)return;if(ox){w.send(JSON.stringify({op:'subscribe',args:[{channel:'candle'+(OXBAR[iv]||iv),instId:inst},{channel:'trades-all',instId:inst}]}));hb=setInterval(()=>{if(w===ws&&w.readyState===1)w.send('ping');else clearInterval(hb)},12e3)}stat('실시간')};
   w.onmessage=e=>{if(w!==ws)return;if(ox&&e.data==='pong'){lastMsg=Date.now();return}let m;try{m=JSON.parse(e.data)}catch(_){return}if(!m.data)return;got=true;wsBad=0;lastMsg=Date.now();stat('실시간');
