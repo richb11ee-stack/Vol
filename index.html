@@ -222,11 +222,11 @@ function tipN(){try{const n=+localStorage.getItem('altip')||0;localStorage.setIt
 function addAl(s,p,px){AL=getAl();if(!(p>0)||p===px)return tell_('지금 가격과 같아요. 조금 위나 아래로 옮겨서 눌러 주세요');if(AL.some(a=>a.s===s&&a.p===p))return tell_('이미 있는 알람이에요');
 const a={s,p,d:p>px?1:-1,at:Date.now()};seed(a);AL.push(a);setAl();showAl();added(a)}
 // 알람 목소리는 화면이 다 뜬 뒤에 따로 받고, 한 번 받으면 폰에 저장해 둠. 목소리를 바꾸면 v 번호를 올릴 것
-const VOICE={},VURL='voice.json?v=4',PURL='price-voice.json?v=4',vGet=async u=>{let c;try{c=await caches.open('voice');const h=await c.match(u);if(h)return await h.json()}catch(e){}const r=await fetch(u);if(!r.ok)throw 0;const q=r.clone(),j=await r.json();try{for(const k of await c.keys())if(k.url.split('?')[0]===r.url.split('?')[0])c.delete(k);await c.put(u,q)}catch(e){}return j};
+const VOICE={},VURL='voice.json?v=5',PURL='price-voice.json?v=5',vGet=async u=>{let c;try{c=await caches.open('voice');const h=await c.match(u);if(h)return await h.json()}catch(e){}const r=await fetch(u);if(!r.ok)throw 0;const q=r.clone(),j=await r.json();try{for(const k of await c.keys())if(k.url.split('?')[0]===r.url.split('?')[0])c.delete(k);await c.put(u,q)}catch(e){}return j};
 // 미리 받아서 저장만 함. 3MB를 켤 때마다 읽어 들이지 않음
 const vKeep=async u=>{try{const c=await caches.open('voice');if(!await c.match(u))await vGet(u)}catch(e){}};
 let vLoad,palLoad;const voices=()=>vLoad||=vGet(VURL).then(j=>{Object.assign(VOICE,j)}).catch(()=>{vLoad=null});
-const BURL='box-voice.json?v=3';let bxvLoad;const bxVoice=()=>VOICE.BRF?null:bxvLoad||=vGet(BURL).then(j=>{Object.assign(VOICE,j)}).catch(()=>{}).finally(()=>{bxvLoad=null}),isBx=k=>k==='BRF'||/[BR]$/.test(k)&&(US.includes(k.slice(0,-1))||COINS.includes(k.slice(0,-1)));
+const BURL='box-voice.json?v=4';let bxvLoad;const bxVoice=()=>VOICE.BRF?null:bxvLoad||=vGet(BURL).then(j=>{Object.assign(VOICE,j)}).catch(()=>{}).finally(()=>{bxvLoad=null}),isBx=k=>k==='BRF'||/[BR]$/.test(k)&&(US.includes(k.slice(0,-1))||COINS.includes(k.slice(0,-1)));
 function palVoice(){if(VOICE.BTCP)return;return palLoad||=vGet(PURL).then(j=>{Object.assign(VOICE,j)}).catch(()=>{}).finally(()=>{palLoad=null})}
 // k는 15분봉들(오래된 것부터). 만든 뒤에 생긴 움직임만 봄. 앱을 닫은 사이 지나간 것도 다시 켜면 찾아서 알려줌
 // 선 알람: 큰 차트에서 종을 켠 추세선과 수평선. 추세선은 끝점 뒤로도 이어서 봄. 컴퓨터의 server.py와 같은 규칙
