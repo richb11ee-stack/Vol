@@ -112,7 +112,7 @@ let pcv='';try{pcv=localStorage.getItem('pcview')}catch(e){}const PC=/[?&]pc\b/.
 <script type="text/plain" id="app">
 document.addEventListener('selectstart',e=>{if(!e.target.closest?.('textarea,input'))e.preventDefault()});document.addEventListener('selectionchange',()=>{const s=getSelection();if(s&&!s.isCollapsed&&!document.activeElement?.matches?.('textarea,input'))s.removeAllRanges()});
 const COINS=['BTC','ETH','ZEC','HYPE','SOL','DOGE','NEAR','ENA'],STOCKS=['QQQ','ANT','SOXL','XAU','SNDK','NVDA','XAG','MU','KORU','SKHYNIX','MSTR','BZ','SPCX','CL','INTC','AMD','TSLA','META','ORCL','CRCL','MSFT','PLTR','RKLB','AVGO','CRWV','NBIS','MRVL','CBRS','USAR','CRML','CYPH','GPRO'],ALL=[...COINS,...STOCKS];
-const NB=44,LEN=70,BAR=9e5,MIN=1e5; // 평균 낼 봉 개수, 15분, 최소 거래대금
+const NB0=44/* 받아 둘 봉 */,LEN=70,BAR=9e5,MIN=1e5; // 평균 낼 봉 개수, 15분, 최소 거래대금
 // 알림 변동률 기준(%). 컴퓨터의 server.py와 같게 유지
 const MOVE={BTC:.3,ETH:.3},need=s=>MOVE[s]||1;
 // 종목 묶음과 한글 이름
@@ -150,7 +150,7 @@ if(q&&!q.tmp){const k=await get(url+1);if(!k||!k[0])return null;if(k[0][0]===q.t
 const k=await get(url+(LEN+1+days*96)),c=k&&k.pop();if(!c||k.length<LEN)return null;if(q&&c[0]<q.t)return LV[s]?{...q,c:LV[s]}:null;
 const avg=i=>{let t=0;for(let j=i-LEN;j<i;j++)t+=+k[j][5];return t/LEN},hist=[];
 if(days)for(let i=Math.max(LEN,k.length-96);i<k.length;i++){const m=avg(i),x=m?k[i][5]/m:0;if(x>=3&&+k[i][7]>=MIN)hist.push({s,x,t:k[i][0],o:+k[i][1],c:+k[i][4],w:swing(k[i])})}
-cache[key]={t:c[0],m:avg(k.length),hist,k:days?k.slice(-NB-LEN):null};return{...cache[key],c:api===FUT?fresher(LV[s],c):c}}
+cache[key]={t:c[0],m:avg(k.length),hist,k:days?k.slice(-NB0-LEN):null};return{...cache[key],c:api===FUT?fresher(LV[s],c):c}}
 const times=b=>{const raw=b.m?b.c[5]/b.m:0;return[raw,raw/Math.min(1,Math.max(.2,(Date.now()-b.t)/BAR))]}; // [실제, 예상]
 async function one(s){const[f,p]=await Promise.all([bars(FUT,s,1),COINS.includes(s)?bars(SPOT,s,0).catch(()=>null):null]);if(!f)return null;
 const[raw,x]=times(f);return{s,raw,x,spot:p?times(p)[1]:null,t:f.t,usd:+f.c[7],price:f.c[4],v:pct(+f.c[1],+f.c[4]),w:swing(f.c),hist:f.hist,k:[...f.k,f.c]}}
@@ -176,7 +176,7 @@ const d=await(oldJ[s]||(oldJ[s]=fetch(s.toLowerCase()+'-old.json').then(r=>r.ok?
 let o=d[t].map(r=>[r[0],r[1],r[2],r[3],r[4],r[5],0,r[6],0,r[7],r[8]]);if(k.length){const p=o.at(-1),q=k[0];if(p[0]===q[0]){o.pop();k[0]=[q[0],p[1],Math.max(p[2],q[2]),Math.min(p[3],q[3]),q[4],p[5]+ +q[5],q[6],p[7]+ +q[7],q[8],p[9]+ +q[9],p[10]+ +q[10]]}}else o=o.filter(r=>r[0]<=end);return o.concat(k).slice(-n)}
 // 같은 요청이 이미 가고 있으면 그 답을 같이 씀(누르는 순간 미리 받기 시작하므로)
 const fly_={};function pull(s,t=minis[s]){if(!t||t==='15m')return Promise.resolve();const k=s+t;return fly_[k]||(fly_[k]=pull_(s,t).finally(()=>{delete fly_[k]}))}
-async function pull_(s,t){try{const k=await past(s,t,await get(`${FUT.replace('15m',t)}${s}USDT&limit=${NB+LEN+1}`),NB+LEN+1);if(k?.length){const o=more[s+t]?.at(-1);k[k.length-1]=fresher(o,k[k.length-1]);more[s+t]=k;delete bad[s+t];return true}}catch(e){}bad[s+t]=1;return !more[s+t]}
+async function pull_(s,t){try{const k=await past(s,t,await get(`${FUT.replace('15m',t)}${s}USDT&limit=${NB0+LEN+1}`),NB0+LEN+1);if(k?.length){const o=more[s+t]?.at(-1);k[k.length-1]=fresher(o,k[k.length-1]);more[s+t]=k;delete bad[s+t];return true}}catch(e){}bad[s+t]=1;return !more[s+t]}
 // 봉 간격을 누르면 바로 바뀌게: 화면에 보이는 펼친 창은 다른 간격의 기록도 미리 받아둠
 const warm=(s,t)=>t==='15m'||!!more[s+t]?.length&&Date.now()<nxt(+more[s+t].at(-1)[0],t),wait={};let warmOn=false,warmNo=0;
 async function warmUp(){if(warmOn||!ready_||performance.now()-bootAt<6e3||document.hidden||$('now').hidden||Date.now()<warmNo)return;warmOn=true;try{for(const s of Object.keys(minis)){for(const t in TF){if(document.hidden||!minis[s]||t===minis[s]||warm(s,t))continue;const b=boxOf(s)?.getBoundingClientRect();if(!b||b.bottom<0||b.top>innerHeight)break;await pull(s,t);if(bad[s+t]){delete bad[s+t];warmNo=Date.now()+3e4;return}await new Promise(r=>setTimeout(r,250))}}}finally{warmOn=false}}
@@ -189,6 +189,8 @@ subs();return pull(s,t).then(()=>{if(minis[s]!==t)return;delete wait[s];if(boxOf
 const view={},cross={},yv={},noA=new Set(),vz={}/* noA: A(오토)를 끈 종목, vz: 오토인 채로 가격 칸을 끌어 늘린 정도 */,yr={},store={},done={},busy={},GAP=12,RW=58+GAP,/* GAP: 마지막 봉과 가격 칸 사이 빈자리. 현재가 점선은 여기에만 그림 */PH=132,VT=PH+24,VH=38,SH=VT+VH+16,
 boxW=()=>PC?$('coins').clientWidth-26:Math.min(innerWidth,480)-54,num7=b=>[b[0],+b[1],+b[2],+b[3],+b[4],+b[5],+b[7]],
 reset=s=>{delete view[s];delete cross[s];delete yv[s];delete vz[s];noA.delete(s);for(const t in TF)delete store[s+t],delete done[s+t]};
+// 처음 보여 줄 봉 개수: OKX 작은 차트와 같은 굵기(봉 하나에 7.14px). 폰이 넓으면 조금 더, 좁으면 조금 덜 나옴
+let NB=38;const fitNB=()=>{const w=boxW();if(w>150)NB=Math.max(24,Math.min(NB0,Math.round((w-RW)/7.14)))};fitNB();addEventListener('resize',fitNB);
 // 지금 봉들과, 뒤로 넘기며 받아둔 지난 봉들을 하나로 이음
 function chain(r){const t=minis[r.s],key=r.s+t,live=((t==='15m'?r.k:more[key])||[]).map(num7);if(!live.length)return live;if(t!=='15m'){const b=live.at(-1),p=+r.price;if(r.t>=b[0]&&r.t<nxt(b[0],t)&&p>0){b[4]=p;b[2]=Math.max(b[2],p);b[3]=Math.min(b[3],p)}}let o=store[key];
 if(o&&live[0][0]-o[o.length-1][0]>TF[t][1]*1.5){delete store[key];delete done[key];delete view[r.s];o=null} // 오래 꺼둬서 중간이 비면 처음부터
