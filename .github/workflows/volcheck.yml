@@ -4,27 +4,11 @@ permissions: {contents: write}
 jobs:
   get:
     if: github.actor != 'github-actions[bot]'
-    runs-on: macos-15
-    timeout-minutes: 18
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v5
-      - run: |
-          set -x
-          mkdir -p d/lb; pip3 install -q --break-system-packages playwright && python3 -m playwright install webkit >/dev/null
-          python3 - <<'P' || true
-          from playwright.sync_api import sync_playwright
-          with sync_playwright() as p:
-              b=p.webkit.launch()
-              for s in(1,2,3):c=b.new_context(viewport={'width':375,'height':812},device_scale_factor=s);g=c.new_page();g.set_content(open('d/lb.html',encoding='utf-8').read());g.screenshot(path=f'd/lb/wk{s}.png')
-              b.close()
-          P
-          (cd d && python3 -m http.server 8123 >/dev/null 2>&1 &)
-          D=$(xcrun simctl list devices available -j | python3 -c "import json,sys;j=json.load(sys.stdin)['devices'];l=[(k,d['name'],d['udid']) for k,v in j.items() if 'iOS' in k for d in v if 'iPhone' in d['name']];print(l,file=sys.stderr);print(sorted([x for x in l if 'Pro' in x[1] and 'Max' not in x[1]])[-1][2])")
-          xcrun simctl boot $D; xcrun simctl bootstatus $D -b
-          set +e
-          git config user.name github-actions[bot]; git config user.email github-actions[bot]@users.noreply.github.com; git add d/lb && git commit -qm wk && git push -q
-          sleep 30; for i in 1 2 3 4 5;do xcrun simctl openurl $D http://localhost:8123/lb.html && break; sleep 20;done; sleep 45
-          xcrun simctl io $D screenshot d/lb/ios.png; sleep 20; xcrun simctl io $D screenshot d/lb/ios2.png
+      - run: pip install -q websockets && python3 coinpick.py && gzip -f d/cp/x.json
       - run: |
           git config user.name github-actions[bot]; git config user.email github-actions[bot]@users.noreply.github.com
-          git add d/lb && git commit -qm "sim" && git push -q
+          git add d/cp && git commit -qm "cp" && git push -q
