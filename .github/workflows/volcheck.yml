@@ -14,6 +14,7 @@ jobs:
           import json,time
           from playwright.sync_api import sync_playwright
           O={}
+          mk=lambda t:(lambda r:r.fulfill(body=t,content_type='text/html; charset=utf-8'))
           with sync_playwright() as p:
               b=p.chromium.launch(channel='chrome')
               for nm,vp,q in(('m',{'width':375,'height':812},''),('p',{'width':1920,'height':950},'?pc')):
@@ -21,8 +22,8 @@ jobs:
                   for n in('index','btc'):
                       t=open('d/site/'+n+'.html',encoding='utf-8').read()
                       if n=='btc':k=t.rindex('\n}</script>');t=t[:k]+'\nwindow.__e=z=>eval(z);'+t[k:]
-                      c.route('**/Vol/'+('?*' if n=='index' else 'btc.html*'),lambda r,t=t:r.fulfill(body=t,content_type='text/html; charset=utf-8'))
-                      if n=='index':c.route('**/Vol/',lambda r,t=t:r.fulfill(body=t,content_type='text/html; charset=utf-8'))
+                      c.route('**/Vol/'+('?*' if n=='index' else 'btc.html*'),mk(t))
+                      if n=='index':c.route('**/Vol/',mk(t))
                   g=c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)));t0=time.time();g.goto('https://richb11ee-stack.github.io/Vol/'+q)
                   if nm=='m':g.wait_for_timeout(1500);t0=time.time();g.click('[data-t=liq]')
                   f=None
