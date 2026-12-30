@@ -11,27 +11,42 @@ jobs:
       - run: |
           pip install -q playwright websockets
           mkdir -p d && cat > /tmp/g.py <<'P'
-          import json,time,asyncio,urllib.request as u
+          import json,time
           from playwright.sync_api import sync_playwright
           O={}
-          def get(x):
-              try:
-                  r=u.urlopen(u.Request(x,headers={'User-Agent':'Mozilla/5.0','Origin':'https://richb11ee-stack.github.io'}),timeout=20);return dict(r.headers),json.loads(r.read())
-              except Exception as e:return str(e)[:200],None
-          h,j=get('https://www.okx.com/api/v5/public/instruments?instType=SWAP');O['inst']=[[x['instId'],x['ctVal'],x['ctValCcy'],x['tickSz'],x['state'],x.get('listTime')] for x in (j or {'data':[]})['data'] if x['instId'].endswith('-USDT-SWAP')]
-          O['hdr']=h if isinstance(h,str) else {k:v for k,v in h.items() if 'ccess' in k or 'imit' in k or 'erver' in k}
-          for i,b,l in(('BTC-USDT-SWAP','15m',300),('BTC-USDT-SWAP','1D',300),('BTC-USDT-SWAP','1Dutc',300),('BTC-USDT-SWAP','1Wutc',300),('BTC-USDT-SWAP','1Mutc',300),('BTC-USDT-SWAP','4H',300),('NVDA-USDT-SWAP','15m',300),('ANTHROPIC-USDT-SWAP','15m',300),('ZEC-USDT-SWAP','5m',300)):
-              h,j=get(f'https://www.okx.com/api/v5/market/candles?instId={i}&bar={b}&limit={l}');d=(j or {}).get('data') or [];O[f'{i} {b}']=[len(d),d[:2],d[-1:],None if j else h,(j or {}).get('msg')]
-          h,j=get('https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT-SWAP&bar=15m&limit=300');O['hist']=[len((j or {}).get('data') or []),h if not j else '']
-          h,j=get('https://www.okx.com/api/v5/market/ticker?instId=BTC-USDT-SWAP');O['tick']=j
           with sync_playwright() as p:
-              b=p.chromium.launch(channel='chrome');g=b.new_page();g.goto('https://richb11ee-stack.github.io/Vol/watch.json')
-              O['browser']=g.evaluate("""async()=>{const o={};for(const x of['https://www.okx.com/api/v5/market/candles?instId=BTC-USDT-SWAP&bar=15m&limit=300','https://www.okx.com/api/v5/market/ticker?instId=BTC-USDT-SWAP','https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=15m&limit=2','https://api.bybit.com/v5/market/kline?category=linear&symbol=BTCUSDT&interval=15&limit=2']){const t=performance.now();try{const r=await fetch(x),j=await r.json();o[x]=[r.status,Math.round(performance.now()-t),JSON.stringify(j).slice(0,120)]}catch(e){o[x]=String(e)}}return o}""")
-              O['ws']=g.evaluate("""async()=>{const run=(url,sub,pick,ms,ping)=>new Promise(ok=>{const T=[],D=[];let w,m0='';try{w=new WebSocket(url)}catch(e){return ok(String(e))}const t0=performance.now();let op=0;w.onopen=()=>{op=performance.now()-t0;if(sub)w.send(JSON.stringify(sub));if(ping)setInterval(()=>{try{w.send('ping')}catch(e){}},15000)};w.onmessage=e=>{if(!m0&&e.data.length>150)m0=e.data.slice(0,420);try{const q=pick(JSON.parse(e.data));if(q){T.push(performance.now());D.push(Date.now()-q)}}catch(x){}};w.onclose=e=>{m0=m0||('close '+e.code+' '+e.reason)};setTimeout(()=>{const g=T.slice(1).map((x,i)=>x-T[i]).sort((a,b)=>a-b),d=[...D].sort((a,b)=>a-b),q=(a,p)=>Math.round(a[Math.floor(a.length*p)]??-1);w.onclose=null;w.close();ok({open:Math.round(op),n:T.length,gap50:q(g,.5),gap90:q(g,.9),gapMax:q(g,.999),lag50:q(d,.5),lag90:q(d,.9),m0})},ms)});
-                const P='wss://ws.okx.com:8443/ws/v5/public',B='wss://ws.okx.com:8443/ws/v5/business',S=(c,i)=>({op:'subscribe',args:[{channel:c,instId:i}]}),r={};
-                const L=[['okx candle15m BTC',B,S('candle15m','BTC-USDT-SWAP'),j=>j.data&&Date.now()],['okx trades BTC',P,S('trades','BTC-USDT-SWAP'),j=>j.data&&+j.data[0].ts],['okx tickers BTC',P,S('tickers','BTC-USDT-SWAP'),j=>j.data&&+j.data[0].ts],['okx trades NVDA',P,S('trades','NVDA-USDT-SWAP'),j=>j.data&&+j.data[0].ts],['okx candle15m NVDA',B,S('candle15m','NVDA-USDT-SWAP'),j=>j.data&&Date.now()],['okx trades-all BTC',B,S('trades-all','BTC-USDT-SWAP'),j=>j.data&&+j.data[0].ts],['bin kline BTC','wss://fstream.binance.com/market/stream?streams=btcusdt@kline_15m',null,j=>j.data&&j.data.E],['bin agg BTC','wss://fstream.binance.com/market/stream?streams=btcusdt@aggTrade',null,j=>j.data&&j.data.T],['bin agg NVDA','wss://fstream.binance.com/market/stream?streams=nvdausdt@aggTrade',null,j=>j.data&&j.data.T],['bin kline NVDA','wss://fstream.binance.com/market/stream?streams=nvdausdt@kline_15m',null,j=>j.data&&j.data.E]];
-                const a=await Promise.all(L.map(x=>run(x[1],x[2],x[3],45000,x[0][0]==='o')));L.forEach((x,i)=>r[x[0]]=a[i]);return r}""");b.close()
-          json.dump(O,open('d/okp.json','w'),ensure_ascii=False)
+              b=p.chromium.launch(channel='chrome')
+              for nm,vp,q in(('m',{'width':375,'height':812},''),('p',{'width':1920,'height':950},'?pc')):
+                  c=b.new_context(viewport=vp,device_scale_factor=2 if nm=='m' else 1,has_touch=nm=='m',locale='ko-KR',timezone_id='Asia/Seoul',service_workers='block')
+                  for n in('index','btc'):
+                      t=open('d/site/'+n+'.html',encoding='utf-8').read()
+                      if n=='btc':k=t.rindex('\n}</script>');t=t[:k]+'\nwindow.__e=z=>eval(z);'+t[k:]
+                      c.route('**/Vol/'+('?*' if n=='index' else 'btc.html*'),lambda r,t=t:r.fulfill(body=t,content_type='text/html; charset=utf-8'))
+                      if n=='index':c.route('**/Vol/',lambda r,t=t:r.fulfill(body=t,content_type='text/html; charset=utf-8'))
+                  g=c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)));t0=time.time();g.goto('https://richb11ee-stack.github.io/Vol/'+q)
+                  if nm=='m':g.wait_for_timeout(1500);t0=time.time();g.click('[data-t=liq]')
+                  f=None
+                  for _ in range(200):
+                      f=next((x for x in g.frames if 'btc.html' in x.url),None)
+                      try:
+                          if f and f.evaluate("__e('K.length')")>300:break
+                      except Exception:pass
+                      g.wait_for_timeout(50)
+                  O[nm+' first']=round(time.time()-t0,2)
+                  st=lambda:f.evaluate("[document.querySelector('#ex').textContent,document.querySelector('#px').textContent,document.querySelector('#st').textContent,document.querySelector('#msg').hidden,__e('K.length'),__e('sym'),__e('SK'),__e('quickMs')]")
+                  g.wait_for_timeout(4000);O[nm]=st();g.screenshot(path='d/site/'+nm+'1.png')
+                  O[nm+' px']=f.evaluate("new Promise(ok=>{const e=document.querySelector('#px');let n=0,l=e.textContent,G=[],a=performance.now();const m=new MutationObserver(()=>{if(e.textContent!==l){l=e.textContent;n++;const b=performance.now();G.push(Math.round(b-a));a=b}});m.observe(e,{childList:true,characterData:true,subtree:true});setTimeout(()=>ok([n,G.sort((x,y)=>x-y)[G.length>>1]]),20000)})")
+                  O[nm+' lag']=f.evaluate("new Promise(ok=>{const D=[];const t=setInterval(()=>{const q=__e('TP&&TP.T');if(q&&D.at(-1)?.[0]!==q)D.push([q,Date.now()-q])},5);setTimeout(()=>{clearInterval(t);const d=D.map(x=>x[1]).sort((a,b)=>a-b);ok([d.length,d[d.length>>1],d[Math.floor(d.length*.9)]])},12000)})")
+                  for s,tf in(('NVDA','15m'),('ANT','1h'),('CL','1d'),('SKHYNIX','4h'),('ZEC','1m'),('XAU','1w'),('CRML','5m')):
+                      f.evaluate(f"__e(\"change('{s}','{tf}')\")");t1=time.time()
+                      for _ in range(120):
+                          if f.evaluate("__e('K.length')")>20:break
+                          g.wait_for_timeout(30)
+                      d=round(time.time()-t1,2);g.wait_for_timeout(1800);O[nm+' '+s+' '+tf]=[d]+st()+[f.evaluate("__e('K.slice(1).filter((k,i)=>k.t<=K[i].t).length')")]
+                  g.screenshot(path='d/site/'+nm+'2.png');O[nm+' err']=E;c.close()
+              b.close()
+          json.dump(O,open('d/site/o.json','w'),ensure_ascii=False)
+
           P
           python3 /tmp/g.py
           git config user.name x; git config user.email x@x; git add d; git commit -qm data; git push -q origin HEAD:volcheck
