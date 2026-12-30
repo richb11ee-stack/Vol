@@ -9,54 +9,29 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: |
-          mkdir -p d ic && cat > /tmp/g.py <<'P'
-          import urllib.request as u,json,concurrent.futures as f
-          H={'User-Agent':'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1'}
+          pip install -q playwright websockets
+          mkdir -p d && cat > /tmp/g.py <<'P'
+          import json,time,asyncio,urllib.request as u
+          from playwright.sync_api import sync_playwright
+          O={}
           def get(x):
               try:
-                  r=u.urlopen(u.Request(x,headers=H),timeout=20);return r.status,dict(r.headers),r.read()
-              except Exception as e:return getattr(e,'code',str(e)[:80]),{},b''
-          S='BTC ETH ZEC HYPE SOL DOGE NEAR ENA QQQ ANT SOXL XAU SNDK NVDA XAG MU KORU SKHYNIX MSTR BZ SPCX CL INTC AMD TSLA META GOOGL AMZN ORCL CRCL MSFT PLTR RKLB AVGO CRWV NBIS MRVL'.split()
-          import re
-          O={}
-          import re,zipfile,io,gzip
-          B='https://s3-ap-northeast-1.amazonaws.com/data.binance.vision';R='data/futures/um/daily/klines/'
-          def ls(pre):
-              o=[];m=''
-              while 1:
-                  t=get(B+'?prefix='+pre+'&marker='+m)[2].decode();k=re.findall('<Key>(.*?)</Key>',t);o+=k
-                  if '<IsTruncated>true' not in t or not k:return sorted(x for x in o if x.endswith('.zip'))
-                  m=k[-1]
-          def rows(k):
-              for _ in range(3):
-                  try:
-                      z=zipfile.ZipFile(io.BytesIO(get('https://data.binance.vision/'+k)[2]));return [l.split(',') for l in z.read(z.namelist()[0]).decode().split() if l[0].isdigit()]
-                  except Exception:pass
-              return []
-          import gzip
-          S='BTC ETH ZEC HYPE SOL NVDA SNDK SOXL MSTR TSLA'.split()
-          for pre in('data/futures/um/daily/liquidationSnapshot/BTCUSDT/','data/futures/um/daily/metrics/BTCUSDT/','data/futures/um/daily/metrics/NVDAUSDT/'):
-              k=ls(pre);print(pre,len(k),k[-2:],flush=True)
-          def mrows(k):
-              for _ in range(3):
-                  try:
-                      z=zipfile.ZipFile(io.BytesIO(get('https://data.binance.vision/'+k)[2]));return z.read(z.namelist()[0]).decode().split('\n')
-                  except Exception:pass
-              return []
-          with gzip.open('d/oi.csv.gz','wt') as o,gzip.open('d/oik.csv.gz','wt') as q:
-              jobs=[]
-              for s in S:
-                  jobs+=[(s,'m',k) for k in ls('data/futures/um/daily/metrics/'+s+'USDT/')[-92:]]+[(s,'k',k) for k in ls(R+s+'USDT/5m/')[-92:]]
-              print(len(jobs),flush=True)
-              with f.ThreadPoolExecutor(24) as e:
-                  for (s,t,k),r in zip(jobs,e.map(lambda j:mrows(j[2]) if j[1]=='m' else rows(j[2]),jobs)):
-                      if t=='m':
-                          if k==jobs[0][2]:print(r[:3],flush=True)
-                          for l in r[1:]:
-                              c=l.split(',')
-                              if len(c)>3:o.write(','.join([s,c[0]]+c[2:])+'\n')
-                      else:
-                          for c in r:q.write(','.join([s]+[c[i] for i in(0,1,2,3,4,7,10)])+'\n')
+                  r=u.urlopen(u.Request(x,headers={'User-Agent':'Mozilla/5.0','Origin':'https://richb11ee-stack.github.io'}),timeout=20);return dict(r.headers),json.loads(r.read())
+              except Exception as e:return str(e)[:200],None
+          h,j=get('https://www.okx.com/api/v5/public/instruments?instType=SWAP');O['inst']=[[x['instId'],x['ctVal'],x['ctValCcy'],x['tickSz'],x['state'],x.get('listTime')] for x in (j or {'data':[]})['data'] if x['instId'].endswith('-USDT-SWAP')]
+          O['hdr']=h if isinstance(h,str) else {k:v for k,v in h.items() if 'ccess' in k or 'imit' in k or 'erver' in k}
+          for i,b,l in(('BTC-USDT-SWAP','15m',300),('BTC-USDT-SWAP','1D',300),('BTC-USDT-SWAP','1Dutc',300),('BTC-USDT-SWAP','1Wutc',300),('BTC-USDT-SWAP','1Mutc',300),('BTC-USDT-SWAP','4H',300),('NVDA-USDT-SWAP','15m',300),('ANTHROPIC-USDT-SWAP','15m',300),('ZEC-USDT-SWAP','5m',300)):
+              h,j=get(f'https://www.okx.com/api/v5/market/candles?instId={i}&bar={b}&limit={l}');d=(j or {}).get('data') or [];O[f'{i} {b}']=[len(d),d[:2],d[-1:],None if j else h,(j or {}).get('msg')]
+          h,j=get('https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT-SWAP&bar=15m&limit=300');O['hist']=[len((j or {}).get('data') or []),h if not j else '']
+          h,j=get('https://www.okx.com/api/v5/market/ticker?instId=BTC-USDT-SWAP');O['tick']=j
+          with sync_playwright() as p:
+              b=p.chromium.launch(channel='chrome');g=b.new_page();g.goto('https://richb11ee-stack.github.io/Vol/watch.json')
+              O['browser']=g.evaluate("""async()=>{const o={};for(const x of['https://www.okx.com/api/v5/market/candles?instId=BTC-USDT-SWAP&bar=15m&limit=300','https://www.okx.com/api/v5/market/ticker?instId=BTC-USDT-SWAP','https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=15m&limit=2','https://api.bybit.com/v5/market/kline?category=linear&symbol=BTCUSDT&interval=15&limit=2']){const t=performance.now();try{const r=await fetch(x),j=await r.json();o[x]=[r.status,Math.round(performance.now()-t),JSON.stringify(j).slice(0,120)]}catch(e){o[x]=String(e)}}return o}""")
+              O['ws']=g.evaluate("""async()=>{const run=(url,sub,pick,ms,ping)=>new Promise(ok=>{const T=[],D=[];let w,m0='';try{w=new WebSocket(url)}catch(e){return ok(String(e))}const t0=performance.now();let op=0;w.onopen=()=>{op=performance.now()-t0;if(sub)w.send(JSON.stringify(sub));if(ping)setInterval(()=>{try{w.send('ping')}catch(e){}},15000)};w.onmessage=e=>{if(!m0&&e.data.length>150)m0=e.data.slice(0,420);try{const q=pick(JSON.parse(e.data));if(q){T.push(performance.now());D.push(Date.now()-q)}}catch(x){}};w.onclose=e=>{m0=m0||('close '+e.code+' '+e.reason)};setTimeout(()=>{const g=T.slice(1).map((x,i)=>x-T[i]).sort((a,b)=>a-b),d=[...D].sort((a,b)=>a-b),q=(a,p)=>Math.round(a[Math.floor(a.length*p)]??-1);w.onclose=null;w.close();ok({open:Math.round(op),n:T.length,gap50:q(g,.5),gap90:q(g,.9),gapMax:q(g,.999),lag50:q(d,.5),lag90:q(d,.9),m0})},ms)});
+                const P='wss://ws.okx.com:8443/ws/v5/public',B='wss://ws.okx.com:8443/ws/v5/business',S=(c,i)=>({op:'subscribe',args:[{channel:c,instId:i}]}),r={};
+                const L=[['okx candle15m BTC',B,S('candle15m','BTC-USDT-SWAP'),j=>j.data&&Date.now()],['okx trades BTC',P,S('trades','BTC-USDT-SWAP'),j=>j.data&&+j.data[0].ts],['okx tickers BTC',P,S('tickers','BTC-USDT-SWAP'),j=>j.data&&+j.data[0].ts],['okx trades NVDA',P,S('trades','NVDA-USDT-SWAP'),j=>j.data&&+j.data[0].ts],['okx candle15m NVDA',B,S('candle15m','NVDA-USDT-SWAP'),j=>j.data&&Date.now()],['okx trades-all BTC',B,S('trades-all','BTC-USDT-SWAP'),j=>j.data&&+j.data[0].ts],['bin kline BTC','wss://fstream.binance.com/market/stream?streams=btcusdt@kline_15m',null,j=>j.data&&j.data.E],['bin agg BTC','wss://fstream.binance.com/market/stream?streams=btcusdt@aggTrade',null,j=>j.data&&j.data.T],['bin agg NVDA','wss://fstream.binance.com/market/stream?streams=nvdausdt@aggTrade',null,j=>j.data&&j.data.T],['bin kline NVDA','wss://fstream.binance.com/market/stream?streams=nvdausdt@kline_15m',null,j=>j.data&&j.data.E]];
+                const a=await Promise.all(L.map(x=>run(x[1],x[2],x[3],45000,x[0][0]==='o')));L.forEach((x,i)=>r[x[0]]=a[i]);return r}""");b.close()
+          json.dump(O,open('d/okp.json','w'),ensure_ascii=False)
           P
-          python3 /tmp/g.py; ls -la ic | head -60
+          python3 /tmp/g.py
           git config user.name x; git config user.email x@x; git add d; git commit -qm data; git push -q origin HEAD:volcheck
