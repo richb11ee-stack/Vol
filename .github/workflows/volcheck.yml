@@ -34,16 +34,29 @@ jobs:
                   except Exception:pass
               return []
           import gzip
-          S='BTC ETH ZEC HYPE SOL DOGE NEAR ENA QQQ ANT SOXL XAU SNDK NVDA XAG MU KORU SKHYNIX MSTR BZ SPCX CL INTC AMD TSLA META ORCL CRCL MSFT PLTR RKLB AVGO CRWV NBIS MRVL CBRS USAR CRML CYPH GPRO'.split()
-          with gzip.open('d/al1m.csv.gz','wt') as o,gzip.open('d/al15.csv.gz','wt') as q:
-              def one(s):
-                  A=ls(R+s+'USDT/1m/')[-5:];Z=ls(R+s+'USDT/15m/')[-14:]
-                  return s,sum([rows(k) for k in A],[]),sum([rows(k) for k in Z],[]),A[-1][-14:-4] if A else ''
-              with f.ThreadPoolExecutor(12) as e:
-                  for s,x,y,l in e.map(one,S):
-                      for r in x:o.write(','.join([s]+[r[i] for i in(0,1,2,3,4,5,7)])+'\n')
-                      for r in y:q.write(','.join([s]+[r[i] for i in(0,1,2,3,4,5,7)])+'\n')
-                      print(s,len(x),len(y),l,flush=True)
+          S='BTC ETH ZEC HYPE SOL NVDA SNDK SOXL MSTR TSLA'.split()
+          for pre in('data/futures/um/daily/liquidationSnapshot/BTCUSDT/','data/futures/um/daily/metrics/BTCUSDT/','data/futures/um/daily/metrics/NVDAUSDT/'):
+              k=ls(pre);print(pre,len(k),k[-2:],flush=True)
+          def mrows(k):
+              for _ in range(3):
+                  try:
+                      z=zipfile.ZipFile(io.BytesIO(get('https://data.binance.vision/'+k)[2]));return z.read(z.namelist()[0]).decode().split('\n')
+                  except Exception:pass
+              return []
+          with gzip.open('d/oi.csv.gz','wt') as o,gzip.open('d/oik.csv.gz','wt') as q:
+              jobs=[]
+              for s in S:
+                  jobs+=[(s,'m',k) for k in ls('data/futures/um/daily/metrics/'+s+'USDT/')[-92:]]+[(s,'k',k) for k in ls(R+s+'USDT/5m/')[-92:]]
+              print(len(jobs),flush=True)
+              with f.ThreadPoolExecutor(24) as e:
+                  for (s,t,k),r in zip(jobs,e.map(lambda j:mrows(j[2]) if j[1]=='m' else rows(j[2]),jobs)):
+                      if t=='m':
+                          if k==jobs[0][2]:print(r[:3],flush=True)
+                          for l in r[1:]:
+                              c=l.split(',')
+                              if len(c)>3:o.write(','.join([s,c[0]]+c[2:])+'\n')
+                      else:
+                          for c in r:q.write(','.join([s]+[c[i] for i in(0,1,2,3,4,7,10)])+'\n')
           P
           python3 /tmp/g.py; ls -la ic | head -60
           git config user.name x; git config user.email x@x; git add d; git commit -qm data; git push -q origin HEAD:volcheck
