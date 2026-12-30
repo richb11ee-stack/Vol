@@ -1,8 +1,10 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#10171d"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="거래량 알림"><link rel="preconnect" href="https://fapi.binance.com" crossorigin><link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" href="icon.png?v=2"><title>거래량 알림</title><style>
 :root{--sb:calc(env(safe-area-inset-bottom)*.65);--tab:calc(53px + var(--sb));--bg:#10171d;--card:#19232c;--line:#2c3a46;--ink:#e8eef3;--sub:#9aaab8;--blue:#62a8c9;--x3:#ffd23f;--x5:#0bfb86}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* 큰 차트를 보는 동안 뒤에 있는 목록이 같이 밀리지 않게 잠금 */html{overscroll-behavior:none}html.lk,html.lk body{height:100%;min-height:0;overflow:hidden;touch-action:none}html.lk main{height:0;min-height:0;overflow:hidden}
+#newv{position:fixed;z-index:12;left:50%;transform:translateX(-50%);bottom:calc(var(--tab) + 4px);min-height:36px;padding:0 16px;border-radius:18px;background:#eef2f7;color:#10171d;font-size:14px;white-space:nowrap;box-shadow:0 4px 16px #0009}
 body{margin:0 auto;max-width:480px;padding:calc(env(safe-area-inset-top)*1.3 + 14px) 14px calc(env(safe-area-inset-bottom) + 84px);background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif;font-variant-numeric:tabular-nums}
 /* 아이폰이 맨 위를 흐리게 덮지 않도록: 화면 맨 위에 고정된 색 띠가 있으면 흐림 대신 이 색을 씀. 눈에는 안 보임 */
 #edge{position:fixed;z-index:99;top:0;left:0;right:0;height:12px;pointer-events:none;background-color:#10171d;-webkit-background-clip:text;background-clip:text}.pc #edge{display:none}
@@ -396,7 +398,8 @@ if(grab.c&&grab.p.size===1){if(!grab.moved)return;cross[grab.s]={x:Math.min(Math
 if(grab.p.size===1&&!grab.multi&&(!grab.moved||grab.ver))return;const b=grab.b,a=[...grab.p.values()],x=a.reduce((t,b)=>t+b,0)/a.length;if(b.y&&grab.px&&a.length<2){b.cy??=e.clientY;const q=(e.clientY-b.cy)/(PH-24)*(b.y[1]-b.y[0]);yv[grab.s]=[b.y[0]+q,b.y[1]+q]}if(!yv[grab.s]&&!view[grab.s]&&a.length<2&&Math.abs(x-b.x)<5)return;
 const PW=boxW()-RW,left=boxOf(grab.s)?.getBoundingClientRect().left||0,n=b.d&&a.length>1?Math.min(150,Math.max(15,b.n*b.d/Math.max(20,Math.abs(a[0]-a[1])))):b.n,f=1-(b.x-left)/PW,at=b.off+f*b.n; // 손가락 밑에 있던 봉이 손가락을 따라오게 함
 view[grab.s]={n,off:a.length>1&&Math.abs(b.off)<=2?b.off:at-(1-(x-left)/PW)*n,t:b.t};if(!grab.raf)grab.raf=requestAnimationFrame(()=>{grab.raf=0;if(grab.s)paintMini(grab.s)})});
-document.addEventListener('touchstart',()=>{},{passive:true}); // 아이폰에서 버튼 누른 표시가 나오게 함
+document.addEventListener('touchstart',()=>{},{passive:true});if(!PC)for(const n of['gesturestart','gesturechange'])document.addEventListener(n,e=>e.preventDefault(),{passive:false}); // 앱 전체가 확대, 축소되지 않게
+ // 아이폰에서 버튼 누른 표시가 나오게 함
 addEventListener('pointerup',letgo);addEventListener('pointercancel',letgo);
 // 컴퓨터: 작은 차트 위에서 마우스 휠로 확대·축소. 목록을 내리던 중에 차트가 마우스 밑으로 지나가면 계속 목록이 내려감
 if(PC){let roll=0,end=0;addEventListener('wheel',e=>{const m=e.target.closest?.('.mini'),s=m?.closest('[data-s]')?.dataset.s,r=last.find(r=>r.s===s),dy=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?300:1);
@@ -824,7 +827,7 @@ tick();requestAnimationFrame(()=>setTimeout(()=>{usState();recall()},0));
 const PUB='BCgH-LBq1o0RNfqmWufnWeRuseWK4yuHI-96z-kYbB3uwNnu6DwzL7v-MxZE1BoiJvFrNBmVkUyQdmCb-tXA4F4',b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 // 화면은 폰에 저장해 둔 것으로 바로 뜸(sw.js). 새 버전을 받으면: 막 켠 참이고 아직 안 만졌으면 바로 바꾸고, 아니면 다음에 켤 때 바뀜
 setTimeout(()=>navigator.serviceWorker?.register('sw.js',{updateViaCache:'none'}).catch(()=>{}),1200);let used=false;for(const n of['pointerdown','keydown'])addEventListener(n,()=>{used=true},{once:true,capture:true});
-navigator.serviceWorker?.addEventListener('message',e=>{if(e.data!=='newapp'||used||document.hidden||performance.now()>12e3)return;try{if(Date.now()-(+sessionStorage.renewed||0)<6e4)return;sessionStorage.renewed=Date.now()}catch(x){return}location.reload()});
+navigator.serviceWorker?.addEventListener('message',e=>{if(e.data!=='newapp')return;if(used||document.hidden||performance.now()>12e3){/* 만지는 중이면 저절로 안 바꾸고 버튼을 보여 줌 */if($('newv'))return;const b=document.createElement('button');b.id='newv';b.textContent='새 버전이 나왔어요 · 눌러서 바꾸기';b.onclick=()=>location.reload();document.body.append(b);return}try{if(Date.now()-(+sessionStorage.renewed||0)<6e4)return;sessionStorage.renewed=Date.now()}catch(x){return}location.reload()});
 $('link').onclick=async()=>{const say=t=>$('msg').textContent=t;
 if(!('PushManager'in window)||!('Notification'in window))return say('홈 화면에 추가한 아이콘으로 열어야 해요. 사파리에서는 안 돼요.');
 if(!confirmNew())return;
@@ -846,9 +849,9 @@ mark_=()=>{if(split>1)frames.forEach((f,i)=>f.el.classList.toggle('act',i===act)
 // 컴퓨터 화면에서는 모든 칸이 늘 보이므로 탭을 바꾸는 대신 가운데 차트의 종목만 바꿈
 let picked='';const big=s=>{want=s;tab('liq')},pickSee=()=>{for(const e of document.querySelectorAll('#coins>[data-s],#stocks .c'))e.classList.toggle('pick',e.dataset.s===picked)};
 function tab(t){shut();if(PC){for(const n of['now','past','cal','liq'])$(n).hidden=false;if(t==='cal'){if(foldC)setFold(false);cal();$('cal').scrollTop=0}if(want)picked=want;pickSee();if(frames.length)return tell();return open_()}// 청산맵은 덮어서 보여줌. 뒤 화면까지 숨기면 아이폰이 화면 높이를 작게 잡아 아래가 잘림
-const q=t==='liq';$('liq').hidden=!q;for(const n of['now','past','cal']){$(n).inert=q;if(!q)$(n).hidden=n!==t}for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t===t);document.querySelector('header').inert=q;if(t==='cal')cal();if(t==='past'){segAuto();opDraw();if(last.length)history(last)}scrollTo(0,0);subs();
+const q=t==='liq';$('liq').hidden=!q;document.documentElement.classList.toggle('lk',q&&!PC);for(const n of['now','past','cal']){$(n).inert=q;if(!q)$(n).hidden=n!==t}for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t===t);document.querySelector('header').inert=q;if(t==='cal')cal();if(t==='past'){segAuto();opDraw();if(last.length)history(last)}scrollTo(0,0);subs();
 if(frames.length)return tell();if(t==='liq')open_()}
-function open_(){for(const f of frames)f.el.remove();frames=[];act=0;$('liq').className='s'+split;for(let i=0;i<split;i++){const el=document.createElement('iframe'),f={el,ok:false};el.title='차트';el.src='btc.html?v=73'+(PC?'&pc':'')+(split>1?'&slot='+(i+1):'');el.onload=()=>{f.ok=true;el.contentDocument?.addEventListener('touchend',wake);el.contentDocument?.addEventListener('click',wake);tell()};frames.push(f);$('liq').append(el)}mark_();if(PC)for(const b of $('split').children)b.setAttribute('aria-pressed',+b.dataset.n===split)}
+function open_(){for(const f of frames)f.el.remove();frames=[];act=0;$('liq').className='s'+split;for(let i=0;i<split;i++){const el=document.createElement('iframe'),f={el,ok:false};el.title='차트';el.src='btc.html?v=74'+(PC?'&pc':'')+(split>1?'&slot='+(i+1):'');el.onload=()=>{f.ok=true;el.contentDocument?.addEventListener('touchend',wake);el.contentDocument?.addEventListener('click',wake);tell()};frames.push(f);$('liq').append(el)}mark_();if(PC)for(const b of $('split').children)b.setAttribute('aria-pressed',+b.dataset.n===split)}
 $('tabs').onclick=e=>{const t=e.target.dataset.t;if(t)tab(t)};
 $('view').textContent=PC?'📱 폰 화면':'🖥 PC 화면';$('view').onclick=()=>{try{localStorage.setItem('pcview',PC?'0':'1')}catch(e){}location.href=PC?'./':'./?pc'};
 if(PC){$('split').onclick=e=>{const n=+e.target.dataset.n;if(!n||n===split)return;split=n;try{localStorage.setItem('split',n)}catch(x){}want=undefined;slotSym.length=0;open_();if(n>1)tell_('차트 칸을 누른 뒤 왼쪽에서 종목을 누르면 그 칸이 바뀌어요')};tab('liq');$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{});document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'⛶ 전체 화면 끄기':'⛶ 전체 화면'})}

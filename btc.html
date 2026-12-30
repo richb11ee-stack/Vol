@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <title>청산맵</title>
 <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://fapi.binance.com wss://fstream.binance.com wss://ws-fapi.binance.com;object-src 'none';base-uri 'none';form-action 'none'">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="청산맵">
@@ -18,7 +18,7 @@ main{max-width:900px;height:100%;margin:auto;display:flex;flex-direction:column}
 button{font:inherit;font-size:14px;white-space:nowrap;color:var(--sub);background:none;border:1px solid var(--line);border-radius:8px;min-height:44px;flex:1;padding:0 4px;touch-action:manipulation}#syms,#syms button{touch-action:pan-x}button.hit{background:#2d3654;color:var(--ink)}
 button[aria-pressed=true]{background:#20263a;color:var(--ink);font-weight:600;border-color:#4a5474}
 button:focus-visible,a:focus-visible{outline:2px solid var(--hot)}
-#first{display:flex;flex-direction:column;flex:1;min-height:0}/* 폰을 눕혔을 때처럼 아주 낮으면 차트가 찌그러지지 않게 살짝 밀어 볼 수 있음 */html:not(.split){scrollbar-width:none}@media(max-height:380px){html:not(.split) body{height:auto;overflow:auto}html:not(.split) #first{flex:none;height:400px}}#first>*{flex:none}
+#first{display:flex;flex-direction:column;flex:1;min-height:0}/* 폰을 눕혔을 때처럼 아주 낮으면 차트가 찌그러지지 않게 살짝 밀어 볼 수 있음 */html:not(.split){scrollbar-width:none}/* 폰: 화면 자체는 밀리거나 확대되지 않게. 옆으로 미는 줄만 예외 */html:not(.pc) body{touch-action:none;overscroll-behavior:none}html:not(.pc) #syms,html:not(.pc) #tfs{touch-action:pan-x;overscroll-behavior:contain}@media(max-height:380px){html:not(.split) body{height:auto;overflow:auto;touch-action:pan-y!important}html:not(.split) #first{flex:none;height:400px}}#first>*{flex:none}
 #wrap{position:relative;flex:1!important;min-height:0;border-block:1px solid var(--line)}
 #c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #tip{position:absolute;left:8px;top:6px;font-size:13px;line-height:1.45;background:#10171df2;padding:3px 7px;border-radius:6px;pointer-events:none}
@@ -66,6 +66,7 @@ const PC=/[?&]pc\b/.test(location.search);const SLOT=(/[?&]slot=(\d)/.exec(locat
 </div>
 </main>
 <script>{
+/* 두 손가락이 차트 밖에 걸쳐도 화면이 통째로 확대, 축소되지 않게 */if(!PC){for(const n of['gesturestart','gesturechange'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false})}
 let NT={},ntAt=0;/* 종목 설명과 근황(notes.json) */
 /* 로고는 목록 화면이 받아 둔 것을 같이 씀 */const LGT={QQQ:'Q',SOXL:'3x',KORU:'3x',MRVL:'M',RKLB:'R',XAU:'Au',XAG:'Ag',BZ:'Oil',CL:'Oil',USAR:'US',CRML:'C',CYPH:'Z',GPRO:'Go'},lgSet=()=>{const e=$('lg');e.className='ic i-'+sym;e.textContent=LGT[sym]||'';$('nm').className=sym.length>6?'ln xl':sym.length>4?'ln':''},lgEl=document.head.appendChild(document.createElement('style')),lgCss=()=>{try{lgEl.textContent=localStorage.logocss||''}catch(e){}};lgCss();addEventListener('message',e=>{if(e.origin===location.origin&&e.data==='logos')lgCss()});
 const $=i=>document.getElementById(i),API='https://fapi.binance.com',COINS=['BTC','ETH','ZEC','HYPE','SOL','DOGE','NEAR','ENA'],GOODS=['XAU','XAG','BZ','CL'],SYMS=[...COINS,'QQQ','ANT','SOXL','XAU','SNDK','NVDA','XAG','MU','KORU','SKHYNIX','MSTR','BZ','SPCX','CL','INTC','AMD','TSLA','META','ORCL','CRCL','MSFT','PLTR','RKLB','AVGO','CRWV','NBIS','MRVL','CBRS','USAR','CRML','CYPH','GPRO'];
@@ -175,7 +176,7 @@ function paintAll(){
   if(bh>=3)for(let q=0;q<rows.length;q++){const f=(g.P(q*3+1.5)-G.lo)/G.step-.5,b=Math.floor(f),t=f-b,m=Lv(b),n=Lv(b+1);if(t<.5?m:n)rows[q]=m&&n?m+(n-m)*t:m||n}
   else for(let b=0;b<G.B;b++){const v=G.live[b];if(!v)continue;const y0=Y(G.lo+(b+1)*G.step)/3,y1=y0+bh/3;if(y1<=0||y0>=rows.length)continue;const q=Math.floor(y0),k=Math.min(1,(q+1-y0)/(y1-y0));if(q>=0)rows[q]+=v*k;if(q+1<rows.length&&k<1)rows[q+1]+=v*(1-k)}
   for(const v of rows)mx=Math.max(mx,v);const yp=Y(K[N-1].c);
-  rows.forEach((v,q)=>{if(!v)return;const w=Math.max(1,v/mx*(AX-3));x.fillStyle=q*3<yp?'#f6465dc4':'#0ecb81bc';x.fillRect(W-w,q*3,w,2.4)});
+  rows.forEach((v,q)=>{if(v<mx*.012)return;const w=Math.max(1,v/mx*(AX-3));x.fillStyle=q*3<yp?'#f6465dc4':'#0ecb81bc';x.fillRect(W-w,q*3,w,2.4)});
   /* 화면의 점(픽셀)에 딱 맞춰서 그림: 아무리 축소해도 봉이 번지거나 끊기지 않음 */
   const pix=(v,w)=>Math.round(v*r)-(w>>1),bar1=(m,w,t,b)=>{const q=Math.round(t*r);x.fillRect(pix(m,w)/r,q/r,w/r,Math.max(1,Math.round(b*r)-q)/r)};
   /* 거래량: 차트 바닥에 깔린 막대. 봉보다 뒤에 그려서 봉을 가리지 않음 */
@@ -209,7 +210,7 @@ function paintAll(){
   /* 오른쪽 가격 이름표: 현재가와 카운트다운 칸이 항상 1순위. 겹치는 알람, 선, 십자선 이름표는 가까운 위나 아래로 비킴 */
   const pv=Math.max(11,Math.min(ph-24,yp)),used=[[pv-12,pv+25]],tags=[],tag=(v,s,b,f)=>tags.push([v,18,(y)=>{x.fillStyle=b;x.fillRect(pw,y,AX,18);x.fillStyle=f;x.font='12px '+FT;x.fillText(s,pw+5,y+9)}]),
   seat=(v,h,go,far)=>{const at=Math.max(0,Math.min(ph-h,v-h/2));const w=v<=yp?-1:1;let y=null;for(const e of[w,-w])for(let d=0;d<=far&&y===null;d++){const q=at+d*e;if(q>=0&&q<=ph-h&&!used.some(([a,b])=>q<b&&q+h>a))y=q}if(y===null)return;used.push([y,y+h]);go(y)};
-  if(QM){for(const[p,win,hot]of QM.tag||[]){const v=Y(p);if(v>=0&&v<=ph)tag(v,f0(p),win?hot?'#0ecb81':'#114a37':hot?'#f6465d':'#5a2431',win?hot?'#04130c':'#7ff0c0':hot?'#fff':'#ffb3bf')}for(const o of[...(QM.pos?[{p:QM.pos.entry,b:QM.pos.side==='long',e:1}]:[]),...QM.ord]){const v=Y(o.p);if(v>=0&&v<=ph)tag(v,f0(o.p),o.b?o.e?'#0ecb81':'#114a37':o.e?'#f6465d':'#5a2431',o.b?o.e?'#04130c':'#7ff0c0':'#fff')}}
+  if(QM){const st=QK.grip.seat={},mark=k=>{const t=tags[tags.length-1],go=t[2];t[2]=y=>{go(y);st[k]=y+9}};for(const[p,win,hot,k]of QM.tag||[]){const v=Y(p);if(v>=0&&v<=ph)tag(v,f0(p),win?hot?'#0ecb81':'#114a37':hot?'#f6465d':'#5a2431',win?hot?'#04130c':'#7ff0c0':hot?'#fff':'#ffb3bf'),mark(k)}for(const o of[...(QM.pos?[{p:QM.pos.entry,b:QM.pos.side==='long',e:1}]:[]),...QM.ord]){const v=Y(o.p);if(v>=0&&v<=ph)tag(v,f0(o.p),o.b?o.e?'#0ecb81':'#114a37':o.e?'#f6465d':'#5a2431',o.b?o.e?'#04130c':'#7ff0c0':'#fff'),o.e&&mark('new')}}
   for(const p of obT){const v=Y(p);if(v>=0&&v<=ph)tag(v,f0(p),'#2b3a63','#b9caff')}
   for(const a of AL)if(a.s===sym){const v=Y(a.p);if(v>=0&&v<=ph)tag(v,f0(a.p),mv?.a===a?'#ffb547':'#534329',mv?.a===a?'#10171d':'#ffd08a')}
   if(mv?.on){const v=Math.max(14,Math.min(ph-14,Y(mv.a.p))),d=(mv.a.p/px-1)*100,s=`${f0(mv.a.p)} (${d>0?'+':''}${d.toFixed(2)}%)`;x.font='700 13px '+FT;const w=x.measureText(s).width+16;x.fillStyle='#ffb547';x.beginPath();x.roundRect?x.roundRect(8,v-12,w,24,6):x.rect(8,v-12,w,24);x.fill();x.fillStyle='#10171d';x.fillText(s,16,v);x.font='12px '+FT}
@@ -473,7 +474,7 @@ const rsSet=()=>{$('rs').className=rsiOn?'on':'';$('rs').setAttribute('aria-pres
 
 const bxSet=()=>{const b=$('bx');b.className=bxOn?'on':'';b.setAttribute('aria-pressed',bxOn);b.hidden=!boxy();b.setAttribute('aria-label','스엔박스: '+(COINS.includes(sym)?'4시간마다 첫 30분의 고가와 저가':'오픈 첫 5분이나 마감 전 5분의 고가와 저가'))};bxSet();$('bx').onclick=()=>{bxOn=!bxOn;try{localStorage.box5=bxOn?'1':'0'}catch(e){}bxSet();draw()};setInterval(()=>{if(!document.hidden){rank();info()}},5e3);addEventListener('storage',e=>{if(e.key==='vrank')rank();if(e.key==='base'||e.key==='ev')info();if(e.key==='box5'){bxOn=e.newValue!=='0';bxSet();if(K.length)draw()}});
 /* 단축키(주문 버튼): 처음 누를 때 trade.js를 불러옴. 걸어 둔 익절, 손절이 있으면 저절로 불러와 남은 것을 정리함. 표시는 켰을 때만 나옴. 화면을 나눠 볼 때는 안 보임 */
-const qkSee=()=>window.QK?.set({sym:S(),on:!$('qk').hidden&&!asleep&&!document.hidden,live:!asleep&&!document.hidden}),qkGet=()=>{const b=$('qb');if(b._l)return;b._l=1;const j=document.createElement('script');j.src='trade.js?v=2';j.onload=()=>{QK.syms=SYMS.map(x=>x+'USDT');QK.paint=()=>{if(K.length&&!asleep)draw()};qkSee();rsSet();draw()};j.onerror=()=>{b._l=0;j.remove();if(!$('qk').hidden)$('qk').textContent='불러오지 못했어요. 단축키를 껐다 켜 주세요'};$('qk').textContent='';document.head.append(j)};
+const qkSee=()=>window.QK?.set({sym:S(),on:!$('qk').hidden&&!asleep&&!document.hidden,live:!asleep&&!document.hidden}),qkGet=()=>{const b=$('qb');if(b._l)return;b._l=1;const j=document.createElement('script');/* 이름에 번호를 넣어서 예전 화면과 새 버튼이 섞이지 않게 함 */j.src='trade-74.js';j.onload=()=>{QK.syms=SYMS.map(x=>x+'USDT');QK.paint=()=>{if(K.length&&!asleep)draw()};qkSee();rsSet();draw()};j.onerror=()=>{b._l=0;j.remove();if(!$('qk').hidden)$('qk').textContent='불러오지 못했어요. 단축키를 껐다 켜 주세요'};$('qk').textContent='';document.head.append(j)};
 if(SPLIT)$('qb').remove();else{$('qb').onclick=()=>{const b=$('qb'),o=$('qk').hidden;$('qk').hidden=!o;b.className=o?'on':'';b.setAttribute('aria-expanded',o);if(window.QK)qkSee();else if(o)qkGet();rsSet();draw()};try{if(localStorage.qktp==='1')setTimeout(qkGet,2500)}catch(e){}}
 /* A(오토): 켜져 있으면 차트를 어떻게 움직여도 세로가 저절로 맞고 안 풀림. 지난 봉을 보던 중이면 최신으로, 이미 최신이면 끄고 켜기 */$('now').onclick=()=>{if(V.f||V.z||Math.abs(V.off)>.5||cross)return home();V.f=true;draw()};$('bb').className=bbOn?'on':'';$('bb').onclick=()=>{bbOn=!bbOn;try{localStorage.bigbb=bbOn?'1':'0'}catch(e){}$('bb').className=bbOn?'on':'';$('bb').setAttribute('aria-pressed',bbOn);draw()};
 /* 마우스는 올려만 놔도 십자선이 따라옴 */
@@ -481,13 +482,13 @@ let hov=false;const unhov=()=>{if(hov){hov=false;cross=null;draw()}};
 if(PC){c.addEventListener('pointerleave',e=>{if(!P.size&&!e.relatedTarget?.closest?.('#ov'))unhov()});$('ov').addEventListener('pointerleave',e=>{if(e.relatedTarget!==c&&!mv)unhov()});/* Esc: 십자선과 고른 선, 그리기 도구를 끔 */addEventListener('keydown',e=>{if(e.key!=='Escape'||dg||mv)return;clean();cross=null;hov=false;$('hint').hidden=true;bar();draw()})}
 let qg='',qs=null;c.onpointerdown=e=>{if(!K.length)return;if(hov){hov=false;cross=null}if(e.isPrimary)P.clear();try{c.setPointerCapture(e.pointerId)}catch(_){}const b=pos(e);P.set(e.pointerId,b);pin=0;clearTimeout(hold);
   /* 평단이나 익절·손절 줄 가까이를 잡았는지. 위아래로 끌기 시작하면 줄이 끌리고, 옆으로 밀면 원래대로 차트가 움직임 */
-  if(mode==='qk')QK.grip.up(false);qg=P.size===1&&!tool&&!sel&&window.QK&&b[0]<geo().pw?QK.grip.hit(b[1],PC&&e.pointerType==='mouse'?7:13):'';if(qg){qs=b;if(qg!=='dr')QK.grip.hot(qg)}
+  if(mode==='qk')QK.grip.up(false);qg=P.size===1&&!tool&&!sel&&window.QK?b[0]<geo().pw?QK.grip.hit(b[1],PC&&e.pointerType==='mouse'?7:20):QK.grip.tagHit(b[1]):'';if(qg){qs=b;if(qg!=='dr')QK.grip.hot(qg)}
   /* 십자선이 켜져 있으면 끌 때 십자선이 움직이고, 톡 누르면 사라짐 */
   if(P.size===1&&cross&&!tool){const g=geo();if(b[0]<=g.pw&&b[1]<=g.H-TB){stop();moved=0;mode='cross';cr0=[b,cross];return}}
   if(P.size===1&&begin(b)){stop();mode='draw';moved=1;return}
   if(mode==='draw')finish(false);
   if(P.size===1){moved=fling?1:0;stop();mode='';vx=0;vt0=e.timeStamp;hold=setTimeout(()=>{if(P.size===1&&!moved&&!qg){mode='aim';moved=1;aim(b)}},320)}else mode='pinch'};
-c.onpointermove=e=>{if(PC&&e.pointerType==='mouse'&&!e.buttons&&!P.size){if(!K.length||tool||sel||mv)return;const b=pos(e),g=geo();if(b[0]>g.pw||b[1]>g.H-TB)return c.style.cursor='',window.QK?.grip.hot(''),unhov();if(window.QK){const k=QK.grip.hit(b[1],7);c.style.cursor=k?'ns-resize':'';QK.grip.hot(k==='dr'?'':k,1e9);if(k){hov=false;cross=null;return draw()}}hov=true;cross=[b[0],Math.min(b[1],g.ph-1)];return draw()}const a=P.get(e.pointerId);if(!a||!K.length)return;const b=pos(e),dx=b[0]-a[0],dy=b[1]-a[1];if(mode==='qk'){P.set(e.pointerId,b);return QK.grip.move(b[1])}if(qg&&P.size===1&&mode!=='draw'&&mode!=='aim'){const u=Math.abs(b[0]-qs[0]),v=Math.abs(b[1]-qs[1]);if(Math.max(u,v)<5)return;const k=qg;qg='';if(v>u&&QK.grip.down(k,qs[1])){clearTimeout(hold);stop();moved=1;mode='qk';cross=null;P.set(e.pointerId,b);return QK.grip.move(b[1])}}if(mode==='draw'){P.set(e.pointerId,b);if(dg)dg.lx=b[0];return dg&&drag(b)}if(mode==='cross'&&P.size===1){const u=b[0]-cr0[0][0],v=b[1]-cr0[0][1];if(!moved&&Math.hypot(u,v)<6)return;moved=1;P.set(e.pointerId,b);return aim([cr0[1][0]+u,cr0[1][1]+v])}if(!mode&&Math.hypot(dx,dy)<6)return;clearTimeout(hold);P.set(e.pointerId,b);moved=1;
+c.onpointermove=e=>{if(PC&&e.pointerType==='mouse'&&!e.buttons&&!P.size){if(!K.length||tool||sel||mv)return;const b=pos(e),g=geo();if(b[0]>g.pw||b[1]>g.H-TB)return c.style.cursor='',window.QK?.grip.hot(''),unhov();if(window.QK){const k=QK.grip.hit(b[1],7);c.style.cursor=k?'ns-resize':'';QK.grip.hot(k==='dr'?'':k,1e9);if(k){hov=false;cross=null;return draw()}}hov=true;cross=[b[0],Math.min(b[1],g.ph-1)];return draw()}const a=P.get(e.pointerId);if(!a||!K.length)return;const b=pos(e),dx=b[0]-a[0],dy=b[1]-a[1];if(mode==='qk'){P.set(e.pointerId,b);return QK.grip.move(b[1])}if(qg&&P.size===1&&mode!=='draw'&&mode!=='aim'){const u=Math.abs(b[0]-qs[0]),v=Math.abs(b[1]-qs[1]);if(Math.max(u,v)<5)return;const k=qg;qg='';if(v>u*.6&&QK.grip.down(k,qs[1])){clearTimeout(hold);stop();moved=1;mode='qk';cross=null;P.set(e.pointerId,b);return QK.grip.move(b[1])}}if(mode==='draw'){P.set(e.pointerId,b);if(dg)dg.lx=b[0];return dg&&drag(b)}if(mode==='cross'&&P.size===1){const u=b[0]-cr0[0][0],v=b[1]-cr0[0][1];if(!moved&&Math.hypot(u,v)<6)return;moved=1;P.set(e.pointerId,b);return aim([cr0[1][0]+u,cr0[1][1]+v])}if(!mode&&Math.hypot(dx,dy)<6)return;clearTimeout(hold);P.set(e.pointerId,b);moved=1;
   if(mode==='aim')return aim(b);const g=geo();
   if(P.size===2){const[u,v]=[...P.values()],d=Math.max(20,Math.hypot(u[0]-v[0],u[1]-v[1]));if(pin)zoom(pin/d,(u[0]+v[0])/2);pin=d;return}
   if(mode==='pinch'){mode=V.y?'free':'x'}
