@@ -5,10 +5,49 @@ jobs:
   get:
     if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v5
-      - run: pip install -q websockets && python3 getnew.py
       - run: |
-          git config user.name github-actions[bot]; git config user.email github-actions[bot]@users.noreply.github.com
-          git add d/new && git commit -qm "cp" && git push -q
+          pip install -q playwright websockets
+          mkdir -p d && cat > /tmp/g.py <<'P'
+          import json,time
+          from playwright.sync_api import sync_playwright
+          O={}
+          mk=lambda t:(lambda r:r.fulfill(body=t,content_type='text/html; charset=utf-8'))
+          with sync_playwright() as p:
+              b=p.chromium.launch(channel='chrome')
+              for nm,vp,q in(('m',{'width':375,'height':812},''),('p',{'width':1920,'height':950},'?pc')):
+                  c=b.new_context(viewport=vp,device_scale_factor=2 if nm=='m' else 1,has_touch=nm=='m',locale='ko-KR',timezone_id='Asia/Seoul',service_workers='block')
+                  for n in('index','btc'):
+                      t=open('d/site/'+n+'.html',encoding='utf-8').read()
+                      if n=='btc':k=t.rindex('\n}</script>');t=t[:k]+'\nwindow.__e=z=>eval(z);'+t[k:]
+                      c.route('**/Vol/'+('?*' if n=='index' else 'btc.html*'),mk(t))
+                      if n=='index':c.route('**/Vol/',mk(t))
+                  g=c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)));t0=time.time();g.goto('https://richb11ee-stack.github.io/Vol/'+q)
+                  if nm=='m':g.wait_for_timeout(1500);t0=time.time();g.click('[data-t=liq]')
+                  f=None
+                  for _ in range(200):
+                      f=next((x for x in g.frames if 'btc.html' in x.url),None)
+                      try:
+                          if f and f.evaluate("__e('K.length')")>300:break
+                      except Exception:pass
+                      g.wait_for_timeout(50)
+                  O[nm+' first']=round(time.time()-t0,2)
+                  st=lambda:f.evaluate("[document.querySelector('#ex').textContent,document.querySelector('#px').textContent,document.querySelector('#st').textContent,document.querySelector('#msg').hidden,__e('K.length'),__e('sym'),__e('SK'),__e('quickMs')]")
+                  g.wait_for_timeout(4000);O[nm]=st();g.screenshot(path='d/site/'+nm+'1.png')
+                  O[nm+' px']=f.evaluate("new Promise(ok=>{const e=document.querySelector('#px');let n=0,l=e.textContent,G=[],a=performance.now();const m=new MutationObserver(()=>{if(e.textContent!==l){l=e.textContent;n++;const b=performance.now();G.push(Math.round(b-a));a=b}});m.observe(e,{childList:true,characterData:true,subtree:true});setTimeout(()=>ok([n,G.sort((x,y)=>x-y)[G.length>>1]]),20000)})")
+                  O[nm+' lag']=f.evaluate("new Promise(ok=>{const D=[];const t=setInterval(()=>{const q=__e('TP&&TP.T');if(q&&D.at(-1)?.[0]!==q)D.push([q,Date.now()-q])},5);setTimeout(()=>{clearInterval(t);const d=D.map(x=>x[1]).sort((a,b)=>a-b);ok([d.length,d[d.length>>1],d[Math.floor(d.length*.9)]])},12000)})")
+                  for s,tf in(('PUMP','15m'),('WLD','1h'),('NVDA','1m'),('ZEC','4h'),('PUMP','1m'),('WLD','1d'),('ETH','5m')):
+                      f.evaluate(f"__e(\"change('{s}','{tf}')\")");t1=time.time()
+                      for _ in range(120):
+                          if f.evaluate("__e('K.length')")>20:break
+                          g.wait_for_timeout(30)
+                      d=round(time.time()-t1,2);g.wait_for_timeout(1800);O[nm+' '+s+' '+tf]=[d]+st()+[f.evaluate("__e('K.slice(1).filter((k,i)=>k.t<=K[i].t).length')")]
+                  g.screenshot(path='d/site/'+nm+'2.png');O[nm+' logo']=g.evaluate("(()=>{const j=JSON.parse(localStorage.logos||'{}');return[Object.keys(j).length,...['PUMP','WLD','NEAR'].map(s=>j[s]&&[j[s][0].slice(-30),j[s][1].length])]})()");O[nm+' err']=E;c.close()
+              b.close()
+          json.dump(O,open('d/site/o.json','w'),ensure_ascii=False)
+
+          P
+          python3 /tmp/g.py
+          git config user.name x; git config user.email x@x; git add d; git commit -qm data; git push -q origin HEAD:volcheck
