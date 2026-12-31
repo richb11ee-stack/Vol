@@ -4,24 +4,25 @@ permissions: {contents: write}
 jobs:
   get:
     if: github.actor != 'github-actions[bot]'
-    runs-on: ubuntu-latest
-    timeout-minutes: 6
+    runs-on: macos-latest
+    timeout-minutes: 9
     steps:
       - uses: actions/checkout@v5
       - run: |
-          pip install -q playwright; mkdir -p d/ps
+          pip3 install -q --break-system-packages playwright || pip3 install -q playwright; python3 -m playwright install webkit; mkdir -p d/ps
           cat > /tmp/g.py <<'P'
           import json
           from playwright.sync_api import sync_playwright
+          O={}
           with sync_playwright() as p:
-              b=p.chromium.launch(channel='chrome');g=b.new_page();g.goto('https://richb11ee-stack.github.io/Vol/manifest.json')
-              O=g.evaluate("""async()=>{const R={};
-              const enc=s=>new TextEncoder().encode(s),k=await crypto.subtle.importKey('raw',enc('A'.repeat(64)),{name:'HMAC',hash:'SHA-256'},false,['sign']);
-              for(const u of['wss://ws-fapi.binance.com/ws-fapi/v1','wss://testnet.binancefuture.com/ws-fapi/v1'])R[u]=await new Promise(ok=>{let w;try{w=new WebSocket(u)}catch(e){return ok('x'+e)}const t=setTimeout(()=>ok('시간 넘음 '+w.readyState),12000);w.onerror=()=>{clearTimeout(t);ok('오류')};w.onclose=e=>ok('닫힘 '+e.code);w.onopen=async()=>{const q={apiKey:'B'.repeat(64),recvWindow:5000,timestamp:Date.now()},m=Object.keys(q).sort().map(x=>x+'='+q[x]).join('&'),s=new Uint8Array(await crypto.subtle.sign('HMAC',k,enc(m)));q.signature=[...s].map(x=>x.toString(16).padStart(2,'0')).join('');w.onmessage=e=>{clearTimeout(t);ok(e.data.slice(0,600))};w.send(JSON.stringify({id:'1',method:'v2/account.position',params:q}))}});
-              return R}""")
-              json.dump(O,open('d/ps/o.json','w'),ensure_ascii=False);b.close()
+              b=p.webkit.launch();c=b.new_context(viewport={'width':375,'height':812},device_scale_factor=2,is_mobile=True,has_touch=True,locale='ko-KR',timezone_id='Asia/Seoul');g=c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)))
+              g.goto('https://richb11ee-stack.github.io/Vol/');g.wait_for_timeout(5000);g.click('[data-t=liq]');g.wait_for_timeout(15000)
+              f=next(x for x in g.frames if 'btc.html' in x.url);O['url']=f.url;g.screenshot(path='d/ps/a.png')
+              f.click('#po');f.wait_for_selector('#p1');f.fill('#p1','B'*64);f.fill('#p2','A'*64);f.click('#psd [data-x=ok]');g.wait_for_timeout(9000);O['msg']=f.inner_text('#psd .er');O['saved']=g.evaluate("localStorage.poson||''");g.screenshot(path='d/ps/b.png');f.click('#psd [data-x=no]')
+              O['db']=f.evaluate("""async()=>{try{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode('A'),{name:'HMAC',hash:'SHA-256'},false,['sign']);return await new Promise(ok=>{const o=indexedDB.open('t',1);o.onupgradeneeded=()=>o.result.createObjectStore('k');o.onsuccess=()=>{const t=o.result.transaction('k','readwrite');t.objectStore('k').put({secret:k},'key');t.oncomplete=()=>{const r=o.result.transaction('k').objectStore('k').get('key');r.onsuccess=()=>ok('ok '+r.result.secret.type)};t.onerror=()=>ok('no')}})}catch(e){return 'x'+e}}""");O['err']=E;b.close()
+          json.dump(O,open('d/ps/o.json','w'),ensure_ascii=False)
           P
           python3 /tmp/g.py; cat d/ps/o.json
       - run: |
-          git config user.name github-actions[bot]; git config user.email github-actions[bot]@users.noreply.github.com
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
           git add d/ps && git commit -qm "ps" && git push -q
