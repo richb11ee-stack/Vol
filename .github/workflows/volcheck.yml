@@ -4,32 +4,28 @@ permissions: {contents: write}
 jobs:
   get:
     if: github.actor != 'github-actions[bot]'
-    runs-on: macos-latest
-    timeout-minutes: 12
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
       - run: |
-          pip3 install -q --break-system-packages playwright || pip3 install -q playwright; python3 -m playwright install webkit; mkdir -p d/ps
-          (cd d/app && python3 -m http.server 8123 >/dev/null 2>&1 &) ; sleep 2
-          cat > /tmp/g.py <<'P'
-          import json,time
-          from playwright.sync_api import sync_playwright
-          O={}
-          with sync_playwright() as p:
-              b=p.webkit.launch()
-              for th in('black','dark'):
-                  c=b.new_context(viewport={'width':375,'height':812},device_scale_factor=3,is_mobile=True,has_touch=True,locale='ko-KR',timezone_id='Asia/Seoul',service_workers='block');E=[]
-                  c.add_init_script("localStorage.theme='%s';localStorage.btcliq||(localStorage.btcliq=JSON.stringify({sym:'ZEC',tf:'1h'}))"%th);c.route('**/pos.js*',lambda r:r.abort())
-                  g=c.new_page();g.on('pageerror',lambda e:E.append(str(e)));g.goto('http://127.0.0.1:8123/index.html');g.wait_for_timeout(5000);g.click('[data-t=liq]');g.wait_for_timeout(16000)
-                  f=next(x for x in g.frames if 'btc.html' in x.url);px=float(f.inner_text('#px').replace(',',''));O[th+'_px']=px;O[th+'_ex']=f.inner_text('#ex')
-                  for n,(a,k) in enumerate(((-1.221,1.012),(2.5,1.006))):
-                      f.evaluate("""([a,e])=>{localStorage.poson='1';localStorage.pos=JSON.stringify({at:Date.now(),l:[{s:'ZEC',a,e,u:-10.12,m:120},{s:'BTC',a:-0.004,e:50000,u:-4.91,m:40},{s:'BTC',a:0.002,e:50000,u:-0.29,m:20}]});dispatchEvent(new StorageEvent('storage',{key:'pos'}))}""",[a,round(px/k if a<0 else px*k,2)]);g.wait_for_timeout(1500)
-                      O[th+'_ps%d'%n]=f.evaluate("[...document.querySelectorAll('#ps button')].map(e=>e.textContent)");g.screenshot(path='d/ps/w_%s%d.png'%(th,n))
-                  O[th+'_err']=E;c.close()
-              b.close()
-          json.dump(O,open('d/ps/o.json','w'),ensure_ascii=False)
+          mkdir -p d/m5 /tmp/z; cd /tmp/z
+          S="BTC ETH ZEC HYPE NEAR ENA PUMP WLD QQQ ANT SOXL XAU SNDK NVDA XAG MU KORU SKHYNIX MSTR BZ SPCX CL INTC AMD TSLA META ORCL CRCL MSFT PLTR RKLB AVGO CRWV NBIS MRVL CBRS USAR CRML CYPH GPRO"
+          for s in $S; do for i in $(seq 1 60); do d=$(date -u -d "-$i day" +%F); echo "https://data.binance.vision/data/futures/um/daily/klines/${s}USDT/5m/${s}USDT-5m-$d.zip"; done; done > u.txt
+          xargs -P 24 -n 1 curl -s -f -O < u.txt || true; ls | grep -c zip
+          python3 - <<'P'
+          import zipfile,glob,gzip,collections,os
+          D=collections.defaultdict(list)
+          for f in sorted(glob.glob('*.zip')):
+              s=f.split('USDT')[0]
+              try:
+                  for l in zipfile.ZipFile(f).read(zipfile.ZipFile(f).namelist()[0]).decode().split('\n'):
+                      p=l.split(',')
+                      if len(p)>7 and p[0].isdigit():D[s].append(','.join([p[0],p[1],p[2],p[3],p[4],p[7]]))
+              except Exception as e:print(f,e)
+          o=os.environ['GITHUB_WORKSPACE']+'/d/m5/'
+          for s,L in D.items():gzip.open(o+s+'.csv.gz','wt').write('\n'.join(L));print(s,len(L))
           P
-          python3 /tmp/g.py; cat d/ps/o.json
       - run: |
           git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add d/ps && git commit -qm "ps" && git push -q
+          git add d/m5 && git commit -qm "m5" && git push -q
