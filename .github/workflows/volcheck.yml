@@ -4,27 +4,20 @@ permissions: {contents: write}
 jobs:
   get:
     if: github.actor != 'github-actions[bot]'
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 9
     steps:
       - uses: actions/checkout@v5
       - run: |
-          pip3 install -q --break-system-packages playwright || pip3 install -q playwright; python3 -m playwright install webkit; mkdir -p d/ps
+          pip3 install -q --break-system-packages playwright || pip3 install -q playwright; python3 -m playwright install --with-deps chromium; mkdir -p d/ps
           cat > /tmp/g.py <<'P'
           import json
           from playwright.sync_api import sync_playwright
           O={}
           with sync_playwright() as p:
-              b=p.webkit.launch();c=b.new_context(viewport={'width':375,'height':812},device_scale_factor=2,is_mobile=True,has_touch=True,locale='ko-KR',timezone_id='Asia/Seoul');g=c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)))
+              b=p.chromium.launch();c=b.new_context(viewport={'width':375,'height':812},device_scale_factor=2,is_mobile=True,has_touch=True,locale='ko-KR',timezone_id='Asia/Seoul');g=c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)))
               g.goto('https://richb11ee-stack.github.io/Vol/manifest.json')
-              O=g.evaluate("""async()=>{const R={};
-              const enc=s=>new TextEncoder().encode(s),sg=async(t)=>{const k=await crypto.subtle.importKey('raw',enc('A'.repeat(32)),{name:'HMAC',hash:'SHA-256'},false,['sign']);return btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.sign('HMAC',k,enc(t+'GET/users/self/verify')))))};
-              const go=(u,key,dt)=>new Promise(ok=>{const L=[];let w;try{w=new WebSocket(u)}catch(e){return ok('x'+e)}const t=setTimeout(()=>ok(['시간 넘음',w.readyState,...L]),9000);w.onclose=e=>{clearTimeout(t);ok([...L,'닫힘 '+e.code+' '+e.reason])};w.onmessage=e=>{L.push(String(e.data).slice(0,300))};w.onopen=async()=>{const t=String(Math.floor(Date.now()/1000)+dt);w.send(JSON.stringify({op:'login',args:[{apiKey:key,passphrase:'Abc123!!',timestamp:t,sign:await sg(t)}]}))}});
-              R.a=await go('wss://ws.okx.com:8443/ws/v5/private','0f2e1c3a-1111-4222-8333-444455556666',0);
-              R.b=await go('wss://ws.okx.com:8443/ws/v5/private','0f2e1c3a-1111-4222-8333-444455556666',-100);
-              R.c=await go('wss://ws.okx.com/ws/v5/private','0f2e1c3a-1111-4222-8333-444455556666',0);
-              for(const p of ['public/instruments?instType=SWAP','public/time'])try{const j=await(await fetch('https://www.okx.com/api/v5/'+p)).json();R[p]=[j.code,j.data.length,j.data[0],p[7]=='i'?j.data.filter(x=>/^(BTC|ZEC|HYPE|PUMP|NVDA|SOXL|XAU|PEPE|SHIB|CL)-/.test(x.instId)).map(x=>[x.instId,x.ctVal,x.ctMult,x.ctType,x.ctValCcy]):0]}catch(e){R[p]='x'+e}
-              return R}""");O['err']=E;b.close()
+              O=g.evaluate("""()=>new Promise(ok=>{const L=[],t0=performance.now(),w=new WebSocket('wss://ws.okx.com/ws/v5/business');let n=0;const t=setTimeout(()=>ok(['시간',n,...L]),8000);w.onmessage=e=>{n++;if(L.length<4)L.push(Math.round(performance.now()-t0)+' '+String(e.data).slice(0,160))};w.onclose=e=>L.push('닫힘 '+e.code);w.onopen=()=>w.send(JSON.stringify({op:'subscribe',args:[{channel:'candle15m',instId:'BTC-USDT-SWAP'},{channel:'trades-all',instId:'BTC-USDT-SWAP'}]}))})""");O={'biz':O,'err':E};b.close()
           json.dump(O,open('d/ps/o.json','w'),ensure_ascii=False)
           P
           python3 /tmp/g.py; cat d/ps/o.json
