@@ -19,7 +19,7 @@ if(j.error?.code===-1021&&!turn){const a=Date.now(),r=await(await fetch('https:/
 /* 들고 있는 것만: 종목, 수량(롱 +, 숏 -), 평단, 지금 손익, 증거금 */
 const tidy=r=>big(r.filter(p=>+p.positionAmt&&+p.entryPrice>0&&/^[A-Z0-9_]{3,30}$/.test(p.symbol)).map(p=>({s:p.symbol.replace(/USDT$/,''),a:+p.positionAmt*(p.positionSide==='SHORT'&&+p.positionAmt>0?-1:1),e:+p.entryPrice,u:num(p.unRealizedProfit??p.unrealizedProfit),m:num(p.positionInitialMargin)||num(p.initialMargin)})));
 async function loop(){clearTimeout(timer);const id=++run;if(!K||!H.main)return;if(!H.awake()){drop();timer=setTimeout(loop,1000);return}
-try{const l=await ask(K);if(id!==run||!K)return;fail=0;put(l,'')}catch(e){if(id!==run||!K)return;fail++;if(e.stop){drop();put(null,e.message);return}if(fail>2)put(null,e.message||'포지션을 못 읽었어요')}
+try{const l=await ask(K);if(id!==run||!K)return;fail=0;put(l,'')}catch(e){if(id!==run||!K)return;fail++;if(e.stop){drop();put(null,e.message);return}if(fail>2)put(null,e instanceof Bad?e.message:'포지션을 못 읽었어요. 인터넷을 확인해 주세요')}
 timer=setTimeout(loop,fail?Math.min(60000,3000*2**fail):EVERY)}
 return{begin(k){K=k;fail=0;loop()},stop(){K=null;run++;clearTimeout(timer);drop()},async test(k){try{return await ask(k)}catch(e){if(!K)drop();throw e}}}}
 
