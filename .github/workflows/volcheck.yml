@@ -16,10 +16,15 @@ jobs:
           O={}
           with sync_playwright() as p:
               b=p.webkit.launch();c=b.new_context(viewport={'width':375,'height':812},device_scale_factor=2,is_mobile=True,has_touch=True,locale='ko-KR',timezone_id='Asia/Seoul');g=c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)))
-              g.goto('https://richb11ee-stack.github.io/Vol/');g.wait_for_timeout(5000);g.click('[data-t=liq]');g.wait_for_timeout(15000)
-              f=next(x for x in g.frames if 'btc.html' in x.url);O['url']=f.url;g.screenshot(path='d/ps/a.png')
-              f.click('#po');f.wait_for_selector('#p1');f.fill('#p1','B'*64);f.fill('#p2','A'*64);f.click('#psd [data-x=ok]');g.wait_for_timeout(9000);O['msg']=f.inner_text('#psd .er');O['saved']=g.evaluate("localStorage.poson||''");g.screenshot(path='d/ps/b.png');f.click('#psd [data-x=no]')
-              O['db']=f.evaluate("""async()=>{try{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode('A'),{name:'HMAC',hash:'SHA-256'},false,['sign']);return await new Promise(ok=>{const o=indexedDB.open('t',1);o.onupgradeneeded=()=>o.result.createObjectStore('k');o.onsuccess=()=>{const t=o.result.transaction('k','readwrite');t.objectStore('k').put({secret:k},'key');t.oncomplete=()=>{const r=o.result.transaction('k').objectStore('k').get('key');r.onsuccess=()=>ok('ok '+r.result.secret.type)};t.onerror=()=>ok('no')}})}catch(e){return 'x'+e}}""");O['err']=E;b.close()
+              g.goto('https://richb11ee-stack.github.io/Vol/manifest.json')
+              O=g.evaluate("""async()=>{const R={};
+              const enc=s=>new TextEncoder().encode(s),sg=async(t)=>{const k=await crypto.subtle.importKey('raw',enc('A'.repeat(32)),{name:'HMAC',hash:'SHA-256'},false,['sign']);return btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.sign('HMAC',k,enc(t+'GET/users/self/verify')))))};
+              const go=(u,key,dt)=>new Promise(ok=>{const L=[];let w;try{w=new WebSocket(u)}catch(e){return ok('x'+e)}const t=setTimeout(()=>ok(['시간 넘음',w.readyState,...L]),9000);w.onclose=e=>{clearTimeout(t);ok([...L,'닫힘 '+e.code+' '+e.reason])};w.onmessage=e=>{L.push(String(e.data).slice(0,300))};w.onopen=async()=>{const t=String(Math.floor(Date.now()/1000)+dt);w.send(JSON.stringify({op:'login',args:[{apiKey:key,passphrase:'Abc123!!',timestamp:t,sign:await sg(t)}]}))}});
+              R.a=await go('wss://ws.okx.com:8443/ws/v5/private','0f2e1c3a-1111-4222-8333-444455556666',0);
+              R.b=await go('wss://ws.okx.com:8443/ws/v5/private','0f2e1c3a-1111-4222-8333-444455556666',-100);
+              R.c=await go('wss://ws.okx.com/ws/v5/private','0f2e1c3a-1111-4222-8333-444455556666',0);
+              for(const p of ['public/instruments?instType=SWAP','public/time'])try{const j=await(await fetch('https://www.okx.com/api/v5/'+p)).json();R[p]=[j.code,j.data.length,j.data[0],p[7]=='i'?j.data.filter(x=>/^(BTC|ZEC|HYPE|PUMP|NVDA|SOXL|XAU|PEPE|SHIB|CL)-/.test(x.instId)).map(x=>[x.instId,x.ctVal,x.ctMult,x.ctType,x.ctValCcy]):0]}catch(e){R[p]='x'+e}
+              return R}""");O['err']=E;b.close()
           json.dump(O,open('d/ps/o.json','w'),ensure_ascii=False)
           P
           python3 /tmp/g.py; cat d/ps/o.json
