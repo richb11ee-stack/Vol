@@ -4,20 +4,29 @@ permissions: {contents: write}
 jobs:
   get:
     if: github.actor != 'github-actions[bot]'
-    runs-on: ubuntu-latest
-    timeout-minutes: 9
+    runs-on: macos-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v5
       - run: |
-          pip3 install -q --break-system-packages playwright || pip3 install -q playwright; python3 -m playwright install --with-deps chromium; mkdir -p d/ps
+          pip3 install -q --break-system-packages playwright || pip3 install -q playwright; python3 -m playwright install webkit; mkdir -p d/ps
+          (cd d/app && python3 -m http.server 8123 >/dev/null 2>&1 &) ; sleep 2
           cat > /tmp/g.py <<'P'
-          import json
+          import json,time
           from playwright.sync_api import sync_playwright
           O={}
           with sync_playwright() as p:
-              b=p.chromium.launch();c=b.new_context(viewport={'width':375,'height':812},device_scale_factor=2,is_mobile=True,has_touch=True,locale='ko-KR',timezone_id='Asia/Seoul');g=c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)))
-              g.goto('https://richb11ee-stack.github.io/Vol/');g.wait_for_timeout(4000);g.click('[data-t=liq]');g.wait_for_timeout(11000);f=next(x for x in g.frames if 'btc.html' in x.url);O['url']=f.url
-              O['price']=f.inner_text('#px');O['ex']=f.inner_text('#ex');f.click('#po');f.wait_for_selector('#psd .ex');f.click('#psd [data-ex=o]');f.fill('#p1','0f2e1c3a-1111-4222-8333-444455556666');f.fill('#p2','A'*32);f.fill('#p3','Abc123!!');f.click('#psd [data-x=ok]');g.wait_for_timeout(5000);O['msg']=f.inner_text('#psd .er');O['err']=E;b.close()
+              b=p.webkit.launch()
+              for th in('black','dark'):
+                  c=b.new_context(viewport={'width':375,'height':812},device_scale_factor=3,is_mobile=True,has_touch=True,locale='ko-KR',timezone_id='Asia/Seoul',service_workers='block');E=[]
+                  c.add_init_script("localStorage.theme='%s';localStorage.btcliq||(localStorage.btcliq=JSON.stringify({sym:'ZEC',tf:'1h'}))"%th);c.route('**/pos.js*',lambda r:r.abort())
+                  g=c.new_page();g.on('pageerror',lambda e:E.append(str(e)));g.goto('http://127.0.0.1:8123/index.html');g.wait_for_timeout(5000);g.click('[data-t=liq]');g.wait_for_timeout(16000)
+                  f=next(x for x in g.frames if 'btc.html' in x.url);px=float(f.inner_text('#px').replace(',',''));O[th+'_px']=px;O[th+'_ex']=f.inner_text('#ex')
+                  for n,(a,k) in enumerate(((-1.221,1.012),(2.5,1.006))):
+                      f.evaluate("""([a,e])=>{localStorage.poson='1';localStorage.pos=JSON.stringify({at:Date.now(),l:[{s:'ZEC',a,e,u:-10.12,m:120},{s:'BTC',a:-0.004,e:50000,u:-4.91,m:40},{s:'BTC',a:0.002,e:50000,u:-0.29,m:20}]});dispatchEvent(new StorageEvent('storage',{key:'pos'}))}""",[a,round(px/k if a<0 else px*k,2)]);g.wait_for_timeout(1500)
+                      O[th+'_ps%d'%n]=f.evaluate("[...document.querySelectorAll('#ps button')].map(e=>e.textContent)");g.screenshot(path='d/ps/w_%s%d.png'%(th,n))
+                  O[th+'_err']=E;c.close()
+              b.close()
           json.dump(O,open('d/ps/o.json','w'),ensure_ascii=False)
           P
           python3 /tmp/g.py; cat d/ps/o.json
