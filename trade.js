@@ -159,7 +159,7 @@ const next=u=>{let a=0;for(const w of PLAN){a+=w;if(u<a-.5)return w}return 0};
 
 /* ================= 주문 책상: 거래소와 상관없는 계산과 순서 ================= */
 class Desk{
-  constructor(ex){this.ex=ex;this.k='trd-'+ex.id;this.raw=null;this.d=null;this.sync();this.fast=null;this.wal=null;this.algoAt=0;this.act={}}
+  constructor(ex){this.ex=ex;this.k='trd-'+ex.id;this.raw=null;this.d=null;this.sync();this.fast=null;this.wal=null;this.algoAt=0;this.act={};this.emp={}}
   /* 주문 화면이 둘(큰 차트, 단타 탭)이라 적어 둔 것이 서로 덮어쓰이지 않게 함. sync: 저장된 것이 바뀌었으면 새로 읽음. mut: 새로 읽은 것에 고칠 것만 고쳐서 바로 저장 */
   sync(){const raw=ls.get(this.k);if(this.d&&raw===this.raw)return this.d;let d;try{d=JSON.parse(raw)}catch(e){}this.raw=raw;return this.d={fixed:0,day:'',seed:0,rules:{},rulesAt:{},open:[],tps:{},levs:{},...d}}
   mut(fn){const d=this.sync();fn(d);ls.set(this.k,JSON.stringify(d));this.raw=ls.get(this.k);ls.set('trtp',Object.keys(d.tps).length?'1':'')}
@@ -181,12 +181,16 @@ class Desk{
     mine.forEach((o,i)=>{const v=st[i];if(v.status==='?'||v.status==='none'&&!dead.has(o.cid)){s.unk++;return}if(v.status!=='live'||!v.limit)return;const side=(v.cut?!v.buy:v.buy)?'long':'short';(v.cut?s.outsAll:s.insAll).push({cid:o.cid,side,q:v.left,price:v.price,u:U(v.left*v.price)})});
     this.sync();return this.fast=this.shape(s)}
   /* 롱과 숏을 같이 들고 있으면(양방향) 한쪽을 골라서 봄. side를 주면 그쪽으로 바꿈. 버튼, 정리, 익절·손절은 고른 쪽에만 */
-  shape(s,side){const sym=s.sym,r=s.r,px=s.px,unit=s.unit,L=s.L;if(side)this.act[sym]=side;s.pos=s.held.find(p=>p.side===this.act[sym])||s.held[0]||null;
-    const me=o=>!s.both||o.side===s.pos.side;s.ins=s.insAll.filter(me);s.outs=s.outsAll.filter(me);s.all=s.insAll.length+s.outsAll.length+s.unk;s.tk=s.hedge&&s.pos?sym+':'+s.pos.side:sym;s.tps=this.d.tps[s.tk]||{};
+  shape(s,side){const sym=s.sym,r=s.r,px=s.px,unit=s.unit,L=s.L,one=s.hedge&&s.held.length===1?s.held[0].side:'';
+    /* 양방향(헤지) 계정에서 한쪽만 들고 있을 때(one): 반대쪽(빈 쪽)으로 바꿔 볼 수 있고, 거기서는 들고 있는 쪽은 그대로 두고 그쪽으로 새로 들어감.
+       빈 쪽 보기(view)는 사용자가 직접 바꿨을 때만 켜지고, 그쪽이 체결돼 포지션이 생기거나 들고 있던 쪽이 없어지면 저절로 꺼짐. 빈 쪽을 볼 때 pos는 null이라 정리·익절·손절은 안 됨 */
+    if(side){this.act[sym]=side;this.emp[sym]=one&&one!==side?side:''}else if(this.emp[sym]&&!(one&&one!==this.emp[sym]&&this.act[sym]===this.emp[sym]))this.emp[sym]='';
+    s.one=one;s.view=this.emp[sym]||'';s.pos=s.view?null:s.held.find(p=>p.side===this.act[sym])||s.held[0]||null;
+    const vs=s.view||s.pos?.side,me=o=>!(s.both||one)||o.side===vs;s.ins=s.insAll.filter(me);s.outs=s.outsAll.filter(me);s.all=s.insAll.length+s.outsAll.length+s.unk;s.tk=s.hedge&&s.pos?sym+':'+s.pos.side:sym;s.tps=this.d.tps[s.tk]||{};
     /* 버튼이 할 일: 화면에 적힌 그대로만 주문함 */
-    const sum=a=>a.reduce((t,o)=>t+o.u,0),dir=s.pos?s.pos.side:s.ins[0]?.side;s.dir=dir;s.wait=sum(s.ins);s.cut=sum(s.outs);const have=(s.pos?.u||0)+s.wait;
+    const sum=a=>a.reduce((t,o)=>t+o.u,0),dir=s.pos?s.pos.side:s.view||s.ins[0]?.side;s.dir=dir;s.wait=sum(s.ins);s.cut=sum(s.outs);const have=(s.pos?.u||0)+s.wait;
     const go=(side,n)=>{const ko=side==='long'?'롱':'숏';if(!(px>0)||!(unit>0))return{t:'-'};if(!dir||dir===side){if(have+n>TOTAL+.5)return{t:'초과'};const q=fit(unit*n*L/px,r.step);if(+q<r.min||q*px<r.low)return{t:'최소↓'};return{do:'in',side,n,q,t:ko}}
-      if(!s.pos)return{t:'대기'};const left=s.pos.qty-s.outs.reduce((t,o)=>t+o.q,0),u=s.pos.u*left/s.pos.qty;if(left<+r.step/2)return{t:'대기'};const all=n>u-.5,end=(dir==='long'?'롱':'숏')+'정리';if(all&&n>u+.5)return{t:end};const q=fit(all?left:left*n/u,r.step,true);return+q>=r.min?{do:'out',side:dir,n,q,t:end}:{t:'최소↓'}};
+      if(!s.pos)return{t:s.view&&!s.ins.length?(dir==='long'?'롱':'숏')+'정리':'대기'};const left=s.pos.qty-s.outs.reduce((t,o)=>t+o.q,0),u=s.pos.u*left/s.pos.qty;if(left<+r.step/2)return{t:'대기'};const all=n>u-.5,end=(dir==='long'?'롱':'숏')+'정리';if(all&&n>u+.5)return{t:end};const q=fit(all?left:left*n/u,r.step,true);return+q>=r.min?{do:'out',side:dir,n,q,t:end}:{t:'최소↓'}};
     s.buy={1:go('long',1),2:go('long',2),3:go('long',3)};s.sell={1:go('short',1),2:go('short',2),3:go('short',3)};return s}
   async place(sym,r,side,cut,qty,market,hedge,tag){const cid=newId(),buy=(side==='long')!==cut;let o=null;const forget=()=>this.mut(d=>{d.open=d.open.filter(x=>x.cid!==cid)});this.mut(d=>{d.open.push(tag?{cid,sym,at:Date.now(),tag}:{cid,sym,at:Date.now()})}); // 보내기 전에 적어 둬서 앱이 꺼져도 안 잃어버림
     try{o=await this.ex.place(sym,r,{buy,qty,market,cut,side,hedge,cid})}
@@ -208,7 +212,7 @@ class Desk{
   async out(sym,part,ko,px){const s=await this.look(sym,px);if(!s.pos)throw new Oops('들고 있는 물량이 없어요');if(s.outs.length)throw new Oops('정리 주문이 이미 걸려 있어요. 취소하고 다시 눌러 주세요');const q=fit(s.pos.qty*part,s.r.step,true);if(+q<s.r.min||!+q)throw new Oops('물량이 작아서 나눌 수 없어요');const o=await this.place(sym,s.r,s.pos.side,true,q,false,s.hedge,part===1?'all':''),p=o.avg||o.price;return ko+(p?' '+money(p,s.r.tick):'')+(o.status==='filled'?' 체결':' 걸었어요')}
   async close(sym,px){await this.cancel(sym);const s=await this.look(sym,px,true);if(!s.pos)throw new Oops('들고 있는 물량이 없어요');let left=s.pos.qty;while(left>+s.r.mstep/2){const q=fit(Math.min(left,s.r.mmax),s.r.mstep);if(!+q)break;await this.place(sym,s.r,s.pos.side,true,q,true,s.hedge);left-=+q}this.mut(d=>{d.shut=Date.now()});snd.play('OUT');try{for(const k of['tp','sl'])await this.drop1(s.tk,k,true)}catch(e){}return'시장가로 전부 정리했어요'}
   /* 레버리지: 앱의 물량 계산은 바로 바뀌고, 거래소 설정도 바꿀 수 있으면 같이 바꿈 */
-  async setLev(sym,v,px){const s=await this.look(sym,px,true);if(s.pos||s.ins.length||s.outs.length||s.unk)throw new Oops('포지션이나 걸어 둔 주문이 있을 때는 못 바꿔요. 정리한 뒤에 바꿔 주세요');let how='manual';try{how=await this.ex.setLev(sym,v)}catch(e){throw new Oops(why(e,this.ex))}this.mut(d=>{d.levs[sym]=v});this.fast=null;
+  async setLev(sym,v,px){const s=await this.look(sym,px,true);if(s.pos||s.held.length||s.ins.length||s.outs.length||s.unk)throw new Oops('포지션이나 걸어 둔 주문이 있을 때는 못 바꿔요. 정리한 뒤에 바꿔 주세요');let how='manual';try{how=await this.ex.setLev(sym,v)}catch(e){throw new Oops(why(e,this.ex))}this.mut(d=>{d.levs[sym]=v});this.fast=null;
     return how==='ok'?`${sym} 레버리지를 ${v}배로 바꿨어요`:`앱 물량은 ${v}배로 계산해요. ${this.ex.ko} 설정(${s.lev||'?'}배)은 앱에서 못 바꿔서, ${this.ex.ko} 앱에서 ${v}배로 맞춰 주세요`}
 }
 const why=(e,ex)=>e instanceof Oops?e.message:e instanceof Unknown?'확인이 안 돼요. '+(ex?.ko||'거래소')+' 앱을 확인해 주세요':'프로그램 오류예요. '+(ex?.ko||'거래소')+' 앱에서 주문을 확인해 주세요 ('+String(e?.message||e).slice(0,80)+')';
@@ -225,7 +229,7 @@ st.textContent=TH((PCM?`#qk{flex:none;width:316px;display:flex;flex-direction:co
 #qk .hd,#qk .cd,#qk .k,#qk .g,#qk .e{flex:none}#qk .cd{padding:11px 12px;border-radius:14px;background:#131b22;box-shadow:inset 0 0 0 1px #232838}
 #qk .pe{display:grid;place-items:center;min-height:58px;text-align:center;font-size:13px;color:#9aa3b8;white-space:normal}#qk .pe[hidden],#qk .pp[hidden]{display:none}#qk .pe.go{cursor:pointer;color:#ffd35c;font-weight:600}
 #qk .p1{display:flex;align-items:center;gap:8px;height:24px}#qk .sd{padding:3px 9px;border-radius:7px;font-size:12.5px;font-weight:700}#qk .sd.up{background:#0ecb8126}#qk .sd.dn{background:#f6465d26}#qk .un{font-size:14px;font-weight:700}#qk .qt{flex:1;text-align:right;font-size:12px;color:#9aa3b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#qk .sw{flex:none;height:24px;padding:0 9px;border-radius:8px;background:#2a3542;font-size:12px;font-weight:700}#qk .sw:hover{background:#33424f}
+#qk .sw{flex:none;height:24px;padding:0 9px;border-radius:8px;background:#2a3542;font-size:12px;font-weight:700}#qk .sw:hover{background:#33424f}#qk .pe .sw{display:inline-block;margin-left:6px;line-height:24px;font-style:normal;color:#eef2f7;cursor:pointer}#qk .pe b{font-weight:600;color:#eef2f7}
 #qk .p2{display:flex;align-items:baseline;gap:9px;margin:9px 0 9px}#qk .pl{font-size:27px;font-weight:700;letter-spacing:-.4px;line-height:1}#qk .ro{font-size:13.5px;font-weight:600}
 #qk .p3{display:grid;gap:5px;margin:0;padding-top:9px;border-top:1px solid #232838}#qk .p3>div{display:flex;align-items:center;height:22px;font-size:12.5px}#qk .p3 dt{flex:none;width:36px;color:#9aa3b8}#qk .p3 dd{flex:1;margin:0;display:flex;align-items:center;justify-content:flex-end;gap:8px;font-weight:600}#qk .p3 em{font-style:normal;font-size:12px}#qk .p3 .mu{font-size:12px;font-weight:400;color:#7f8aa0}
 #qk .p3 button,#qk .ol button{flex:none;width:21px;height:21px;border-radius:6px;background:#ffffff14;color:#c3cad8;font-size:11px;line-height:1}#qk .p3 button:hover,#qk .ol button:hover{background:#f6465d;color:#fff}#qk .p3 button.ask{width:auto;padding:0 8px;background:#f6465d;color:#fff;font-weight:700}
@@ -248,7 +252,7 @@ st.textContent=TH((PCM?`#qk{flex:none;width:316px;display:flex;flex-direction:co
 #mid.nar #qk .t{position:absolute;left:12px;right:12px;bottom:calc(100% + 8px);z-index:3;box-shadow:0 6px 20px #000000a0}
 #mid.nar #qk .p1{height:22px}#mid.nar #qk .p2{margin:5px 0}#mid.nar #qk .pl{font-size:21px}#mid.nar #qk .p3{gap:0;padding-top:4px}#mid.nar #qk .p3>div{height:20px}#mid.nar #qk .p3>div:first-child{display:none}#mid.nar #qk .s{margin-top:6px}#mid.nar #qk .pe{min-height:70px}
 `:`#qk{position:absolute;left:0;right:0;bottom:22px;z-index:2;padding:5px 10px 6px;background:#10171dd9;font-variant-numeric:tabular-nums}html:not(.pc) #qk{bottom:0;padding-bottom:3px}#qk button{border:0;margin:0;background:none;font:inherit;color:inherit;touch-action:manipulation;cursor:pointer;min-height:0;min-width:0}#qk button:disabled{cursor:default}
-#qk .a{display:flex;align-items:center;gap:6px;height:24px;padding:0 1px;font-size:13px;white-space:nowrap}#qk .a>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#c3cad8;text-shadow:0 0 4px #10171d,0 0 4px #10171d}#qk .a b{font-weight:600;color:#fff}#qk .a .up{color:var(--up)}#qk .a .dn{color:#ff6b80}#qk .a .sw{font-style:normal;font-size:11.5px;font-weight:700;margin-left:4px;padding:3px 7px;border-radius:9px;background:#ffffff26;color:#eef2f7;text-shadow:none}
+#qk .a{display:flex;align-items:center;gap:6px;height:24px;padding:0 1px;font-size:13px;white-space:nowrap}#qk .a>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#c3cad8;text-shadow:0 0 4px #10171d,0 0 4px #10171d}#qk .a b{font-weight:600;color:#fff}#qk .a .up{color:var(--up)}#qk .a .dn{color:#ff6b80}#qk .a .sw{font-style:normal;font-size:11.5px;font-weight:700;margin-left:4px;padding:3px 7px;border-radius:9px;background:#ffffff26;color:#eef2f7;text-shadow:none}#qk .a>span.f{display:flex;align-items:center}#qk .a>span.f>u{flex:0 1 auto;min-width:0;display:flex;flex-wrap:wrap;height:24px;overflow:hidden;text-decoration:none}#qk .a>span.f>u>span{flex:none;line-height:24px}#qk .a>span.f>.sw{flex:none}
 #qk .c{flex:none;position:relative;height:22px;padding:0 8px;border-radius:11px;font-size:11.5px;font-weight:700;background:#ffffff1f;color:#eef2f7}#qk .c::after{content:'';position:absolute;inset:-7px -3px}#qk .c.x{background:#f6465d3d;color:#ffb3be}#qk .c.w{box-shadow:inset 0 0 0 1.5px #ffd35c;color:#ffd35c}
 #qk .k{flex:none;display:flex;height:22px;border-radius:11px;background:#ffffff1a}#qk .k button{flex:none;white-space:nowrap;position:relative;height:22px;padding:0 9px;border-radius:11px;font-size:11.5px;font-weight:700;color:#aeb8c9}#qk .k button::after{content:'';position:absolute;inset:-7px 0}#qk .k .on{background:#eef2f7;color:#10171d}#qk .k .on[data-m='1']{background:#ff9f43;color:#1c1004}#qk.mk .g button:enabled{box-shadow:inset 0 0 0 1.5px #ff9f43}#qk.mk .g .n:enabled{box-shadow:inset 0 0 0 2.5px #ffd9ae}
 #qk .s{display:flex;gap:3px;margin:3px 0 6px}#qk .s i{position:relative;overflow:hidden;height:5px;border-radius:3px;background:#ffffff2b}#qk .s u{position:absolute;inset:0;width:0}#qk .long u{background:#0ecb81}#qk .short u{background:#f6465d}#qk .s u.w{background:repeating-linear-gradient(115deg,#ffffffa0 0 3px,#ffffff30 3px 6px)}
@@ -279,12 +283,12 @@ seedHtml=s=>{const live=s.wallet+s.other+s.held.reduce((t,p)=>t+(cur?(cur-p.entr
 seed=()=>{const s=S?.sym===sym?S:null;setH(q('.z'),!s||need?'':seedHtml(s))},
 setT=(e,t)=>{if(e&&e.textContent!==t){e.textContent=t;e._h=null}},setH=(e,h)=>{if(e&&e._h!==h){e._h=h;e.innerHTML=h}};
 /* 포지션 한 줄(폰)과 포지션 카드(PC). 가격이 움직일 때는 여기만 가볍게 새로 씀 */
-function head(){const s=S?.sym===sym?S:null,a=q('.a>span'),has=!!(s&&s.pos&&!need&&!err),t=need?need:!s?err||'불러오는 중':err?err:s.pos?'':s.all?'주문 걸어 둠':'포지션 없음';
-  if(PCM){q('.pe').hidden=has;q('.pp').hidden=!has;q('.pe').classList.toggle('go',!!need)}if(!has)return setT(a,t);
+function head(){const s=S?.sym===sym?S:null,a=q('.a>span'),has=!!(s&&s.pos&&!need&&!err),t=need?need:!s?err||'불러오는 중':err?err:s.pos?'':s.all?'주문 걸어 둠':'포지션 없음',vw=s&&!need&&!err&&s.view;a.classList.toggle('f',has&&!PCM&&!!s.one);
+  if(PCM){q('.pe').hidden=has;q('.pp').hidden=!has;q('.pe').classList.toggle('go',!!need)}/* 빈 쪽을 보는 중: 어느 쪽인지와 돌아가는 단추 */if(vw)return setH(a,`<b class="${vw==='long'?'up':'dn'}">${vw==='long'?'롱':'숏'} ${s.ins.length?'주문 걸어 둠':'없음'}</b> <i class="sw">⇄ ${vw==='long'?'숏':'롱'} 보기</i>`);if(!has)return setT(a,t);
   const p=s.pos,v=cur?gain(cur):p.pnl,c=v>=0?'up':'dn',lg=p.side==='long';
-  if(!PCM)return setH(a,`<b class="${lg?'up':'dn'}">${lg?'롱':'숏'} ${cute(p.u)}개</b> <b class="${c}">${pm(v)}</b>`+(s.both?` <i class="sw">⇄ ${lg?'숏':'롱'} 보기</i>`:` · <b>${money(p.entry,s.r.tick)}</b>`));
+  /* 양방향 계정에서 한쪽만 들고 있으면 반대쪽으로 가는 단추(⇄ 롱, ⇄ 숏)를 오른쪽 끝에 둠. 자리가 모자라면 평단 글씨가 통째로 빠지고(다음 줄로 넘어가 안 보임) 단추는 늘 다 보임 */if(!PCM){const m=`<b class="${lg?'up':'dn'}">${lg?'롱':'숏'} ${cute(p.u)}개</b> <b class="${c}">${pm(v)}</b>`,en=` · <b>${money(p.entry,s.r.tick)}</b>`;return setH(a,s.both?m+` <i class="sw">⇄ ${lg?'숏':'롱'} 보기</i>`:s.one?`<u><span>${m}</span><span>&nbsp;· <b>${money(p.entry,s.r.tick)}</b></span></u><i class="sw">⇄ ${lg?'숏':'롱'}</i>`:m+en)}
   const mg=p.u*s.unit,row=k=>{const o=s.tps[k],ask=askC===k&&askT>Date.now(),ko=k==='tp'?'익절':'손절';return`<div><dt>${ko}</dt><dd>${o?`<em class="${gain(o.p)>=0?'up':'dn'}">${pm(gain(o.p))}</em>${money(o.p,s.r.tick)}<button data-c="${k}" class="${ask?'ask':''}" aria-label="${ko} 지우기">${ask?'지우기':'✕'}</button>`:`<span class="mu">평단 줄을 ${(k==='tp')===lg?'위':'아래'}로 끌기</span>`}</dd></div>`};
-  setH(q('.p1'),`<b class="sd ${lg?'up':'dn'}">${lg?'롱':'숏'}</b><span class="un">${cute(p.u)}개</span><span class="qt">${+p.qty.toFixed(6)} ${sym} · ${usd(p.qty*(cur||p.entry))}</span>${s.both?`<button class="sw" aria-label="${lg?'숏':'롱'} 포지션 보기">⇄ ${lg?'숏':'롱'}</button>`:''}`);
+  setH(q('.p1'),`<b class="sd ${lg?'up':'dn'}">${lg?'롱':'숏'}</b><span class="un">${cute(p.u)}개</span><span class="qt">${+p.qty.toFixed(6)} ${sym} · ${usd(p.qty*(cur||p.entry))}</span>${s.both||s.one?`<button class="sw" aria-label="${lg?'숏':'롱'} 쪽 보기">⇄ ${lg?'숏':'롱'}</button>`:''}`);
   setH(q('.p2'),`<b class="pl ${c}">${pm(v)}</b><span class="ro ${c}">${mg>0?(v>=0?'+':'')+(v/mg*100).toFixed(2)+'%':''}</span>`);
   setH(q('.p3'),`<div><dt>평단</dt><dd>${money(p.entry,s.r.tick)}</dd></div>`+row('tp')+row('sl'))}
 function draw(){const s=S?.sym===sym?S:null,ok=s&&!busy&&!err&&Date.now()-s.at<6000&&cur>0,l=q('.lv');
@@ -363,7 +367,7 @@ let deskKey='';async function start(){await readKeys();if(!keys[venue]&&keys[ven
   if(id!==deskKey){desk?.ex.drop();deskKey=id;desk=k?new Desk(venue==='b'?Binance(k):Okx(k)):null;S=null;err='';seq++;undrag()}if(!on)return;
   need=!k?EXN[venue]+' 연결이 필요해요. 여기를 눌러 주세요':!ls.get('trok')?'여기를 눌러 주문을 켜 주세요':'';if(need){S=null;clearTimeout(timer)}draw();TR.paint();if(!need)load()}
 /* 롱과 숏을 같이 들고 있을 때: 윗줄을 누르면 보는 쪽이 바뀜 */
-const swap=side=>{if(busy||!desk||!S||S.sym!==sym||!S.both)return;desk.shape(S,side||(S.pos.side==='long'?'short':'long'));sure=0;undrag();draw();TR.paint()};
+const swap=side=>{if(busy||!desk||!S||S.sym!==sym||!(S.both||S.one))return;const to=side||((S.view||S.pos.side)==='long'?'short':'long'),ko=v=>v==='long'?'롱':'숏';desk.shape(S,to);sure=0;undrag();draw();TR.paint();if(S.view)say(`${ko(to)} 쪽이에요. ${ko(S.one)}은 그대로 두고 ${ko(to)}을 새로 잡아요`)};
 q('.a>span').addEventListener('click',()=>{if(busy)return;if(need)menu();else swap()});
 
 /* ---- 창: 처음 켤 때 안내, 거래소와 시드, 레버리지 ---- */
