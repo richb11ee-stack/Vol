@@ -1,0 +1,32 @@
+name: 돈 흐름
+on:
+  schedule:
+    - cron: "17 * * * *"   # 1시간마다. 앱의 시장상황 탭 > 돈 흐름이 이 숫자를 읽음
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/flow.yml", ".github/scripts/flow.py", "flow-groups.json"]
+permissions:
+  contents: write
+concurrency:
+  group: flow
+jobs:
+  flow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: 지난 숫자 가져오기 (어제 순위와 비교하는 데 씀)
+        run: |
+          mkdir -p /tmp/flow
+          if git fetch -q origin flow 2>/dev/null; then git show FETCH_HEAD:flow.json > /tmp/flow/flow.json || rm -f /tmp/flow/flow.json; fi
+      - name: 숫자 모으기
+        run: python3 .github/scripts/flow.py flow-groups.json /tmp/flow/flow.json
+      - name: flow 가지에 저장 (main은 건드리지 않음)
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          if git fetch -q origin flow 2>/dev/null; then git checkout -q -B flow FETCH_HEAD; else git checkout -q --orphan flow; git rm -rfq .; fi
+          cp /tmp/flow/flow.json flow.json
+          git add flow.json
+          git commit -qm "돈 흐름 $(date -u +%m-%dT%H:%MZ)" || exit 0
+          git push -q origin flow
