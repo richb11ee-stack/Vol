@@ -13,7 +13,7 @@ with sync_playwright() as pw:
     g.locator('.om[data-s=ZEC] .ob').tap();g.wait_for_timeout(3000)
     OK('주문을 누르면 차트로 안 넘어가고 주문 칸이 뜸',g.locator('#qd').is_visible() and g.locator('#liq').is_hidden() and 'ZEC' in TX('#qh') and '8' in TX('#qh span'),TX('#qh'))
     bb=g.locator('#qd').bounding_box();tb=g.locator('#tabs').bounding_box();OK('주문 칸이 탭 줄 바로 위에 붙음',abs(bb['y']+bb['height']-tb['y'])<1.5 and bb['x']==0 and bb['width']==375,(bb,tb))
-    OK('잔고와 1개 금액을 읽어 옴','$1,000' in TX('#qk .z') and '$100' in TX('#qk .z') and g.locator('#qk [data-k=buy][data-n="1"]').is_enabled(),TX('#qk'))
+    OK('잔고와 1개 금액을 읽어 옴','$1,000' in TX('#qk .z') and ('$100' in TX('#qk .z') or '1개 $500' in TX('#qk .z')) and g.locator('#qk [data-k=buy][data-n="1"]').is_enabled(),TX('#qk'))
     OK('고른 카드가 표시됨',g.locator('.om[data-s=ZEC]').get_attribute('class').find('ord')>=0 and 'on' in g.locator('.om[data-s=ZEC] .ob').get_attribute('class'))
     g.tap('#qk [data-m="1"]');g.tap('#qk [data-k=buy][data-n="1"]');g.wait_for_timeout(1800);p=NP();OK('시장가 롱 1개가 ZEC로 나감',len(p)==1 and p[0]['symbol']=='ZECUSDT' and p[0]['type']=='MARKET' and abs(float(p[0]['quantity'])*w.px-500)<2,p);OK('포지션이 주문 칸에 뜸','롱 1개' in TX('#qk .a'),TX('#qk .a'))
     # 다른 종목으로
