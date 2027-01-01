@@ -14,7 +14,7 @@
 
 | 파일 | 지금 번호 | 적힌 곳 | 다음에 쓸 번호 |
 |---|---|---|---|
-| `btc.html` | `?v=117` | `index.html` 한 곳 | 118 |
+| `btc.html` | `?v=118` | `index.html` 한 곳 | 119 |
 | `trade.js` | `?v=7` | `btc.html` 한 곳 + `index.html` 한 곳(단타 탭 주문 칸) | 8 |
 | `pos.js` | `?v=6` | `btc.html` 한 곳 | 7 |
 
@@ -36,6 +36,7 @@
 
 7. (거래량알림앱 채팅) 주문 속도: `act()`가 주문을 먼저 보내고 16ms 뒤에 화면을 고침. `load()`가 `look(...,true)`로 1초마다 새로 읽어서 `tap()`이 늘 1.5초 안의 상태를 씀(전에는 네 번에 한 번쯤 누른 뒤에 상태를 다시 물어봐서 왕복 한 번이 더 들었음). OKX는 `bbo-tbt`(공개 웹소켓)로 맨 앞 호가를 미리 받아 두고(`bbo`, `front`), 12초 안에 서버 소식이 없으면 전처럼 `market/ticker`를 물어봄
 8. (거래량알림앱 채팅, 2027-01-01) **OKX 주문이 전부 거절되던 것 고침.** 사용자 폰에서 `50014 Parameter instIdCode can not be empty.`가 뜸. OKX가 웹소켓 주문(`order`)·취소(`cancel-order`)에서 종목 이름(`instId`)을 더는 안 받고 종목 번호(`instIdCode`, 정수)만 받게 바뀐 것(2026년 봄부터). `trade.js`의 `icode()`가 공개 종목 목록에서 번호를 받아 두고 `place`·`cancel`이 번호로 보냄. 서명 REST(익절·손절, 조회)는 전처럼 `instId`. 시험 `t14`(21가지) 추가, 가짜 OKX도 진짜처럼 번호 없으면 50014로 거절.
+9. (거래량알림앱 채팅, 2027-01-01) 종목 3개 추가: TQQQ(나스닥 3배, 지수 묶음), STRK(스타크넷), TAO(비트텐서). `index.html`·`btc.html`의 종목 목록, 로고, 목소리(`voice.json?v=6`, `price-voice.json?v=6`, `box-voice.json?v=5`), `notes.json`, `watch.json`. 주문 코드는 안 건드림. 지금 37종목.
 
 예전 연습용 단축키 코드는 `danchukki` 가지에 남아 있습니다(지금 코드와 무관, 참고용).
 
