@@ -14,6 +14,7 @@ RAW=[l.strip().split(',') for l in open(os.path.join(HERE,'zec15.csv')) if l.str
 def klines():
     now=int(time.time()*1000);slot=now-now%900000;d=slot-int(RAW[-1][0]);return[[int(r[0])+d,r[1],r[2],r[3],r[4],r[5],int(r[6])+d,*r[7:]] for r in RAW[-600:]]
 MULT={'BTC':60.6,'ETH':3.1,'HYPE':.031,'NEAR':.0021}
+ICODE={'ZEC-USDT-SWAP':234991,'BTC-USDT-SWAP':10459};IDOF={v:k for k,v in ICODE.items()}  # OKX 종목 번호(2027-01-01 진짜 OKX에서 받은 값)
 class World:
     """가짜 거래소 두 곳. px: 지금 가격"""
     def __init__(w):
@@ -151,6 +152,12 @@ class World:
             f=O['fail']
             if len(f)>3:O['fail']=None
             return E(f[1],f[2])
+        if j['op'] in('order','cancel-order'):
+            c=a.get('instIdCode')
+            if c is None or c=='':return dict(id=j['id'],op=j['op'],code='50014',msg='Parameter instIdCode can not be empty.',data=[])
+            if type(c) is not int or 'instId' in a:return dict(id=j['id'],op=j['op'],code='50015',msg='Parameter instIdCode error',data=[])
+            if c not in IDOF:return E('51001',"Instrument ID, Instrument ID code, or Spread ID doesn't exist.")
+            a=dict(a,instId=IDOF[c])
         if j['op']=='order':
             if O['hedge']!=('posSide' in a):return E('51000','Parameter posSide error')
             assert re.fullmatch(r'[A-Za-z0-9]{1,32}',a['clOrdId']) and a['tdMode']=='cross' and float(a['sz'])==int(float(a['sz'])),a
@@ -197,7 +204,11 @@ class World:
         if u.path=='/api/v5/public/time':return J([dict(ts=str(int(time.time()*1000)))])
         if u.path=='/api/v5/public/instruments':
             i=urllib.parse.parse_qs(u.query)['instId'][0]
-            return J([dict(instId=i,ctVal='0.1',ctMult='1',lotSz='1',minSz='1',tickSz='0.01',maxMktSz='5000',state='live')] if i in('ZEC-USDT-SWAP','BTC-USDT-SWAP') else [])
+            w.o['inst']=w.o.get('inst',0)+1
+            if w.o.get('nocode')=='down':return r.abort()
+            d=dict(instId=i,ctVal='0.1',ctMult='1',lotSz='1',minSz='1',tickSz='0.01',maxMktSz='5000',state='live')
+            if w.o.get('nocode')!='none' and i in ICODE:d['instIdCode']=w.o.get('code',{}).get(i,ICODE[i])
+            return J([d] if i in ICODE else [])
         if u.path=='/api/v5/market/ticker':return J([dict(bidPx=f'{w.px:.2f}',askPx=f'{w.px+w.tick:.2f}',last=f'{w.px:.2f}')])
         if u.path.startswith('/api/v5/market') or u.path.startswith('/api/v5/public'):return J([])
         # 아래는 서명이 필요한 요청
