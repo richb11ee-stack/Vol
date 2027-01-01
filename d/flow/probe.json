@@ -1,0 +1,868 @@
+{
+ "yahoo SPY": {
+  "ok": true,
+  "v": {
+   "n": 64,
+   "last": [
+    1798727400,
+    723.4099731445312,
+    65456400
+   ],
+   "prev": [
+    1798641000,
+    729.6099853515625,
+    50433300
+   ],
+   "cur": "USD",
+   "state": null,
+   "rmp": 723.41
+  },
+  "s": 0.08
+ },
+ "yahoo QQQ": {
+  "ok": true,
+  "v": {
+   "n": 64,
+   "last": [
+    1798727400,
+    662.52001953125,
+    34248100
+   ],
+   "prev": [
+    1798641000,
+    669.6300048828125,
+    30053700
+   ],
+   "cur": "USD",
+   "state": null,
+   "rmp": 662.52
+  },
+  "s": 0.09
+ },
+ "yahoo SMH": {
+  "ok": true,
+  "v": {
+   "n": 64,
+   "last": [
+    1798727400,
+    431.0400085449219,
+    6791400
+   ],
+   "prev": [
+    1798641000,
+    437.1400146484375,
+    6647800
+   ],
+   "cur": "USD",
+   "state": null,
+   "rmp": 431.04
+  },
+  "s": 0.06
+ },
+ "yahoo GLD": {
+  "ok": true,
+  "v": {
+   "n": 64,
+   "last": [
+    1798727400,
+    326.8800048828125,
+    6405500
+   ],
+   "prev": [
+    1798641000,
+    322.2300109863281,
+    6293100
+   ],
+   "cur": "USD",
+   "state": null,
+   "rmp": 326.88
+  },
+  "s": 0.07
+ },
+ "yahoo SLV": {
+  "ok": true,
+  "v": {
+   "n": 64,
+   "last": [
+    1798727400,
+    38.029998779296875,
+    24474300
+   ],
+   "prev": [
+    1798641000,
+    36.41999816894531,
+    17666700
+   ],
+   "cur": "USD",
+   "state": null,
+   "rmp": 38.03
+  },
+  "s": 0.05
+ },
+ "yahoo USO": {
+  "ok": true,
+  "v": {
+   "n": 64,
+   "last": [
+    1798727400,
+    136.25,
+    3894800
+   ],
+   "prev": [
+    1798641000,
+    130.30999755859375,
+    2911400
+   ],
+   "cur": "USD",
+   "state": null,
+   "rmp": 136.25
+  },
+  "s": 0.06
+ },
+ "yahoo CPER": {
+  "ok": true,
+  "v": {
+   "n": 64,
+   "last": [
+    1798727400,
+    35.84000015258789,
+    1142900
+   ],
+   "prev": [
+    1798641000,
+    32.54999923706055,
+    481700
+   ],
+   "cur": "USD",
+   "state": null,
+   "rmp": 35.84
+  },
+  "s": 0.06
+ },
+ "yahoo TLT": {
+  "ok": true,
+  "v": {
+   "n": 64,
+   "last": [
+    1798727400,
+    77.79000091552734,
+    55444000
+   ],
+   "prev": [
+    1798641000,
+    79.16999816894531,
+    25226600
+   ],
+   "cur": "USD",
+   "state": null,
+   "rmp": 77.79
+  },
+  "s": 0.07
+ },
+ "yahoo IWM": {
+  "ok": true,
+  "v": {
+   "n": 64,
+   "last": [
+    1798727400,
+    259.94000244140625,
+    28376900
+   ],
+   "prev": [
+    1798641000,
+    262.45001220703125,
+    19035700
+   ],
+   "cur": "USD",
+   "state": null,
+   "rmp": 259.94
+  },
+  "s": 0.07
+ },
+ "yahoo FXI": {
+  "ok": true,
+  "v": {
+   "n": 64,
+   "last": [
+    1798727400,
+    31.780000686645508,
+    18010400
+   ],
+   "prev": [
+    1798641000,
+    31.450000762939453,
+    22379000
+   ],
+   "cur": "USD",
+   "state": null,
+   "rmp": 31.78
+  },
+  "s": 0.08
+ },
+ "yahoo URA": {
+  "ok": true,
+  "v": {
+   "n": 64,
+   "last": [
+    1798727400,
+    29.760000228881836,
+    2766200
+   ],
+   "prev": [
+    1798641000,
+    29.530000686645508,
+    3241200
+   ],
+   "cur": "USD",
+   "state": null,
+   "rmp": 29.76
+  },
+  "s": 0.06
+ },
+ "yahoo BOTZ": {
+  "ok": true,
+  "v": {
+   "n": 64,
+   "last": [
+    1798727400,
+    30.860000610351562,
+    1218500
+   ],
+   "prev": [
+    1798641000,
+    30.889999389648438,
+    694600
+   ],
+   "cur": "USD",
+   "state": null,
+   "rmp": 30.86
+  },
+  "s": 0.07
+ },
+ "yahoo QTUM": {
+  "ok": true,
+  "v": {
+   "n": 64,
+   "last": [
+    1798727400,
+    124.41000366210938,
+    295400
+   ],
+   "prev": [
+    1798641000,
+    126.0,
+    222900
+   ],
+   "cur": "USD",
+   "state": null,
+   "rmp": 124.41
+  },
+  "s": 0.06
+ },
+ "yahoo ITA": {
+  "ok": true,
+  "v": {
+   "n": 64,
+   "last": [
+    1798727400,
+    73.43000030517578,
+    1516200
+   ],
+   "prev": [
+    1798641000,
+    74.83000183105469,
+    1284500
+   ],
+   "cur": "USD",
+   "state": null,
+   "rmp": 73.43
+  },
+  "s": 0.09
+ },
+ "yahoo CIBR": {
+  "ok": true,
+  "v": {
+   "n": 64,
+   "last": [
+    1798727400,
+    122.7699966430664,
+    3631800
+   ],
+   "prev": [
+    1798641000,
+    124.30000305175781,
+    6172400
+   ],
+   "cur": "USD",
+   "state": null,
+   "rmp": 122.77
+  },
+  "s": 0.07
+ },
+ "yahoo XLE": {
+  "ok": true,
+  "v": {
+   "n": 64,
+   "last": [
+    1798727400,
+    62.7400016784668,
+    22210300
+   ],
+   "prev": [
+    1798641000,
+    62.66999816894531,
+    16875200
+   ],
+   "cur": "USD",
+   "state": null,
+   "rmp": 62.74
+  },
+  "s": 0.08
+ },
+ "yahoo XLV": {
+  "ok": true,
+  "v": {
+   "n": 64,
+   "last": [
+    1798727400,
+    179.66000366210938,
+    7459000
+   ],
+   "prev": [
+    1798641000,
+    180.6999969482422,
+    7164700
+   ],
+   "cur": "USD",
+   "state": null,
+   "rmp": 179.66
+  },
+  "s": 0.08
+ },
+ "yahoo LIT": {
+  "ok": true,
+  "v": {
+   "n": 64,
+   "last": [
+    1798727400,
+    55.540000915527344,
+    183300
+   ],
+   "prev": [
+    1798641000,
+    54.83000183105469,
+    189000
+   ],
+   "cur": "USD",
+   "state": null,
+   "rmp": 55.54
+  },
+  "s": 0.08
+ },
+ "yahoo ARKX": {
+  "ok": true,
+  "v": {
+   "n": 64,
+   "last": [
+    1798727400,
+    28.459999084472656,
+    339300
+   ],
+   "prev": [
+    1798641000,
+    28.6200008392334,
+    572100
+   ],
+   "cur": "USD",
+   "state": null,
+   "rmp": 28.46
+  },
+  "s": 0.06
+ },
+ "yahoo MAGS": {
+  "ok": true,
+  "v": {
+   "n": 64,
+   "last": [
+    1798727400,
+    65.3499984741211,
+    2356400
+   ],
+   "prev": [
+    1798641000,
+    65.69000244140625,
+    2933400
+   ],
+   "cur": "USD",
+   "state": null,
+   "rmp": 65.35
+  },
+  "s": 0.06
+ },
+ "yahoo AIQ": {
+  "ok": true,
+  "v": {
+   "n": 64,
+   "last": [
+    1798727400,
+    55.119998931884766,
+    1020700
+   ],
+   "prev": [
+    1798641000,
+    55.65999984741211,
+    1045900
+   ],
+   "cur": "USD",
+   "state": null,
+   "rmp": 55.12
+  },
+  "s": 0.07
+ },
+ "yahoo ^VIX": {
+  "ok": true,
+  "v": {
+   "n": 67,
+   "last": [
+    1798704000,
+    17.690000534057617,
+    0
+   ],
+   "prev": [
+    1798617600,
+    16.81999969482422,
+    0
+   ],
+   "cur": "USD",
+   "state": null,
+   "rmp": 17.69
+  },
+  "s": 0.06
+ },
+ "yahoo ^KS11": {
+  "ok": true,
+  "v": {
+   "n": 63,
+   "last": [
+    1798588800,
+    5177.7998046875,
+    170300
+   ],
+   "prev": [
+    1798502400,
+    5238.43994140625,
+    193600
+   ],
+   "cur": "KRW",
+   "state": null,
+   "rmp": 5177.8
+  },
+  "s": 0.05
+ },
+ "yahoo ^KQ11": {
+  "ok": true,
+  "v": {
+   "n": 63,
+   "last": [
+    1798588800,
+    779.1099853515625,
+    549600
+   ],
+   "prev": [
+    1798502400,
+    761.7999877929688,
+    522900
+   ],
+   "cur": "KRW",
+   "state": null,
+   "rmp": 779.11
+  },
+  "s": 0.05
+ },
+ "yahoo 069500.KS": {
+  "ok": true,
+  "v": {
+   "n": 63,
+   "last": [
+    1798588800,
+    79720.0,
+    16631572
+   ],
+   "prev": [
+    1798502400,
+    81115.0,
+    17722051
+   ],
+   "cur": "KRW",
+   "state": null,
+   "rmp": 79720.0
+  },
+  "s": 0.08
+ },
+ "yahoo BTC-USD": {
+  "ok": true,
+  "v": {
+   "n": 93,
+   "last": [
+    1798761600,
+    49307.7109375,
+    24470018048
+   ],
+   "prev": [
+    1798675200,
+    null,
+    null
+   ],
+   "cur": "USD",
+   "state": null,
+   "rmp": 49307.71
+  },
+  "s": 0.05
+ },
+ "yahoo ETH-USD": {
+  "ok": true,
+  "v": {
+   "n": 93,
+   "last": [
+    1798761600,
+    1593.3499755859375,
+    8319332864
+   ],
+   "prev": [
+    1798675200,
+    null,
+    null
+   ],
+   "cur": "USD",
+   "state": null,
+   "rmp": 1593.35
+  },
+  "s": 0.07
+ },
+ "yahoo KRW=X": {
+  "ok": true,
+  "v": {
+   "n": 67,
+   "last": [
+    1798761600,
+    null,
+    null
+   ],
+   "prev": [
+    1798675200,
+    1333.6099853515625,
+    0
+   ],
+   "cur": "KRW",
+   "state": null,
+   "rmp": 1330.31
+  },
+  "s": 0.05
+ },
+ "yahoo 005930.KS": {
+  "ok": true,
+  "v": {
+   "n": 63,
+   "last": [
+    1798588800,
+    176100.0,
+    11050802
+   ],
+   "prev": [
+    1798502400,
+    181100.0,
+    14275270
+   ],
+   "cur": "KRW",
+   "state": null,
+   "rmp": 176100.0
+  },
+  "s": 0.07
+ },
+ "yahoo IBIT": {
+  "ok": true,
+  "v": {
+   "n": 64,
+   "last": [
+    1798727400,
+    27.860000610351562,
+    60076000
+   ],
+   "prev": [
+    1798641000,
+    27.299999237060547,
+    45107800
+   ],
+   "cur": "USD",
+   "state": null,
+   "rmp": 27.86
+  },
+  "s": 0.06
+ },
+ "yahoo NVDA": {
+  "ok": true,
+  "v": {
+   "n": 64,
+   "last": [
+    1798727400,
+    134.85000610351562,
+    140789800
+   ],
+   "prev": [
+    1798641000,
+    136.6699981689453,
+    158010000
+   ],
+   "cur": "USD",
+   "state": null,
+   "rmp": 134.85
+  },
+  "s": 0.06
+ },
+ "yahoo IONQ": {
+  "ok": true,
+  "v": {
+   "n": 64,
+   "last": [
+    1798727400,
+    32.4900016784668,
+    105237200
+   ],
+   "prev": [
+    1798641000,
+    33.91999816894531,
+    64837800
+   ],
+   "cur": "USD",
+   "state": null,
+   "rmp": 32.49
+  },
+  "s": 0.06
+ },
+ "fng coin": {
+  "ok": true,
+  "v": [
+   {
+    "value": "19",
+    "value_classification": "Extreme Fear",
+    "timestamp": "1798761600",
+    "time_until_update": "75229"
+   },
+   {
+    "value": "19",
+    "value_classification": "Extreme Fear",
+    "timestamp": "1798675200"
+   },
+   {
+    "value": "10",
+    "value_classification": "Extreme Fear",
+    "timestamp": "1798588800"
+   }
+  ],
+  "s": 0.23
+ },
+ "fng cnn": {
+  "ok": true,
+  "v": {
+   "fear_and_greed": {
+    "score": 40.7714285714286,
+    "rating": "fear",
+    "timestamp": "2026-12-31T23:59:57+00:00",
+    "previous_close": 44.4285714285714,
+    "previous_1_week": 52.4,
+    "previous_1_month": 30.0285714285714,
+    "previous_1_year": 43.25714285714286
+   },
+   "fear_and_greed_historical": {
+    "timestamp": 1798761597000.0,
+    "score": 40.7714285714286,
+    "rating": "fear"
+   },
+   "market_momentum_sp500": {
+    "timestamp": 1798752626000.0,
+    "score": 13.6,
+    "rating": "extreme fear"
+   },
+   "market_momentum_sp125": {
+    "timestamp": 1798752626000.0,
+    "score": 13.6,
+    "rating": "extreme fear"
+   },
+   "stock_price_strength": {
+    "timestamp": 1798761597000.0,
+    "score": 45,
+    "rating": "fear"
+   },
+   "stock_price_breadth": {
+    "timestamp": 1798761595000.0,
+    "score": 71.2,
+    "rating": "greed"
+   },
+   "put_call_options": {
+    "timestamp": 1798754118000.0,
+    "score": 47.8,
+    "rating": "neutral"
+   },
+   "market_volatility_vix": {
+    "timestamp": 1798751701000.0,
+    "score": 50,
+    "rating": "neutral"
+   },
+   "market_volatility_vix_50": {
+    "timestamp": 1798751701000.0,
+    "score": 50,
+    "rating": "neutral"
+   },
+   "junk_bond_demand": {
+    "timestamp": 1798759800000.0,
+    "score": 16.8,
+    "rating": "extreme fear"
+   },
+   "safe_haven_demand": {
+    "timestamp": 1798750799000.0,
+    "score": 41,
+    "rating": "fear"
+   }
+  },
+  "s": 0.05
+ },
+ "stable llama": {
+  "ok": true,
+  "v": [
+   [
+    "1798070400",
+    278200221200
+   ],
+   [
+    "1798156800",
+    278763281424
+   ],
+   [
+    "1798243200",
+    278891253118
+   ],
+   [
+    "1798329600",
+    279030594524
+   ],
+   [
+    "1798416000",
+    279048019154
+   ],
+   [
+    "1798502400",
+    278698626818
+   ],
+   [
+    "1798588800",
+    278624635535
+   ],
+   [
+    "1798675200",
+    278618475056
+   ],
+   [
+    "1798761600",
+    278097948079.37
+   ]
+  ],
+  "s": 0.1
+ },
+ "upbit": {
+  "ok": true,
+  "v": 66777000.0,
+  "s": 0.18
+ },
+ "bithumb": {
+  "ok": true,
+  "v": "66788000",
+  "s": 0.38
+ },
+ "coingecko global": {
+  "ok": true,
+  "v": {
+   "market_cap_change_percentage_24h_usd": -5.0268662871879695
+  },
+  "s": 0.1
+ },
+ "coingecko vol": {
+  "ok": true,
+  "v": [
+   [
+    1798416000000,
+    16939994082.532763
+   ],
+   [
+    1798502400000,
+    23040975923.51215
+   ],
+   [
+    1798588800000,
+    20676554068.51039
+   ],
+   [
+    1798675200000,
+    26132195201.852215
+   ],
+   [
+    1798761600000,
+    30432265220.685204
+   ],
+   [
+    1798772680000,
+    26333004697.758488
+   ]
+  ],
+  "s": 0.1
+ },
+ "naver kospi price": {
+  "ok": true,
+  "v": "[{\"localTradedAt\":\"2026-12-30\",\"closePrice\":\"5,177.80\",\"compareToPreviousClosePrice\":\"-60.64\",\"compareToPreviousPrice\":{\"code\":\"5\",\"text\":\"하락\",\"name\":\"FALLING\"},\"fluctuationsRatio\":\"-1.16\",\"openPrice\":\"5,160.62\",\"highPrice\":\"5,188.46\",\"lowPrice\":\"5,137.86\"},{\"localTradedAt\":\"2026-12-29\",\"closePrice\":\"5,238.44\",\"compareToPreviousClosePrice\":\"99.35\",\"compareToPreviousPrice\":{\"code\":\"2\",\"text\":\"상승\",\"name\":\"RISING\"},\"fluctuationsRatio\":\"1.93\",\"openPrice\":\"5,181.18\",\"highPrice\":\"5,239.77\",\"lowPrice\":\"5,172.13\"},{\"localTradedAt\":\"2026-12-28\",\"closePrice\":\"5,139.09\",\"compareToPreviousClosePrice\":\"-107.34\",\"compareToPreviousPrice\":{\"code\":\"5\",\"text\":\"하락\",\"name\":\"FALLING\"},\"fluctuationsRatio\":\"-2.05\",\"openPrice\":\"5,173.20\",\"highPrice\":\"5,234.55\",\"lowPrice\":\"5,125.49\"},{\"localTradedAt\":\"2026-12-24\",\"closePrice\":\"5,246.43\",\"compareToPreviousClosePrice\":\"22.99\",\"compareToPreviousPrice\":{\"code\":\"2\",\"",
+  "s": 0.79
+ },
+ "naver kospi basic": {
+  "ok": true,
+  "v": "{\"stockEndType\":\"index\",\"itemCode\":\"KOSPI\",\"reutersCode\":\"KOSPI\",\"symbolCode\":\"KOSPI\",\"stockName\":\"코스피\",\"itemLogoUrl\":\"https://ssl.pstatic.net/imgstock/fn/real/logo/index/IndexKOSPI.svg\",\"itemLogoPngUrl\":\"https://ssl.pstatic.net/imgstock/fn/real/logo/png/index/IndexKOSPI.png\",\"closePrice\":\"5,177.80\",\"compareToPreviousClosePrice\":\"-60.64\",\"compareToPreviousPrice\":{\"code\":\"5\",\"text\":\"하락\",\"name\":\"FALLING\"},\"fluctuationsRatio\":\"-1.16\",\"marketStatus\":\"CLOSE\",\"localTradedAt\":\"2026-12-30T20:15:00+09:00\",\"stockExchangeType\":{\"code\":\"KS\",\"zoneId\":\"Asia/Seoul\",\"nationType\":\"KOR\",\"delayTime\":0,\"startTime\":\"0900\",\"endTime\":\"1530\",\"closePriceSendTime\":\"1630\",\"nameKor\":\"코스피\",\"nameEng\":\"KOSPI\",\"stockType\":",
+  "s": 0.47
+ },
+ "naver vkospi": {
+  "ok": false,
+  "e": "<HTTPError 409: '409'>",
+  "s": 0.46
+ },
+ "naver deposit": {
+  "ok": true,
+  "v": "<!DOCTYPE html><html lang=\"ko\" class=\"\" data-theme=\"light\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><meta name=\"viewport\" content=\"width=1366, initial-scale=1.0, user-scalable=yes\"/><link rel=\"stylesheet\" href=\"https://financial-vn.pstatic.net",
+  "s": 2.08
+ },
+ "krx index": {
+  "ok": false,
+  "e": "<HTTPError 403: 'Forbidden'>",
+  "s": 0.21
+ },
+ "farside": {
+  "ok": true,
+  "v": " <!DOCTYPE html> <html class=\"no-js\" lang=\"en-US\"> <head> <link rel=\"shortcut icon\" type=\"image/jpg\" href=\"/wp-content/themes/twentytwenty/assets/images/favicon.ico\"/> <meta charset=\"UTF-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" > <link rel=\"profile\" href=\"https://gmp",
+  "s": 0.74
+ },
+ "farside btc": {
+  "ok": true,
+  "v": " <!DOCTYPE html> <html class=\"no-js\" lang=\"en-US\"> <head> <link rel=\"shortcut icon\" type=\"image/jpg\" href=\"/wp-content/themes/twentytwenty/assets/images/favicon.ico\"/> <meta charset=\"UTF-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" > <link rel=\"profile\" href=\"https://gmp",
+  "s": 0.33
+ },
+ "ici": {
+  "ok": false,
+  "e": "<HTTPError 403: 'Forbidden'>",
+  "s": 0.22
+ },
+ "coinglass etf": {
+  "ok": false,
+  "e": "URLError(gaierror(-2, 'Name or service not known'))",
+  "s": 0.0
+ },
+ "sosovalue": {
+  "ok": false,
+  "e": "<HTTPError 403: 'Forbidden'>",
+  "s": 0.1
+ }
+}
