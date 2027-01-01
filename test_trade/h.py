@@ -17,7 +17,7 @@ MULT={'BTC':60.6,'ETH':3.1,'HYPE':.031,'NEAR':.0021}
 class World:
     """가짜 거래소 두 곳. px: 지금 가격"""
     def __init__(w):
-        w.px=float(RAW[-1][4]);w.tick=.01;w.log=[];w.chart=[];w.CORS=True
+        w.px=float(RAW[-1][4]);w.tick=.01;w.log=[];w.chart=[];w.CORS=True;w.pub=[];w.BBO=True
         # 바이낸스
         w.b=dict(bal=1000.0,lev=20,pos={},ord={},alg={},hedge=False,fail=None,mute=False,calls=[])
         # OKX (ZEC 1계약=0.1개)
@@ -41,9 +41,23 @@ class World:
                 if x:w.ofill(dict(instId=a['instId'],side=a['side'],sz=str(abs(x['a'])),reduceOnly=True,state='live',ordType='market',clOrdId='',accFillSz='0'),w.px)
                 for k in list(w.o['alg']):  # cxlOnClosePos
                     if w.o['alg'][k]['instId']==a['instId']:del w.o['alg'][k]
+        for s,i in list(getattr(w,'pub',[])):w.obbo(s,i)
         for s in w.chart:
             try:s.send(json.dumps({'data':{'e':'aggTrade','E':1,'s':'ZECUSDT','p':f'{w.px:.2f}','q':'1','T':int(time.time()*1000)}}))
             except Exception:pass
+    # ---------- OKX 공개 호가(bbo-tbt) ----------
+    def obbo(w,ws,inst):
+        try:ws.send(json.dumps({'arg':{'channel':'bbo-tbt','instId':inst},'data':[{'asks':[[f'{w.px+w.tick:.2f}','1','0','1']],'bids':[[f'{w.px:.2f}','1','0','1']],'ts':str(int(time.time()*1000))}]}))
+        except Exception:pass
+    def opub(w,ws):
+        if not getattr(w,'BBO',True):ws.on_message(lambda m:None);return
+        def on(m):
+            if m=='ping':return ws.send('pong')
+            j=json.loads(m)
+            if j.get('op')=='subscribe':
+                for a in j['args']:
+                    if a['channel']=='bbo-tbt':w.pub.append((ws,a['instId']));w.obbo(ws,a['instId'])
+        ws.on_message(on)
     # ---------- 바이낸스 ----------
     def bfill(w,o,p):
         P=w.b['pos'];x=P.get(o['symbol']) or dict(a=0.0,e=0.0);n=float(o['origQty'])*(1 if o['side']=='BUY' else -1)
@@ -222,6 +236,7 @@ class World:
                 if getattr(w,'multi',False) and s in MULT and 'interval=15m' in u:
                     f=MULT[s];return r.fulfill(json=[[k[0],*[f'{float(x)*f:.4f}' for x in k[1:5]],k[5],k[6],k[7],*k[8:]] for k in klines()],headers=H)
                 return r.fulfill(json=[],headers=H)
+            if 'ticker/price' in u:return r.fulfill(json=dict(symbol='ZECUSDT',price=str(w.px)),headers=H)
             if 'ticker/24hr' in u:return r.fulfill(json=dict(symbol='ZECUSDT',openPrice=str(w.px*.98),highPrice=str(w.px*1.03),lowPrice=str(w.px*.96),volume='100000',quoteVolume='65000000',lastPrice=str(w.px)),headers=H)
             return r.fulfill(json=[],headers=H)
         c.route('https://fapi.binance.com/**',fapi);c.route('https://www.okx.com/**',w.orest)
@@ -229,6 +244,7 @@ class World:
             u=ws.url
             if 'ws-fapi' in u:return w.bws(ws)
             if 'ws.okx.com/ws/v5/private' in u:return w.ows(ws)
+            if 'ws.okx.com/ws/v5/public' in u:return w.opub(ws)
             if 'fstream' in u:w.chart.append(ws);ws.on_message(lambda m:None);return
             ws.on_message(lambda m:None)
         c.route_web_socket(re.compile('.*'),wsr)
