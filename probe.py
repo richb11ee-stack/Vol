@@ -1,4 +1,3 @@
-"""돈 흐름 숫자를 어디서 받을 수 있는지 하나씩 받아 보고 적어 둠"""
 import json, re, time, urllib.request, os
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 def get(url, data=None, head=None, raw=False):
@@ -10,45 +9,33 @@ def get(url, data=None, head=None, raw=False):
     return b if raw else b.decode("utf-8", "replace")
 OUT = {}
 def t(name, fn):
-    a = time.time()
-    try: OUT[name] = {"ok": True, "v": fn(), "s": round(time.time() - a, 2)}
-    except Exception as e: OUT[name] = {"ok": False, "e": repr(e)[:300], "s": round(time.time() - a, 2)}
-    print(name, json.dumps(OUT[name], ensure_ascii=False)[:400], flush=True)
-def ych(sym, rng="3mo"):
-    j = json.loads(get("https://query1.finance.yahoo.com/v8/finance/chart/" + urllib.request.quote(sym) + "?range=" + rng + "&interval=1d"))["chart"]["result"][0]
-    q = j["indicators"]["quote"][0]; ts = j["timestamp"]
-    return {"n": len(ts), "last": [ts[-1], q["close"][-1], q["volume"][-1]], "prev": [ts[-2], q["close"][-2], q["volume"][-2]], "cur": j["meta"].get("currency"), "state": j["meta"].get("marketState"), "rmp": j["meta"].get("regularMarketPrice")}
-for s in ["SPY", "QQQ", "SMH", "GLD", "SLV", "USO", "CPER", "TLT", "IWM", "FXI", "URA", "BOTZ", "QTUM", "ITA", "CIBR", "XLE", "XLV", "LIT", "ARKX", "MAGS", "AIQ", "^VIX", "^KS11", "^KQ11", "069500.KS", "BTC-USD", "ETH-USD", "KRW=X", "005930.KS", "IBIT", "NVDA", "IONQ"]:
-    t("yahoo " + s, lambda s=s: ych(s))
-t("fng coin", lambda: json.loads(get("https://api.alternative.me/fng/?limit=3"))["data"])
-def cnn():
-    j = json.loads(get("https://production.dataviz.cnn.io/index/fearandgreed/graphdata", head={"Referer": "https://edition.cnn.com/", "Origin": "https://edition.cnn.com"}))
-    return {k: (v if not isinstance(v, dict) else {a: b for a, b in v.items() if a != "data"}) for k, v in j.items()} if isinstance(j, dict) else str(j)[:300]
-t("fng cnn", cnn)
-def llama():
-    j = json.loads(get("https://stablecoins.llama.fi/stablecoincharts/all"))
-    return [[x["date"], x["totalCirculatingUSD"].get("peggedUSD")] for x in j[-9:]]
-t("stable llama", llama)
-t("upbit", lambda: json.loads(get("https://api.upbit.com/v1/ticker?markets=KRW-BTC"))[0]["trade_price"])
-t("bithumb", lambda: json.loads(get("https://api.bithumb.com/public/ticker/BTC_KRW"))["data"]["closing_price"])
-t("coingecko global", lambda: {k: v for k, v in json.loads(get("https://api.coingecko.com/api/v3/global"))["data"].items() if k in ("market_cap_change_percentage_24h_usd",)} )
-t("coingecko vol", lambda: [x for x in json.loads(get("https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=5&interval=daily"))["total_volumes"]])
-t("naver kospi price", lambda: get("https://m.stock.naver.com/api/index/KOSPI/price?pageSize=5&page=1")[:900])
-t("naver kospi basic", lambda: get("https://m.stock.naver.com/api/index/KOSPI/basic")[:700])
-t("naver vkospi", lambda: get("https://m.stock.naver.com/api/index/VKOSPI/basic")[:500])
+    try: OUT[name] = {"ok": True, "v": fn()}
+    except Exception as e: OUT[name] = {"ok": False, "e": repr(e)[:300]}
+    print(name, json.dumps(OUT[name], ensure_ascii=False)[:300], flush=True)
+t("naver kospi price full", lambda: json.loads(get("https://m.stock.naver.com/api/index/KOSPI/price?pageSize=3&page=1")))
+t("naver kospi basic full", lambda: json.loads(get("https://m.stock.naver.com/api/index/KOSPI/basic")))
+t("naver kospi integration", lambda: get("https://m.stock.naver.com/api/index/KOSPI/integration")[:1500])
+t("naver api.stock index price", lambda: get("https://api.stock.naver.com/index/KOSPI/price?pageSize=3&page=1")[:1200])
+t("naver sise_index_day", lambda: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", get("https://finance.naver.com/sise/sise_index_day.naver?code=KOSPI&page=1", raw=True).decode("euc-kr", "replace")))[:900])
 def dep():
-    h = get("https://finance.naver.com/sise/sise_deposit.naver", raw=True).decode("euc-kr", "replace")
-    rows = re.findall(r'<td class="date">\s*([\d.]+)\s*</td>(.*?)</tr>', h, re.S)
-    return [[d, re.findall(r'>\s*([\-\d,]+)\s*<', r)[:6]] for d, r in rows[:6]] or h[:300]
-t("naver deposit", dep)
-def krx(bld, **kw):
-    d = "&".join(f"{k}={v}" for k, v in dict(bld=bld, locale="ko_KR", **kw).items())
-    return get("http://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd", d, {"Referer": "http://data.krx.co.kr/contents/MDC/MDI/mdiLoader/index.cmd", "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", "X-Requested-With": "XMLHttpRequest"})[:700]
-t("krx index", lambda: krx("dbms/MDC/STAT/standard/MDCSTAT00101", idxIndMidclssCd="02", trdDd=time.strftime("%Y%m%d", time.gmtime(time.time() - 2 * 86400)), share=2, money=3, csvxls_isNo="false"))
-t("farside", lambda: re.sub(r"\s+", " ", get("https://farside.co.uk/bitcoin-etf-flow-all-data/"))[:300])
-t("farside btc", lambda: re.sub(r"\s+", " ", get("https://farside.co.uk/btc/"))[:300])
-t("ici", lambda: get("https://www.ici.org/research/stats/flows")[:200])
-t("coinglass etf", lambda: get("https://open-api.coinglass.com/public/v2/bitcoin_etf_flow")[:300] if False else get("https://api.coinglass.com/api/etf/bitcoin/flow-history")[:300])
-t("sosovalue", lambda: get("https://api.sosovalue.xyz/openapi/v2/etf/historicalInflowChart", '{"type":"us-btc-spot"}', {"Content-Type": "application/json"})[:300])
+    h = get("https://finance.naver.com/sise/sise_deposit.naver", raw=True)
+    s = h.decode("utf-8", "replace")
+    i = s.find("예탁금"); apis = sorted(set(re.findall(r'https?://[a-zA-Z0-9./_-]*(?:api|deposit)[a-zA-Z0-9./_?=&-]*', s)))[:25]
+    nd = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', s, re.S)
+    return {"len": len(s), "idx": i, "around": re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", s[max(0, i - 200):i + 1500])) if i >= 0 else "", "apis": apis, "next": (nd.group(1)[:1500] if nd else None), "scripts": re.findall(r'src="([^"]+\.js[^"]*)"', s)[:12]}
+t("naver deposit page", dep)
+for u in ["https://m.stock.naver.com/api/domestic/market/deposit", "https://m.stock.naver.com/api/market/deposit", "https://api.stock.naver.com/domestic/market/deposit?pageSize=10&page=1", "https://m.stock.naver.com/front-api/domestic/market/trend/deposit?pageSize=10&page=1", "https://finance.naver.com/sise/sise_deposit.nhn"]:
+    t("try " + u, lambda u=u: get(u)[:500])
+for s in ["^VKOSPI", "^KSVKOSPI", "VKOSPI.KS", "^KS200"]:
+    t("yahoo " + s, lambda s=s: json.loads(get("https://query1.finance.yahoo.com/v8/finance/chart/" + urllib.request.quote(s) + "?range=1mo&interval=1d"))["chart"]["result"][0]["meta"].get("regularMarketPrice"))
+t("investing vkospi", lambda: get("https://api.investing.com/api/financialdata/historical/1020990?start-date=2026-12-01&end-date=2026-12-31&time-frame=Daily&add-missing-rows=false", head={"domain-id": "kr"})[:400])
+def far(u):
+    s = get(u); rows = re.findall(r"<tr[^>]*>(.*?)</tr>", s, re.S); cl = lambda r: [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", c)).strip() for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", r, re.S)]
+    R = [cl(r) for r in rows]; R = [r for r in R if r]
+    return {"len": len(s), "title": re.findall(r"<title>(.*?)</title>", s)[:1], "rows": len(R), "head": R[:2], "tail": R[-6:]}
+t("farside btc parsed", lambda: far("https://farside.co.uk/btc/"))
+t("yahoo meta SPY", lambda: {k: v for k, v in json.loads(get("https://query1.finance.yahoo.com/v8/finance/chart/SPY?range=5d&interval=1d"))["chart"]["result"][0]["meta"].items() if k in ("currentTradingPeriod", "regularMarketTime", "exchangeTimezoneName", "regularMarketVolume", "gmtoffset")})
+t("yahoo meta KS", lambda: {k: v for k, v in json.loads(get("https://query1.finance.yahoo.com/v8/finance/chart/069500.KS?range=5d&interval=1d"))["chart"]["result"][0]["meta"].items() if k in ("currentTradingPeriod", "regularMarketTime", "exchangeTimezoneName", "regularMarketVolume", "gmtoffset")})
+t("kofia", lambda: get("https://freesis.kofia.or.kr/meta/getMetaDataList.do", '{"dmSearch":{"tmpV40":"1000000","tmpV41":"1","tmpV1":"D","tmpV45":"20261201","tmpV46":"20261231","OBJ_NM":"STATSCU0100000060BO"}}', {"Content-Type": "application/json; charset=UTF-8", "Referer": "https://freesis.kofia.or.kr/stat/FreeSIS.do?parentDivId=MSIS10000000000000&serviceId=STATSCU0100000060"})[:900])
 os.makedirs("d/flow", exist_ok=True)
-json.dump(OUT, open("d/flow/probe.json", "w"), ensure_ascii=False, indent=1)
+json.dump(OUT, open("d/flow/probe2.json", "w"), ensure_ascii=False, indent=1)
