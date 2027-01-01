@@ -123,15 +123,22 @@ bbo=s=>{const id=ID(s);if(bid===id&&bw&&(bw.readyState===0&&Date.now()-bt<10000|
   x.onmessage=e=>{if(bw!==x)return;bt=Date.now();if(typeof e.data!=='string'||e.data==='pong')return;let j;try{j=JSON.parse(e.data)}catch(_){return}const d=j.data?.[0];if(j.arg?.channel==='bbo-tbt'&&j.arg.instId===id&&d)bb={id,bid:+d.bids?.[0]?.[0]||0,ask:+d.asks?.[0]?.[0]||0}};
   x.onclose=()=>{if(bw===x){bw=null;bb=null;clearInterval(bh)}}},
 front=(s,buy)=>{const q=bb&&bb.id===ID(s)&&bw?.readyState===1&&Date.now()-bt<12000?bb:null;return q?(buy?q.bid:q.ask):0};
+/* OKX는 웹소켓 주문·취소에서 종목 이름(instId)을 더는 안 받고 종목 번호(instIdCode, 정수)만 받음. 이름만 보내면 50014로 전부 거절됨.
+   번호는 공개 종목 목록에 같이 실려 옴. 종목이 다시 상장되면 번호가 바뀔 수 있어서 저장해 두지 않고 화면을 열 때마다 받고, 6시간이 지나면 뒤에서 새로 받음.
+   주문 칸이 뜰 때 미리 받아 두므로 누를 때는 기다리지 않음(받아 둔 번호가 있으면 바로 씀). 번호가 하나도 없으면 그 자리에서 한 번 받아 보고, 못 받으면 주문을 보내지 않음 */
+const IC={},icP={},icT={},icSet=d=>{const v=d?.instIdCode,c=typeof v==='number'?v:typeof v==='string'&&/^\d+$/.test(v)?+v:0;if(d?.instId&&Number.isSafeInteger(c)&&c>0)IC[d.instId]=[c,Date.now()]},
+icode=async(s,now)=>{const id=ID(s),c=IC[id];
+  if(!(c&&Date.now()-c[1]<216e5)&&!icP[id]&&(now&&!c||Date.now()-(icT[id]||0)>=3000)){icT[id]=Date.now();icP[id]=(async()=>{try{const d=(await(await get(API+'/api/v5/public/instruments?instType=SWAP&instId='+id,4000)).json()).data?.[0];if(d?.instId===id)icSet(d)}catch(e){}})().finally(()=>{delete icP[id]})}
+  if(c)return c[0];if(icP[id])await icP[id];return IC[id]?.[0]||0};
 return{id:'o',ko:'OKX',drop(){kill();bboOff()},
-  async rules(syms,want){const d=(await(await get(API+'/api/v5/public/instruments?instType=SWAP&instId='+ID(want))).json()).data?.[0];if(!d||d.state!=='live')return{};const ct=(+d.ctVal||0)*(+d.ctMult||1);if(!(ct>0))return{};
+  async rules(syms,want){const d=(await(await get(API+'/api/v5/public/instruments?instType=SWAP&instId='+ID(want))).json()).data?.[0];if(d?.instId===ID(want))icSet(d);if(!d||d.state!=='live')return{};const ct=(+d.ctVal||0)*(+d.ctMult||1);if(!(ct>0))return{};
     const dd=decs(d.lotSz)+decs(String(ct)),st=v=>String(+(v*ct).toFixed(dd));return{[want]:{tick:d.tickSz,step:st(+d.lotSz),min:+st(+d.minSz),mstep:st(+d.lotSz),mmax:+d.maxMktSz>0?d.maxMktSz*ct:1e12,low:0,ct,lot:d.lotSz}}},
   async wallet(){await conn();for(let i=0;i<25&&!acct;i++)await sleep(100);if(!acct&&!restBad)try{const d=(await rest('GET','/api/v5/account/balance?ccy=USDT'))[0]?.details?.find(v=>v.ccy==='USDT');if(d)acct={at:Date.now(),bal:+(d.cashBal||d.eq)||0,eq:+(d.eq||d.cashBal)||0}}catch(e){}if(!acct)throw new Oops('OKX에서 잔고를 못 읽었어요. 잠시 뒤에 다시 해 볼게요');return{bal:acct.bal,eq:acct.eq}},
-  async look(s,r,cids){bbo(s);await conn();CT[ID(s)]=r.ct;for(let i=0;i<30&&!P.at;i++)await sleep(100);cfg();
+  async look(s,r,cids){bbo(s);icode(s);await conn();CT[ID(s)]=r.ct;for(let i=0;i<30&&!P.at;i++)await sleep(100);cfg();
     const me=[...P.values()].filter(p=>p.instId===ID(s)),st=await Promise.all(cids.map(async c=>{let o=O.get(c);if(!o&&!restBad)try{const d=await rest('GET','/api/v5/trade/order?instId='+ID(s)+'&clOrdId='+c);if(d[0])O.set(c,o=d[0])}catch(e){if(e.code==='51603')return{status:'none'}}return o?norm(o):{status:'?'}}));
     if(me.some(p=>p.posSide==='long'||p.posSide==='short'))ls.set('okhedge','1');else if(me.length)ls.set('okhedge','');
     return{lev:await lev(s),hedge:hedgeGet(),st,pos:me.map(p=>{const a=+p.pos;return{side:p.posSide==='long'||p.posSide==='net'&&a>0?'long':'short',qty:Math.abs(a)*r.ct,entry:+p.avgPx,pnl:+p.upl||0}})}},
-  async place(s,r,o){CT[ID(s)]=r.ct;const a={instId:ID(s),tdMode:td(s),side:o.buy?'buy':'sell',sz:sz(r,+o.qty,o.cut),clOrdId:o.cid};if(!+a.sz)throw new Oops('주문 수량이 OKX 최소 단위보다 작아요');
+  async place(s,r,o){CT[ID(s)]=r.ct;const ic=await icode(s,1);if(!ic)throw new Oops('OKX에서 종목 번호를 못 받아서 주문을 안 보냈어요. 다시 눌러 주세요');const a={instIdCode:ic,tdMode:td(s),side:o.buy?'buy':'sell',sz:sz(r,+o.qty,o.cut),clOrdId:o.cid};if(!+a.sz)throw new Oops('주문 수량이 OKX 최소 단위보다 작아요');
     if(o.market)a.ordType='market';else{let px=front(s,o.buy);if(!(px>0)){let t;try{t=(await(await get(API+'/api/v5/market/ticker?instId='+ID(s),4000)).json()).data?.[0]}catch(e){}px=+(o.buy?t?.bidPx:t?.askPx)}if(!(px>0))throw new Oops('OKX 호가를 못 받아서 주문을 안 보냈어요. 다시 눌러 주세요');a.ordType='post_only';a.px=fit(px,r.tick)}
     const mode=h=>{delete a.posSide;delete a.reduceOnly;if(h)a.posSide=o.side;else if(o.cut)a.reduceOnly=true};let h=o.hedge;mode(h);
     try{await op('order',a)}catch(e){/* 포지션 모드(단방향·양방향)를 잘못 알고 있었으면 확실히 거절된 주문이라 모드를 바꿔 한 번만 다시 보냄 */if(!(e instanceof Oops)||e.code!=='51000'||!/posSide/i.test(e.raw||''))throw e;h=!h;ls.set('okhedge',h?'1':'');mode(h);await op('order',a)}
@@ -139,7 +146,7 @@ return{id:'o',ko:'OKX',drop(){kill();bboOff()},
     for(let i=0;i<(o.market?15:6);i++){const v=O.get(o.cid);if(v&&v.state!=='live'&&v.state!=='partially_filled')break;await sleep(100)}const v=O.get(o.cid);return v?norm(v):{status:'live',buy:o.buy,cut:o.cut,limit:!o.market,price:+a.px||0,avg:0,left:+o.qty,filled:0}},
   async last(s){return+(await(await get(API+'/api/v5/market/ticker?instId='+ID(s),4000)).json()).data?.[0]?.last||0},
   async status(s,r,cid){const o=O.get(cid);if(o)return norm(o);if(restBad)return{status:'?'};try{const d=await rest('GET','/api/v5/trade/order?instId='+ID(s)+'&clOrdId='+cid);if(d[0]){O.set(cid,d[0]);return norm(d[0])}}catch(e){if(e.code==='51603')return{status:'none'};if(e.code!=='blocked')throw e}return{status:'?'}},
-  async cancel(s,r,cid){try{await op('cancel-order',{instId:ID(s),clOrdId:cid})}catch(e){if(e instanceof Unknown||e.code==='closed'||e.code==='net')throw e;if(!/^(51400|51401|51402|51410|51603)$/.test(e.code))throw e}},
+  async cancel(s,r,cid){const ic=await icode(s,1);if(!ic)throw new Oops('OKX에서 종목 번호를 못 받아서 취소를 안 보냈어요. 다시 눌러 주세요');try{await op('cancel-order',{instIdCode:ic,clOrdId:cid})}catch(e){if(e instanceof Unknown||e.code==='closed'||e.code==='net')throw e;if(!/^(51400|51401|51402|51410|51603)$/.test(e.code))throw e}},
   async algoPut(s,r,o){const tp=o.k==='tp',b={instId:ID(s),tdMode:td(s),side:o.side==='long'?'sell':'buy',ordType:'conditional',closeFraction:'1',cxlOnClosePos:true,algoClOrdId:o.id,[tp?'tpTriggerPx':'slTriggerPx']:o.price,[tp?'tpOrdPx':'slOrdPx']:'-1',[tp?'tpTriggerPxType':'slTriggerPxType']:'last'};if(o.hedge)b.posSide=o.side;else b.reduceOnly=true;
     try{const d=await rest('POST','/api/v5/trade/order-algo',b);return{a:d[0]?.algoId||''}}catch(e){if(e.code==='blocked')throw new Oops('OKX는 앱에서 익절·손절 거는 것을 막고 있어요. OKX 앱에서 걸어 주세요','blocked');throw e}},
   async algoDrop(s,r,o){if(!o.a)return;try{await rest('POST','/api/v5/trade/cancel-algos',[{instId:ID(s),algoId:o.a}])}catch(e){if(e.code==='blocked')throw new Oops('OKX는 앱에서 익절·손절 지우는 것을 막고 있어요. OKX 앱에서 지워 주세요','blocked');throw e}},
