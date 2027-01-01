@@ -16,7 +16,7 @@ with sync_playwright() as pw:
         g.wait_for_timeout(200);return lambda:(P('touchEnd',[]),g.wait_for_timeout(400))
     last=lambda:list(B['ord'].values())[-1]
     p=w.px
-    OK('첫 화면: 시드 1000, 1개 100 x 5배, 거래소 설정 20배 알림','$1,000' in Z() and '$100' in Z() and '5배' in Z() and '20배' in Z(),Z())
+    OK('첫 화면: 시드 1000, 1개 크기 500(100 x 5배), 실제 배수 20배(거래소라는 말 없이)','$1,000' in Z() and '1개 $500' in Z() and '20배' in Z() and '거래소' not in Z() and '증거금' not in Z(),Z())
     T('buy',1);o=last();OK('틱 롱 1개: 물량 = 시드 1/10 x 5배, 맨 앞 호가',abs(float(o['origQty'])*p-500)<1 and o['type']=='LIMIT' and float(o['price'])==p,o)
     OK('걸어 둠 표시, 취소 켜짐, 반대쪽(숏) 막힘','주문 걸어 둠' in R() and Bn('cancel').is_enabled() and Bn('sell',1).is_disabled(),R())
     g.screenshot(path='shots/b1.png')
@@ -52,7 +52,7 @@ with sync_playwright() as pw:
     g.tap('#qk [data-m="1"]');T('buy',2,1300);g.tap('#qk [data-m=""]');g.wait_for_timeout(200);T('half');o=last();OK('반 정리: 절반을 틱으로',o['reduceOnly'] and abs(float(o['origQty'])-B['pos']['ZECUSDT']['a']/2)<.002,o);OK('정리 주문이 걸려 있으면 반/전부 정리 막힘',Bn('half').is_disabled() and Bn('all').is_disabled())
     T('cancel');g.wait_for_timeout(900);n9=len(B['ord']);T('all',None,400);OK('전부 정리는 한 번 누르면 안 나가고 한 번 더가 뜸',len(B['ord'])==n9 and '한 번 더' in Bn('all').inner_text() and '한 번 더' not in Bn('close').inner_text(),Bn('all').inner_text());x=[e.get_attribute('data-k') for e in g.locator('#qk .e button').all()];OK('버튼 순서: 주문 취소, 반 정리, 시장가 정리, 전부 정리',x==['cancel','half','close','all'],x);g.wait_for_timeout(3300);OK('3초 지나면 확인이 풀림','한 번 더' not in Bn('all').inner_text() and len(B['ord'])==n9);T('all',None,300);T('all');o=last();OK('전부 정리: 두 번 누르면 전량을 틱으로',abs(float(o['origQty'])-B['pos']['ZECUSDT']['a'])<.0015,o);feed(w.px+.5);OK('체결 뒤 포지션 없음','포지션 없음' in R(),R())
     # 레버리지
-    g.tap('#qk .lv');g.wait_for_timeout(300);g.screenshot(path='shots/b6.png');g.tap('#qkd [data-l="10"]');g.tap('#qkd [data-x=ok]');g.wait_for_timeout(1500);OK('레버리지 10배: 물량 계산이 바뀌고, 바이낸스는 앱에서 맞추라고 안내','10배' in Z() and '바이낸스 앱에서' in SAY(),(Z(),SAY()))
+    g.tap('#qk .lv');g.wait_for_timeout(300);g.screenshot(path='shots/b6.png');g.tap('#qkd [data-l="10"]');g.tap('#qkd [data-x=ok]');g.wait_for_timeout(1500);OK('레버리지 10배: 물량 계산이 바뀌고, 바이낸스는 앱에서 맞추라고 안내','1개 $1,000' in Z() and '20배' in Z() and '바이낸스 앱에서' in SAY(),(Z(),SAY()))
     T('buy',1);o=last();OK('10배면 1개 = 1000달러어치',abs(float(o['origQty'])*w.px-1000)<2,o);T('cancel')
     g.wait_for_timeout(900);g.tap('#qk .lv');g.wait_for_timeout(300);g.tap('#qkd [data-l="5"]');g.tap('#qkd [data-x=ok]');g.wait_for_timeout(1500)
     # 오류
