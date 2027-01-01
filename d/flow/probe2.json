@@ -1,0 +1,393 @@
+{
+ "naver kospi price full": {
+  "ok": true,
+  "v": [
+   {
+    "localTradedAt": "2026-12-30",
+    "closePrice": "5,177.80",
+    "compareToPreviousClosePrice": "-60.64",
+    "compareToPreviousPrice": {
+     "code": "5",
+     "text": "하락",
+     "name": "FALLING"
+    },
+    "fluctuationsRatio": "-1.16",
+    "openPrice": "5,160.62",
+    "highPrice": "5,188.46",
+    "lowPrice": "5,137.86"
+   },
+   {
+    "localTradedAt": "2026-12-29",
+    "closePrice": "5,238.44",
+    "compareToPreviousClosePrice": "99.35",
+    "compareToPreviousPrice": {
+     "code": "2",
+     "text": "상승",
+     "name": "RISING"
+    },
+    "fluctuationsRatio": "1.93",
+    "openPrice": "5,181.18",
+    "highPrice": "5,239.77",
+    "lowPrice": "5,172.13"
+   },
+   {
+    "localTradedAt": "2026-12-28",
+    "closePrice": "5,139.09",
+    "compareToPreviousClosePrice": "-107.34",
+    "compareToPreviousPrice": {
+     "code": "5",
+     "text": "하락",
+     "name": "FALLING"
+    },
+    "fluctuationsRatio": "-2.05",
+    "openPrice": "5,173.20",
+    "highPrice": "5,234.55",
+    "lowPrice": "5,125.49"
+   }
+  ]
+ },
+ "naver kospi basic full": {
+  "ok": true,
+  "v": {
+   "stockEndType": "index",
+   "itemCode": "KOSPI",
+   "reutersCode": "KOSPI",
+   "symbolCode": "KOSPI",
+   "stockName": "코스피",
+   "itemLogoUrl": "https://ssl.pstatic.net/imgstock/fn/real/logo/index/IndexKOSPI.svg",
+   "itemLogoPngUrl": "https://ssl.pstatic.net/imgstock/fn/real/logo/png/index/IndexKOSPI.png",
+   "closePrice": "5,177.80",
+   "compareToPreviousClosePrice": "-60.64",
+   "compareToPreviousPrice": {
+    "code": "5",
+    "text": "하락",
+    "name": "FALLING"
+   },
+   "fluctuationsRatio": "-1.16",
+   "marketStatus": "CLOSE",
+   "localTradedAt": "2026-12-30T20:15:00+09:00",
+   "stockExchangeType": {
+    "code": "KS",
+    "zoneId": "Asia/Seoul",
+    "nationType": "KOR",
+    "delayTime": 0,
+    "startTime": "0900",
+    "endTime": "1530",
+    "closePriceSendTime": "1630",
+    "nameKor": "코스피",
+    "nameEng": "KOSPI",
+    "name": "KOSPI",
+    "stockType": "domestic",
+    "nationCode": "KOR",
+    "nationName": "대한민국"
+   },
+   "imageCharts": {
+    "candleMonth": "https://financial-vn.pstatic.net/chart/mobile/candle/month/KOSPI_end.png",
+    "areaYearThree": "https://financial-vn.pstatic.net/chart/mobile/area/year3/KOSPI_end.png",
+    "transparent": "https://financial-vn.pstatic.net/chart/mobile/mini/KOSPI_transparent.png",
+    "candleDay": "https://financial-vn.pstatic.net/chart/mobile/candle/day/KOSPI_end.png",
+    "day_up_tablet": "https://financial-vn.pstatic.net/chart/mobile/mini/KOSPI_end_up_tablet.png",
+    "day": "https://financial-vn.pstatic.net/chart/mobile/day/KOSPI_end.png",
+    "areaMonthThree": "https://financial-vn.pstatic.net/chart/mobile/area/month3/KOSPI_end.png",
+    "areaYearTen": "https://financial-vn.pstatic.net/chart/mobile/area/year10/KOSPI_end.png",
+    "areaYear": "https://financial-vn.pstatic.net/chart/mobile/area/year/KOSPI_end.png",
+    "day_up": "https://financial-vn.pstatic.net/chart/mobile/mini/KOSPI_end_up.png",
+    "candleWeek": "https://financial-vn.pstatic.net/chart/mobile/candle/week/KOSPI_end.png"
+   },
+   "scriptChartTypes": [
+    "candleMinuteFive",
+    "candleDay",
+    "candleWeek",
+    "candleMonth",
+    "day",
+    "areaMonthThree",
+    "areaYear",
+    "areaYearThree",
+    "areaYearTen"
+   ],
+   "delayTime": 0,
+   "delayTimeName": "실시간",
+   "endUrl": "https://m.stock.naver.com/domestic/index/KOSPI",
+   "newPcUrl": "https://stock.naver.com/domestic/index/KOSPI",
+   "chartIqEndUrl": "https://m.stock.naver.com/fchart/domestic/index/KOSPI",
+   "nationType": "KOR",
+   "nationName": "대한민국",
+   "imageChartUrlInfo": {
+    "line": {
+     "day": "https://financial-vn.pstatic.net/chart/mobile/day/KOSPI_end.png",
+     "month3": "https://financial-vn.pstatic.net/chart/mobile/area/month3/KOSPI_end.png",
+     "year": "https://financial-vn.pstatic.net/chart/mobile/area/year/KOSPI_end.png",
+     "year3": "https://financial-vn.pstatic.net/chart/mobile/area/year3/KOSPI_end.png",
+     "year5": "https://financial-vn.pstatic.net/chart/mobile/area/year5/KOSPI_end.png",
+     "year10": "https://financial-vn.pstatic.net/chart/mobile/area/year10/KOSPI_end.png"
+    },
+    "candle": {
+     "day": "https://financial-vn.pstatic.net/chart/mobile/candle/day/KOSPI_end.png",
+     "week": "https://financial-vn.pstatic.net/chart/mobile/candle/week/KOSPI_end.png",
+     "month": "https://financial-vn.pstatic.net/chart/mobile/candle/month/KOSPI_end.png"
+    },
+    "mini": {
+     "transparent": "https://financial-vn.pstatic.net/chart/mobile/mini/KOSPI_transparent.png",
+     "dayUp": "https://financial-vn.pstatic.net/chart/mobile/mini/KOSPI_end_up.png",
+     "dayUpTablet": "https://financial-vn.pstatic.net/chart/mobile/mini/KOSPI_end_up_tablet.png"
+    }
+   }
+  }
+ },
+ "naver kospi integration": {
+  "ok": true,
+  "v": "{\"stockEndType\":\"index\",\"itemCode\":\"KOSPI\",\"reutersCode\":\"KOSPI\",\"stockName\":\"코스피\",\"totalInfos\":[{\"code\":\"lastClosePrice\",\"key\":\"전일\",\"value\":\"5,238.44\"},{\"code\":\"openPrice\",\"key\":\"시가\",\"value\":\"5,160.62\",\"compareToPreviousPrice\":{\"code\":\"5\",\"text\":\"하락\",\"name\":\"FALLING\"}},{\"code\":\"highPrice\",\"key\":\"고가\",\"value\":\"5,188.46\",\"compareToPreviousPrice\":{\"code\":\"5\",\"text\":\"하락\",\"name\":\"FALLING\"}},{\"code\":\"lowPrice\",\"key\":\"저가\",\"value\":\"5,137.86\",\"compareToPreviousPrice\":{\"code\":\"5\",\"text\":\"하락\",\"name\":\"FALLING\"}},{\"code\":\"accumulatedTradingVolume\",\"key\":\"거래량\",\"value\":\"170,302천주\"},{\"code\":\"accumulatedTradingValue\",\"key\":\"대금\",\"value\":\"10,954,979백만\"},{\"code\":\"highPriceOf52Weeks\",\"key\":\"52주 최고\",\"value\":\"9,385.59\"},{\"code\":\"lowPriceOf52Weeks\",\"key\":\"52주 최저\",\"value\":\"4,216.68\"}],\"description\":\"유가증권시장에 상장된 보통주를 구성종목으로하여 산출하는 지수로서 유가증권시장에서 형성되는 주가변동을 종합적으로 보여주는 국내 주요경제지표임\",\"dealTrendInfo\":{\"bizdate\":\"20261230\",\"personalValue\":\"+11,490\",\"foreignValue\":\"-2,408\",\"institutionalValue\":\"-9,307\"},\"programTrendInfo\":{\"bizdate\":\"20261230\",\"indexDifferenceReal\":\"-1,145\",\"indexBiDifferenceReal\":\"+1,386\",\"indexTotalReal\":\"+241\"},\"upDownStockInfo\":{\"upperCount\":\"0\",\"riseCount\":\"548\",\"lowerCount\":\"0\",\"fallCount\":\"318\",\"steadyCount\":\"43\"},\"enrollStocks\":[{\"stockType\":\"domestic\",\"stockEndType\":\"stock\",\"itemCode\":\"005930\",\"reutersCode\":\"005930\",\"stockName\":\"삼성전자\",\"sosok\":\"0\",\"closePrice\":\"176,500\",\"compareToPreviousClosePrice\":\"-4,600\",\"compareToPreviousPrice\":{\"code\":\"5\",\"text\":\"하락\",\"name\":\"FALLING\"},\"fluctuatio"
+ },
+ "naver api.stock index price": {
+  "ok": false,
+  "e": "<HTTPError 409: 'Conflict'>"
+ },
+ "naver sise_index_day": {
+  "ok": false,
+  "e": "<HTTPError 410: '410'>"
+ },
+ "naver deposit page": {
+  "ok": true,
+  "v": {
+   "len": 102772,
+   "idx": 40423,
+   "around": "idth:120px\"> 날짜 고객예탁금 금액 증감 신용잔고 금액 증감 주식형펀드 금액 증감 혼합형펀드 금액 증감 채권형펀드 금액 증감 <div class=\"qJc-wW_lottie-container\" style=\"",
+   "apis": [
+    "https://stock.naver.com/market/stock/kr/deposit"
+   ],
+   "next": null,
+   "scripts": [
+    "https://financial-vn.pstatic.net/stock-pc/261223-7bc71f5/_next/static/chunks/3m2axw9th_aok.js",
+    "https://financial-vn.pstatic.net/stock-pc/261223-7bc71f5/_next/static/chunks/09vv505tvqvp-.js",
+    "https://financial-vn.pstatic.net/stock-pc/261223-7bc71f5/_next/static/chunks/2ozdl77aov0bw.js",
+    "https://financial-vn.pstatic.net/stock-pc/261223-7bc71f5/_next/static/chunks/3v2hpjbjg766i.js",
+    "https://financial-vn.pstatic.net/stock-pc/261223-7bc71f5/_next/static/chunks/turbopack-369e_3v5o2t9p.js",
+    "https://financial-vn.pstatic.net/stock-pc/261223-7bc71f5/_next/static/chunks/1948ad67i81ys.js",
+    "https://financial-vn.pstatic.net/stock-pc/261223-7bc71f5/_next/static/chunks/3fr8u8hncr9qh.js",
+    "https://financial-vn.pstatic.net/stock-pc/261223-7bc71f5/_next/static/chunks/3_8eqa4qox5ii.js",
+    "https://financial-vn.pstatic.net/stock-pc/261223-7bc71f5/_next/static/chunks/001ahomr-zhu-.js",
+    "https://financial-vn.pstatic.net/stock-pc/261223-7bc71f5/_next/static/chunks/1-0pc6nij8s5n.js",
+    "https://financial-vn.pstatic.net/stock-pc/261223-7bc71f5/_next/static/chunks/0kaeuwswipak5.js",
+    "https://financial-vn.pstatic.net/stock-pc/261223-7bc71f5/_next/static/chunks/19xcx4rijxa_q.js"
+   ]
+  }
+ },
+ "try https://m.stock.naver.com/api/domestic/market/deposit": {
+  "ok": false,
+  "e": "<HTTPError 404: '404'>"
+ },
+ "try https://m.stock.naver.com/api/market/deposit": {
+  "ok": false,
+  "e": "<HTTPError 404: '404'>"
+ },
+ "try https://api.stock.naver.com/domestic/market/deposit?pageSize=10&page=1": {
+  "ok": false,
+  "e": "<HTTPError 404: 'Not Found'>"
+ },
+ "try https://m.stock.naver.com/front-api/domestic/market/trend/deposit?pageSize=10&page=1": {
+  "ok": false,
+  "e": "<HTTPError 404: 'Not Found'>"
+ },
+ "try https://finance.naver.com/sise/sise_deposit.nhn": {
+  "ok": true,
+  "v": "<!DOCTYPE html><html lang=\"ko\" class=\"\" data-theme=\"light\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><meta name=\"viewport\" content=\"width=1366, initial-scale=1.0, user-scalable=yes\"/><link rel=\"stylesheet\" href=\"https://financial-vn.pstatic.net/stock-pc/261223-7bc71f5/_next/static/chunks/14dmm4c2osiaq.css\" data-precedence=\"next\"/><link rel=\"stylesheet\" href=\"https://financial-vn.pstatic.net/stock-pc/261223-7bc71f5/_next/static/chunks/0tm643"
+ },
+ "yahoo ^VKOSPI": {
+  "ok": false,
+  "e": "<HTTPError 404: 'Not Found'>"
+ },
+ "yahoo ^KSVKOSPI": {
+  "ok": false,
+  "e": "<HTTPError 404: 'Not Found'>"
+ },
+ "yahoo VKOSPI.KS": {
+  "ok": false,
+  "e": "<HTTPError 404: 'Not Found'>"
+ },
+ "yahoo ^KS200": {
+  "ok": true,
+  "v": 786.79
+ },
+ "investing vkospi": {
+  "ok": true,
+  "v": "{\"data\":null,\"summary\":{\"last_highest\":\"\",\"last_lowest\":\"\",\"last_difference\":\"\",\"last_avarage_total\":\"\",\"last_change_percent\":\"\"}}"
+ },
+ "farside btc parsed": {
+  "ok": true,
+  "v": {
+   "len": 297932,
+   "title": [
+    "Bitcoin ETF Flow (US$m) - Farside Investors"
+   ],
+   "rows": 22,
+   "head": [
+    [
+     "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Total"
+    ],
+    [
+     "",
+     "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IBIT",
+     "&nbsp;&nbsp;FBTC",
+     "&nbsp;&nbsp;&nbsp;BITB",
+     "&nbsp;&nbsp;TBIT",
+     "BTCO",
+     "EZBC",
+     "BRRR",
+     "HODL",
+     "BTCW",
+     "MSBT",
+     "&nbsp;&nbsp;&nbsp;&nbsp;GBTC",
+     "&nbsp;&nbsp;&nbsp;&nbsp;BTC",
+     ""
+    ]
+   ],
+   "tail": [
+    [
+     "Total",
+     "59,713",
+     "10,098",
+     "1,788",
+     "757",
+     "128",
+     "293",
+     "333",
+     "966",
+     "62",
+     "896",
+     "(28,548)",
+     "2,848",
+     "49,334"
+    ],
+    [
+     "Average",
+     "80.2",
+     "13.6",
+     "2.4",
+     "1.0",
+     "0.2",
+     "0.4",
+     "0.4",
+     "1.3",
+     "0.1",
+     "4.8",
+     "(38.3)",
+     "4.7",
+     "66.2"
+    ],
+    [
+     "Maximum",
+     "1,119.9",
+     "473.4",
+     "237.9",
+     "289.1",
+     "63.4",
+     "60.9",
+     "43.4",
+     "118.8",
+     "118.5",
+     "99.0",
+     "102.5",
+     "191.1",
+     "1,373.8"
+    ],
+    [
+     "Minimum",
+     "(544.7)",
+     "(356.6)",
+     "(280.7)",
+     "(327.9)",
+     "(62.0)",
+     "(74.1)",
+     "(74.8)",
+     "(38.4)",
+     "(53.8)",
+     "(40.2)",
+     "(642.5)",
+     "(318.2)",
+     "(1,113.7)"
+    ],
+    [
+     "How can we assist you? Talk to us"
+    ],
+    [
+     "[email&#160;protected] 25 St James's Street, London, SW1A 1HA &nbsp; FS Investors Limited (14044760) is an Appointed Representative of Brooklands Fund Management Limited which is authorised and regulated by the Financial Conduct Authority with the registered number 757575 and registered with the Securities and Exchange Commission with the registered number 286221. Today's date is 01 January 2027. Your IP: 104.23.201.221 &copy; 2025 Farside Investors. All rights reserved. Market Data Bitcoin ETF Flow Ethereum ETF Flow Solana ETF Flow Hyperliquid ETF Flow Zcash ETF Flow BTC Derivative Charts Company Fund Books Research Blog About Contact Privacy Policy Complaints"
+    ]
+   ]
+  }
+ },
+ "yahoo meta SPY": {
+  "ok": true,
+  "v": {
+   "regularMarketTime": 1798750800,
+   "gmtoffset": -18000,
+   "exchangeTimezoneName": "America/New_York",
+   "regularMarketVolume": 64953129,
+   "currentTradingPeriod": {
+    "pre": {
+     "timezone": "EST",
+     "start": 1798707600,
+     "end": 1798727400,
+     "gmtoffset": -18000
+    },
+    "regular": {
+     "timezone": "EST",
+     "start": 1798727400,
+     "end": 1798750800,
+     "gmtoffset": -18000
+    },
+    "post": {
+     "timezone": "EST",
+     "start": 1798750800,
+     "end": 1798765200,
+     "gmtoffset": -18000
+    }
+   }
+  }
+ },
+ "yahoo meta KS": {
+  "ok": true,
+  "v": {
+   "regularMarketTime": 1798612226,
+   "gmtoffset": 32400,
+   "exchangeTimezoneName": "Asia/Seoul",
+   "regularMarketVolume": 16631572,
+   "currentTradingPeriod": {
+    "pre": {
+     "timezone": "KST",
+     "end": 1798588800,
+     "start": 1798583400,
+     "gmtoffset": 32400
+    },
+    "regular": {
+     "timezone": "KST",
+     "end": 1798610400,
+     "start": 1798588800,
+     "gmtoffset": 32400
+    },
+    "post": {
+     "timezone": "KST",
+     "end": 1798621200,
+     "start": 1798610400,
+     "gmtoffset": 32400
+    }
+   }
+  }
+ },
+ "kofia": {
+  "ok": true,
+  "v": ""
+ }
+}
