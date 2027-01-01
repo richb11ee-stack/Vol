@@ -107,8 +107,14 @@ class World:
             o=dict(symbol=p['symbol'],side=p['side'],type=p['type'],origQty=p['quantity'],executedQty='0',clientOrderId=p['newClientOrderId'],positionSide='BOTH',reduceOnly=p.get('reduceOnly')=='true',status='NEW',time=int(time.time()*1000),price='0',avgPrice='0')
             if p['type']=='MARKET':w.bfill(o,w.px+w.tick if p['side']=='BUY' else w.px)
             else:
-                assert p.get('timeInForce')=='GTX' and p.get('priceMatch')=='QUEUE',p
-                o['price']=f"{w.px if p['side']=='BUY' else w.px+w.tick:.2f}"
+                assert p.get('timeInForce')=='GTX',p
+                if 'price' in p:  # 가격을 정한 지정가(차트의 + 단추). 메이커 전용이라 바로 체결될 가격이면 거절
+                    assert 'priceMatch' not in p and getattr(w,'lim',0),p;pr=float(p['price'])
+                    if (pr>=w.px+w.tick) if p['side']=='BUY' else (pr<=w.px):return E(-5022,'Due to the order could not be executed as maker, the Post Only order will be rejected.')
+                    o['price']=p['price']
+                else:
+                    assert p.get('priceMatch')=='QUEUE',p
+                    o['price']=f"{w.px if p['side']=='BUY' else w.px+w.tick:.2f}"
             B['ord'][o['clientOrderId']]=o;return R(dict(o))
         if m=='algoOrder.place':
             assert p['algoType']=='CONDITIONAL' and p['closePosition']=='true' and p['type'] in('TAKE_PROFIT_MARKET','STOP_MARKET'),p
@@ -171,7 +177,10 @@ class World:
                 time.sleep(.15)
                 if o['ordType']=='market':w.ofill(o,w.px+w.tick if o['side']=='buy' else w.px)
                 else:
-                    assert o['ordType']=='post_only' and float(o['px'])==(w.px if o['side']=='buy' else round(w.px+w.tick,2)),(o,w.px)
+                    assert o['ordType']=='post_only',o;f=float(o['px'])
+                    if getattr(w,'lim',0):  # 가격을 정한 지정가: 바로 체결될 가격이면 OKX가 취소함
+                        if (f>=w.px+w.tick) if o['side']=='buy' else (f<=w.px):o['state']='canceled'
+                    else:assert f==(w.px if o['side']=='buy' else round(w.px+w.tick,2)),(o,w.px)
                     w.opush('orders',[dict(o)])
             threading.Thread(target=later,daemon=True).start()
             return dict(id=j['id'],op='order',code='0',msg='',data=[dict(clOrdId=o['clOrdId'],ordId=o['ordId'],sCode='0',sMsg='')])
