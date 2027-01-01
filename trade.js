@@ -165,7 +165,7 @@ class Desk{
   mut(fn){const d=this.sync();fn(d);ls.set(this.k,JSON.stringify(d));this.raw=ls.get(this.k);ls.set('trtp',Object.keys(d.tps).length?'1':'')}
   /* 익절·손절을 적어 두는 이름: 양방향 계정은 롱과 숏을 따로(종목:long, 종목:short) */
   keys(sym){return Object.keys(this.sync().tps).filter(k=>k.split(':')[0]===sym)}
-  lev(sym){const v=+this.sync().levs[sym];return v>=1&&v<=125?v:5}
+  /* 종목에 따로 정한 배수가 없으면 '모든 종목' 배수(levAll), 그것도 없으면 5 */lev(sym){const d=this.sync(),v=+d.levs[sym]||+d.levAll;return v>=1&&v<=125?v:5}
   async rule(sym){let d=this.sync();if(!d.rules[sym]||Date.now()-(d.rulesAt[sym]||0)>6048e5){const out=await this.ex.rules(TR.syms,sym);this.mut(d=>{for(const k in out){d.rules[k]=out[k];d.rulesAt[k]=Date.now()}});d=this.d}
     if(!d.rules[sym])throw new Oops(this.ex.ko+'에서는 거래할 수 없는 종목이에요','nosym');return d.rules[sym]}
   /* px: 차트의 지금 가격. 물량 계산과 익절·손절 방향 확인에 씀 */
@@ -218,6 +218,10 @@ class Desk{
   async setLev(sym,v,px){const s=await this.look(sym,px,true);if(s.pos||s.held.length||s.ins.length||s.outs.length||s.unk)throw new Oops('포지션이나 걸어 둔 주문이 있을 때는 못 바꿔요. 정리한 뒤에 바꿔 주세요');let how='manual';try{how=await this.ex.setLev(sym,v)}catch(e){throw new Oops(why(e,this.ex))}this.mut(d=>{d.levs[sym]=v});this.fast=null;
     return how==='ok'?`${sym} 레버리지를 ${v}배로 바꿨어요`:`앱 물량은 ${v}배로 계산해요. ${this.ex.ko} 설정(${s.lev||'?'}배)은 앱에서 못 바꿔서, ${this.ex.ko} 앱에서 ${v}배로 맞춰 주세요`}
 }
+/* 모든 종목의 앱 배수를 한 번에. 앱의 물량 계산만 바꾸고 거래소에는 아무것도 보내지 않음(사용자가 고름). 포지션이나 걸어 둔 주문, 익절·손절이 있는 종목은 1개 크기가 중간에 바뀌면 안 되므로 지금 배수 그대로 둠. busyToo: 차트가 알려 준, 포지션을 든 종목들 */
+Desk.prototype.setLevAll=async function(sym,v,syms,busyToo,px){const s=await this.look(sym,px,true),d0=this.sync(),keep=new Set([...d0.open.map(o=>o.sym),...Object.keys(d0.tps).map(k=>k.split(':')[0]),...(busyToo||[])]);if(s.pos||s.held.length||s.ins.length||s.outs.length||s.unk)keep.add(sym);const cur={};for(const y of keep)cur[y]=this.lev(y);
+  this.mut(d=>{d.levAll=v;for(const y of new Set([...syms,...Object.keys(d.levs)])){if(keep.has(y))d.levs[y]=cur[y];else delete d.levs[y]}});this.fast=null;const k=[...keep].filter(y=>cur[y]!==v);
+  return`모든 종목을 ${v}배로 계산해요.${k.length?` 포지션·주문이 있는 ${k.join(', ')}은 그대로 뒀어요.`:''} ${this.ex.ko} 앱의 실제 배수는 따로 맞춰 주세요`};
 const why=(e,ex)=>e instanceof Oops?e.message:e instanceof Unknown?'확인이 안 돼요. '+(ex?.ko||'거래소')+' 앱을 확인해 주세요':'프로그램 오류예요. '+(ex?.ko||'거래소')+' 앱에서 주문을 확인해 주세요 ('+String(e?.message||e).slice(0,80)+')';
 
 /* ================= 화면 ================= */
@@ -282,7 +286,7 @@ const EXN={b:'바이낸스',o:'OKX'},say=(t,bad)=>{clearTimeout(hush);const e=q(
 const gain=p=>(p-S.pos.entry)*S.pos.qty*(S.pos.side==='long'?1:-1);
 const us2=v=>'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:Math.abs(v)<1e5?2:0,maximumFractionDigits:Math.abs(v)<1e5?2:0}),
 /* 시드 줄. 들고 있는 종목의 손익은 차트 가격으로 바로바로 더해서 실시간으로 움직임 */
-seedHtml=s=>{const live=s.wallet+s.other+s.held.reduce((t,p)=>t+(cur?(cur-p.entry)*p.qty*(p.side==='long'?1:-1):p.pnl),0),df=s.base>0?live-s.base:0,c=Math.abs(df)<.005?'':`<em class="${df>0?'up':'dn'}">${pm(df)}</em>`,wn=s.lev&&s.lev!==s.L;/* 폰: 1개의 크기(달러)와 거래소에 걸린 실제 배수. 앱에서 정한 배수와 다르면 배수만 노랗게. 증거금은 거래소 값과 달라서 안 보여 줌(사용자 요청) */return PCM?`<span>시드 <b>${us2(live)}</b> ${c}</span><span>1개 <b>${usd(s.unit)}</b> × ${s.L}배${wn?` · <span class=\"wn\">거래소 ${s.lev}배</span>`:''}</span>`:`<span>시드 <b>${us2(live)}</b> ${c}</span><span>1개 <b>${usd(s.unit*s.L)}</b> · <span${wn?' class="wn"':''}>${s.lev||s.L}배</span></span>`},
+seedHtml=s=>{const live=s.wallet+s.other+s.held.reduce((t,p)=>t+(cur?(cur-p.entry)*p.qty*(p.side==='long'?1:-1):p.pnl),0),df=s.base>0?live-s.base:0,c=Math.abs(df)<.005?'':`<em class="${df>0?'up':'dn'}">${pm(df)}</em>`,wn=s.lev&&s.lev!==s.L;/* 폰: 1개의 크기(달러)와 거래소에 걸린 실제 배수. 앱에서 정한 배수와 다르면 배수만 노랗게. 증거금은 거래소 값과 달라서 안 보여 줌(사용자 요청). tot: 이 종목에 지금 들어가 있는 포지션 크기(수량 × 지금 가격). '1개'는 한 번 누를 때의 크기라 헷갈려서 같이 보여 줌. 2027-01-02: 금액은 거래소 앱의 'Initial Margin' 기준(포지션 크기 ÷ 거래소에 걸린 실제 배수)으로 보여 줌(사용자가 거래소 설정 사진으로 정함) */const tot=s.held.reduce((t,p)=>t+p.qty*(cur||p.entry),0),lv=s.lev||s.L;return PCM?`<span>시드 <b>${us2(live)}</b> ${c}</span><span>1개 <b>${usd(s.unit)}</b> × ${s.L}배${wn?` · <span class=\"wn\">거래소 ${s.lev}배</span>`:''}</span>`:`<span>시드 <b>${us2(live)}</b> ${c}</span><span>${tot>0?`들어간 <b>${usd(tot/lv)}</b> · `:''}1개 <b>${usd(s.unit*s.L/lv)}</b> · <span${wn?' class="wn"':''}>${lv}배</span></span>`},
 seed=()=>{const s=S?.sym===sym?S:null;setH(q('.z'),!s||need?'':seedHtml(s))},
 setT=(e,t)=>{if(e&&e.textContent!==t){e.textContent=t;e._h=null}},setH=(e,h)=>{if(e&&e._h!==h){e._h=h;e.innerHTML=h}};
 /* 포지션 한 줄(폰)과 포지션 카드(PC). 가격이 움직일 때는 여기만 가볍게 새로 씀 */
@@ -381,8 +385,10 @@ function menu(){readKeys().then(()=>{const k=keys[venue],agreed=!!ls.get('trok')
     if(b.dataset.v){if(b.dataset.v!==venue){venue=b.dataset.v;ls.set('trex',venue);start().then(menu)}return}
     if(x==='no')return end();if(x==='off'){end();return TR.off?.()}if(x==='keys'){end();const po=document.getElementById('po');return void(po?po.click():say('거래소 연결은 차트 탭 아래의 "포지션"에서 해 주세요',true))}
     if(x==='seed'){const t=d.querySelector('#q3').value.replace(/[$,\s]/g,''),v=Number(t||0);if(!(v>=0&&isFinite(v)))return void(d.querySelector('.er').textContent='시드는 숫자로 적어 주세요');desk.mut(d=>{d.fixed=v;d.day='';d.seed=0});desk.fast=desk.wal=null;end();say('시드를 저장했어요');load()}})})}
-function levSheet(){const now=desk.lev(sym),ex=S?.sym===sym?S.lev:0;sheet(`<h3>${sym} 레버리지</h3><p>1개 = 시드의 1/10 × 레버리지예요. 지금 <b>${now}배</b>${ex?` · ${EXN[venue]} 설정 <b>${ex}배</b>`:''}</p><h4>배수 고르기</h4><div class="lv">${LEVS.map(v=>`<button data-l="${v}" aria-pressed="${v===now}">${v}x</button>`).join('')}</div><label for="q4">직접 입력 (1~125)</label><input id="q4" inputmode="numeric" autocomplete="off" value="${now}"><p class="er" role="alert"></p><div class="r"><button data-x="no">닫기</button><button class="y" data-x="ok">바꾸기</button></div>`,(b,d,end)=>{const i=d.querySelector('#q4');if(b.dataset.l){i.value=b.dataset.l;for(const e of d.querySelectorAll('[data-l]'))e.setAttribute('aria-pressed',e===b);return}if(b.dataset.x==='no')return end();
-    const v=Number(i.value);if(!Number.isInteger(v)||v<1||v>125)return void(d.querySelector('.er').textContent='1부터 125 사이 숫자로 적어 주세요');const y=sym,D=desk;end();act(()=>D.setLev(y,v,cur))})}
+function levSheet(){const now=desk.lev(sym),ex=S?.sym===sym?S.lev:0;sheet(`<h3>${sym} 레버리지</h3><p>1개 = 시드의 1/10 × 레버리지예요. 지금 <b>${now}배</b>${ex?` · ${EXN[venue]} 설정 <b>${ex}배</b>`:''}</p><h4>배수 고르기</h4><div class="lv">${LEVS.map(v=>`<button data-l="${v}" aria-pressed="${v===now}">${v}x</button>`).join('')}</div><label for="q4">직접 입력 (1~125)</label><input id="q4" inputmode="numeric" autocomplete="off" value="${now}"><p class="er" role="alert"></p><div class="r"><button data-x="no">닫기</button><button data-x="all">모든 종목</button><button class="y" data-x="ok">바꾸기</button></div>`,(b,d,end)=>{const i=d.querySelector('#q4'),A=d.querySelector('[data-x=all]');if(b.dataset.l){i.value=b.dataset.l;for(const e of d.querySelectorAll('[data-l]'))e.setAttribute('aria-pressed',e===b);A._v=0;A.textContent='모든 종목';A.classList.remove('y');return}if(b.dataset.x==='no')return end();
+    const v=Number(i.value);if(!Number.isInteger(v)||v<1||v>125)return void(d.querySelector('.er').textContent='1부터 125 사이 숫자로 적어 주세요');const y=sym,D=desk;
+    /* 모든 종목: 같은 배수로 두 번 눌러야 바뀜 */if(b.dataset.x==='all'){if(A._v!==v){A._v=v;A.textContent='전체 확인';A.classList.add('y');return}let held=[];try{held=window.posSyms?.(venue)||[]}catch(e){}end();return act(()=>D.setLevAll(y,v,TR.syms,held,cur))}
+    end();act(()=>D.setLev(y,v,cur))})}
 
 const TR=window.TR={syms:[],paint(){},off:null,hud,grip,
 /* 차트가 없는 화면에서 지금 가격을 알려 줌 */px(p){if(!(p>0))return;const was=cur;cur=p;if(!on)return;if(!was){if(desk)desk.fast=null;draw();if(!need)load()}else if(p!==was&&Date.now()-liveAt>200){liveAt=Date.now();head();seed()}},

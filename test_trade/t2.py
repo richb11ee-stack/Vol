@@ -17,7 +17,7 @@ def run(cors):
         for i in range(1,n+1):P('touchMove',[{'x':x,'y':y+dy*i/n}]);g.wait_for_timeout(16)
         g.wait_for_timeout(200);return lambda:(P('touchEnd',[]),g.wait_for_timeout(400))
     last=lambda:list(O['ord'].values())[-1];tag=f'[OKX {"열림" if cors else "막힘"}] ';p=w.px;I='ZEC-USDT-SWAP'
-    OK(tag+'첫 화면: OKX, 시드 2000, 1개 200',g.inner_text('#qk .ex')=='OKX' and '$2,000' in Z() and '1개 $1,000' in Z(),Z())
+    OK(tag+'첫 화면: OKX, 시드 2000, 1개 200',g.inner_text('#qk .ex')=='OKX' and '$2,000' in Z() and ('1개 $100' in Z() or '1개 $200' in Z()),Z())
     OK(tag+('거래소 레버리지 10배를 읽어 알림' if cors else '레버리지를 못 읽어도 화면은 정상'),('10배' in Z())==cors,Z())
     T('buy',1);o=last();OK(tag+'틱 롱 1개: post_only, 맨 앞 매수호가, 계약 수 = 200x5/가격/0.1',o['ordType']=='post_only' and float(o['px'])==p and float(o['sz'])==round(1000/p/.1) and o['reduceOnly']=='false',o)
     OK(tag+'걸어 둠 표시','주문 걸어 둠' in R() and Bn('cancel').is_enabled(),R())
