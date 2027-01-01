@@ -5,27 +5,10 @@ jobs:
   get:
     if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
-      - run: |
-          mkdir -p d/m5 /tmp/z; cd /tmp/z
-          S="BTC ETH ZEC HYPE NEAR ENA PUMP WLD QQQ ANT SOXL XAU SNDK NVDA XAG MU KORU SKHYNIX MSTR BZ SPCX CL INTC AMD TSLA META ORCL CRCL MSFT PLTR RKLB AVGO CRWV NBIS MRVL CBRS USAR CRML CYPH GPRO"
-          for s in $S; do for i in $(seq 1 60); do d=$(date -u -d "-$i day" +%F); echo "https://data.binance.vision/data/futures/um/daily/klines/${s}USDT/5m/${s}USDT-5m-$d.zip"; done; done > u.txt
-          xargs -P 24 -n 1 curl -s -f -O < u.txt || true; ls | grep -c zip
-          python3 - <<'P'
-          import zipfile,glob,gzip,collections,os
-          D=collections.defaultdict(list)
-          for f in sorted(glob.glob('*.zip')):
-              s=f.split('USDT')[0]
-              try:
-                  for l in zipfile.ZipFile(f).read(zipfile.ZipFile(f).namelist()[0]).decode().split('\n'):
-                      p=l.split(',')
-                      if len(p)>7 and p[0].isdigit():D[s].append(','.join([p[0],p[1],p[2],p[3],p[4],p[7]]))
-              except Exception as e:print(f,e)
-          o=os.environ['GITHUB_WORKSPACE']+'/d/m5/'
-          for s,L in D.items():gzip.open(o+s+'.csv.gz','wt').write('\n'.join(L));print(s,len(L))
-          P
+      - run: python3 probe.py
       - run: |
           git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add d/m5 && git commit -qm "m5" && git push -q
+          git add d/flow && git commit -qm "flow probe" && git push -q
