@@ -129,6 +129,7 @@ class World:
         def on(msg):
             j=json.loads(msg);
             if w.b['mute']:w.b['calls'].append((j['method'],dict(j['params'],_muted=1)));return
+            if j['method']=='order.place' and w.b.get('lag'):time.sleep(w.b['lag'])   # 주문 답이 늦게 오는 상황(인터넷 왕복)을 흉내
             r=w.bcall(j['method'],j['params']);r['id']=j['id'];ws.send(json.dumps(r))
         ws.on_message(on)
     # ---------- OKX ----------

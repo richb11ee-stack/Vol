@@ -21,7 +21,7 @@ with sync_playwright() as pw:
     f.locator('#qk [data-m="1"]').tap();g.wait_for_timeout(300);T('buy',1,1500);OK('시장가 주문은 소리 없음',len(B['ord'])==2 and S()[:2]==[1,1],S())
     f.locator('#qk [data-m=""]').tap();g.wait_for_timeout(300);w.feed(p+.5);g.wait_for_timeout(1300);T('buy',1);n=len(B['ord']);T('cancel',None,1800);OK('걸었다가 취소하면 소리 없음',n==3 and S()[:2]==[1,1],(n,S()))
     # 반 정리(틱)도 체결되면 소리
-    g.wait_for_timeout(1300);T('half',None,1200);o=list(B['ord'].values())[-1];w.feed(float(o['price'])+.02);g.wait_for_timeout(2800);s=S();OK('틱 정리 주문이 체결돼도 소리',s[0]==2 and s[1]==2,(s,o['status'],o['side']))
+    g.wait_for_timeout(1300);T('half',None,300);T('half',None,1200);o=list(B['ord'].values())[-1];w.feed(float(o['price'])+.02);g.wait_for_timeout(2800);s=S();OK('틱 정리 주문이 체결돼도 소리',s[0]==2 and s[1]==2,(s,o['status'],o['side']))
     # 말풍선
     txt=f.evaluate("""()=>{const P=CanvasRenderingContext2D.prototype,o=P.fillText;window.__tx=[];P.fillText=function(t){__tx.push(String(t));return o.apply(this,arguments)};return 1}""")
     a=f.evaluate("(()=>{const r=[];for(let y=0;y<900;y+=1)if(TR.grip.hit(y,14)==='new')r.push(y);return r})()");bb=f.locator('#c').bounding_box();fe=g.evaluate("(()=>{const r=document.querySelector('#liq iframe').getBoundingClientRect();return[r.left,r.top]})()");y=fe[1]+bb['y']+(a[0]+a[-1])/2;x=fe[0]+150
