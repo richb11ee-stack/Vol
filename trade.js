@@ -34,9 +34,9 @@ drop=()=>{const w=sock;ws=null;sock=null;if(w){for(const[id,p]of wait)if(p.w===w
 pub=async(path,q={})=>{const u=new URLSearchParams(q).toString();for(let turn=0;;turn++){try{const r=await get('https://fapi.binance.com'+path+(u?'?'+u:'')),j=await r.json();if(!r.ok){if(r.status===418||r.status===429)throw new Oops(MSG['-1003'],-1003);throw new Oops('바이낸스 시세를 못 받았어요 ('+(j.code||r.status)+')',j.code)}return j}catch(e){if(e instanceof Oops)throw e;if(turn)throw new Oops('바이낸스에 연결이 안 돼요. 인터넷을 확인해 주세요','net')}}},
 sync=async()=>{const a=Date.now(),j=await pub('/fapi/v1/time');off=Math.round(j.serverTime-(a+Date.now())/2)},
 /* read: 읽기만 하는 요청은 답이 없으면 한 번 더 물어봄. 주문은 절대 다시 안 보냄 */
-call=async(method,p={})=>{const read=method==='order.status'||/^(v2\/)?account\./.test(method);
-  for(let turn=0;;turn++){const q={...p,apiKey:K.key,recvWindow:5000},w=await open();q.timestamp=Date.now()+off;
-    q.signature=hex(await hmac(K.secret,Object.keys(q).sort().map(k=>k+'='+q[k]).join('&')));let j;
+call=async(method,p={})=>{/* uds: 실시간 알림의 열쇠(listenKey)를 받거나 이어 가는 요청. 바이낸스 규칙대로 키만 보내고 서명은 안 함. 읽기 요청이라 답이 없으면 한 번 더 물어봄 */const uds=method.startsWith('userDataStream.'),read=uds||method==='order.status'||/^(v2\/)?account\./.test(method);
+  for(let turn=0;;turn++){const q=uds?{apiKey:K.key}:{...p,apiKey:K.key,recvWindow:5000},w=await open();if(!uds){q.timestamp=Date.now()+off;
+    q.signature=hex(await hmac(K.secret,Object.keys(q).sort().map(k=>k+'='+q[k]).join('&')))}let j;
     try{j=await new Promise((ok,no)=>{const id='q'+(++n);if(w.readyState!==1)return no(new Oops('연결이 끊겨서 주문을 안 보냈어요. 다시 눌러 주세요','closed'));
       const t=setTimeout(()=>{if(wait.delete(id))no(new Unknown('답 없음'));if(sock===w)drop()},7000);wait.set(id,{w,ok:v=>{clearTimeout(t);ok(v)},no:e=>{clearTimeout(t);no(e)}});w.send(JSON.stringify({id,method,params:q}))})}
     catch(e){if(e.code==='closed'&&turn===0){if(sock===w)drop();continue}if(!read||e instanceof Oops)throw e;if(turn===0)continue;throw new Oops('바이낸스 답이 없어요. 인터넷을 확인해 주세요','net')}
@@ -48,7 +48,22 @@ call=async(method,p={})=>{const read=method==='order.status'||/^(v2\/)?account\.
     throw new Oops(MSG[code]||'바이낸스가 거절했어요 ('+(code||j.status)+' '+text.slice(0,120)+')',code)}},
 norm=o=>{const live=['NEW','PARTIALLY_FILLED'].includes(o.status),ps=o.positionSide||'BOTH',buy=o.side==='BUY',cut=ps==='BOTH'?o.reduceOnly===true||o.reduceOnly==='true':(ps==='LONG')!==buy;
   return{status:live?'live':o.status==='FILLED'?'filled':'dead',buy,cut,limit:o.type==='LIMIT',price:+o.price,avg:+o.avgPrice||0,left:Math.max(0,o.origQty-o.executedQty),filled:+o.executedQty||0}};
-return{id:'b',ko:'바이낸스',drop,
+/* ---- 실시간 알림(2027-01-03, 읽기 전용) ----
+   주문이 걸리거나 체결·취소되고 포지션이 바뀌면 바이낸스가 바로 알려 줌(user data stream). 알림의 내용으로 무엇을 하지는 않고 "지금 다시 읽어라"는 신호로만 씀:
+   상태는 전과 똑같이 account.position, order.status로 읽음. 그래서 이 연결이 안 되거나 끊겨 있어도 전처럼 0.5~1초마다 확인하므로 느려질 뿐 틀리지 않음.
+   주소 모양이 문서에 두 가지로 나와 있어서(…/private/ws/열쇠, …/private/ws?listenKey=열쇠&events=…) 한쪽이 안 되면 다른 쪽으로 바꿔 봄. 안 되면 2초부터 5분까지 늘려 가며 조용히 다시 해 봄 */
+let fs=null,fOn=null,fOff=true,fT=0,fPing=0,fN=0,fForm=0,fUp=0;
+const fUrl=k=>'wss://fstream.binance.com/private/ws'+(fForm%2?'?listenKey='+k+'&events=ORDER_TRADE_UPDATE/ACCOUNT_UPDATE':'/'+k),
+fAgain=()=>{clearTimeout(fT);if(!fOff)fT=setTimeout(fGo,Math.min(3e5,2000*2**Math.min(8,fN++)))},
+fGo=async()=>{clearTimeout(fT);if(fOff||fs)return;let k='';try{k=String((await call('userDataStream.start'))?.listenKey||'')}catch(e){}if(fOff||fs)return;if(!/^[\w-]{8,}$/.test(k))return fAgain();
+  let w;try{w=new WebSocket(fUrl(k))}catch(e){return fAgain()}fs=w;let up=0;
+  const end=()=>{if(fs!==w)return;fs=null;fUp=0;w.onopen=w.onclose=w.onerror=w.onmessage=null;try{w.close()}catch(e){}/* 열리지도 못했거나 열리자마자 닫혔으면 주소 모양을 바꿔 봄 */if(!up||Date.now()-up<3000)fForm++;else fN=0;fAgain()};
+  w.onopen=()=>{up=fUp=Date.now()};w.onclose=w.onerror=end;
+  w.onmessage=e=>{let j;try{j=JSON.parse(e.data)}catch(x){return}const v=j&&(j.data||j);if(!v||typeof v.e!=='string')return;if(v.e==='listenKeyExpired')return end();if(fOn)try{fOn(v.e)}catch(x){}}},
+feed=on=>{fOn=on;if(!fOff)return;fOff=false;fN=0;fGo();clearInterval(fPing);/* 열쇠는 60분짜리라 25분마다 이어 감 */fPing=setInterval(()=>{if(fs&&!fOff)call('userDataStream.ping').catch(()=>{})},15e5)},
+unfeed=()=>{fOff=true;fOn=null;clearTimeout(fT);clearInterval(fPing);const w=fs;fs=null;fUp=0;if(w){w.onopen=w.onclose=w.onerror=w.onmessage=null;try{w.close()}catch(e){}}},
+fed=()=>fUp>0;
+return{id:'b',ko:'바이낸스',drop,feed,unfeed,fed,
   async rules(syms,want){const j=await pub('/fapi/v1/exchangeInfo'),out={},num=(...a)=>a.map(Number).find(x=>x>0&&isFinite(x))||0;
     for(const s of j.symbols){const y=s.symbol.replace(/USDT$/,'');if(s.status!=='TRADING'||!s.symbol.endsWith('USDT')||y!==want&&!syms.includes(y))continue;const f={};for(const x of s.filters||[])f[x.filterType]=x;const l=f.LOT_SIZE||{},m=f.MARKET_LOT_SIZE||{},q=f.MIN_NOTIONAL||f.NOTIONAL||{},st=+l.stepSize>0?l.stepSize:(10**-(s.quantityPrecision||0)).toFixed(s.quantityPrecision||0);
       if(!f.PRICE_FILTER)continue;out[y]={tick:f.PRICE_FILTER.tickSize,step:st,min:num(l.minQty,st),mstep:+m.stepSize>0?m.stepSize:st,mmax:num(m.maxQty,l.maxQty,1e12),low:num(q.notional,q.minNotional)}}return out},
@@ -159,7 +174,7 @@ const next=u=>{let a=0;for(const w of PLAN){a+=w;if(u<a-.5)return w}return 0};
 
 /* ================= 주문 책상: 거래소와 상관없는 계산과 순서 ================= */
 class Desk{
-  constructor(ex){this.ex=ex;this.k='trd-'+ex.id;this.raw=null;this.d=null;this.sync();this.fast=null;this.wal=null;this.algoAt=0;this.act={};this.emp={}}
+  constructor(ex){this.ex=ex;this.k='trd-'+ex.id;this.raw=null;this.d=null;this.sync();this.fast=null;this.wal=null;this.algoAt=0;this.act={};this.emp={};/* gen: 주문이 하나 끝날 때마다 +1. readN: 읽기가 하나 끝날 때마다 +1. fly: 지금 읽는 중인 것 */this.gen=0;this.readN=0;this.fly=null;/* known: 주문 답이 '걸림'이었던 주문들(잠깐만 기억) */this.known=new Map()}
   /* 주문 화면이 둘(큰 차트, 단타 탭)이라 적어 둔 것이 서로 덮어쓰이지 않게 함. sync: 저장된 것이 바뀌었으면 새로 읽음. mut: 새로 읽은 것에 고칠 것만 고쳐서 바로 저장 */
   sync(){const raw=ls.get(this.k);if(this.d&&raw===this.raw)return this.d;let d;try{d=JSON.parse(raw)}catch(e){}this.raw=raw;return this.d={fixed:0,day:'',seed:0,rules:{},rulesAt:{},open:[],tps:{},levs:{},...d}}
   mut(fn){const d=this.sync();fn(d);ls.set(this.k,JSON.stringify(d));this.raw=ls.get(this.k);ls.set('trtp',Object.keys(d.tps).length?'1':'')}
@@ -169,7 +184,11 @@ class Desk{
   async rule(sym){let d=this.sync();if(!d.rules[sym]||Date.now()-(d.rulesAt[sym]||0)>6048e5){const out=await this.ex.rules(TR.syms,sym);this.mut(d=>{for(const k in out){d.rules[k]=out[k];d.rulesAt[k]=Date.now()}});d=this.d}
     if(!d.rules[sym])throw new Oops(this.ex.ko+'에서는 거래할 수 없는 종목이에요','nosym');return d.rules[sym]}
   /* px: 차트의 지금 가격. 물량 계산과 익절·손절 방향 확인에 씀 */
-  async look(sym,px,fresh){const v=this.fast;if(v&&v.sym===sym&&!fresh&&Date.now()-v.at<1500){v.px=px||v.px;return v}
+  async look(sym,px,fresh){const v=this.fast;if(v&&v.sym===sym&&!fresh&&Date.now()-v.at<(v.guess?400:1500)){v.px=px||v.px;return v}
+    /* 버튼을 눌러서 읽는 것인데(fresh 아님) 같은 종목을 이미 읽는 중이면 그 답을 같이 씀(똑같은 것을 또 물어보며 왕복 한 번을 더 기다리지 않게). 마지막 주문이 끝난 뒤에 시작한 읽기일 때만: 그 전에 시작한 것은 주문 전 상태일 수 있음 */
+    const f=this.fly;if(!fresh&&f&&f.sym===sym&&f.gen===this.gen)return f.p;
+    const p=this.read(sym,px,this.gen),end=()=>{if(this.fly&&this.fly.p===p)this.fly=null;this.readN++};this.fly={sym,gen:this.gen,p};p.then(end,end);return p}
+  async read(sym,px,gen){
     const r=await this.rule(sym),mine=this.sync().open.filter(o=>o.sym===sym);/* 잔고와 포지션을 같은 순간에 읽음. other: 다른 종목들의 평가 손익(보고 있는 종목 것은 차트 가격으로 바로 계산하려고 따로 둠) */const due=!this.wal||this.walSym!==sym||Date.now()-this.wal[0]>2500,[k,a]=await Promise.all([this.ex.look(sym,r,mine.map(o=>o.cid)),due?this.ex.wallet():null]);
     /* wal[3]: 다른 종목들의 평가 손익(잔고를 읽은 그 순간, 그때 보던 종목 것을 뺀 값). 종목마다 다르므로 종목을 바꾸면 잔고를 바로 다시 읽음(walSym). 전에는 2.5초 동안 앞 종목 기준 값을 그대로 써서 시드가 종목마다 다르게 보였음 */if(a){const up=k.pos.reduce((t,p)=>t+p.pnl,0);this.wal=[Date.now(),a.bal,a.eq,Math.abs(a.eq-a.bal)<1e-9&&up?0:a.eq-a.bal-up];this.walSym=sym}const st=k.st,dead=new Set(mine.filter((o,i)=>st[i].status==='filled'||st[i].status==='dead'||st[i].status==='none'&&Date.now()-o.at>6e4).map(o=>o.cid));if(dead.size){const fin=new Set(mine.filter((o,i)=>st[i].status==='filled').map(o=>o.cid));let hit='';this.mut(d=>{const f=d.open.filter(o=>fin.has(o.cid));if(f.length){hit=f.some(o=>o.tag==='all')?'ALL':'FILL';if(hit==='ALL')d.shut=Date.now()}d.open=d.open.filter(o=>!dead.has(o.cid))});if(hit)snd.play(hit)}
     const held=k.pos,w=this.wal[1],D=this.sync();if(D.fixed>0){if(D.seed!==Math.min(D.fixed,w))this.mut(d=>{d.seed=Math.min(d.fixed,w)})}else if(!(D.seed>0)||D.day!==day()&&!held.length)this.mut(d=>{d.day=day();d.seed=w});
@@ -178,8 +197,8 @@ class Desk{
     for(const key of this.keys(sym)){const T=this.d.tps[key];if(T&&!held.some(p=>p.side===T.side)&&!this.wipe){this.wipe=1;this.gone(key,nowPx(sym)||px);try{for(const q of['tp','sl'])if(T[q])await this.drop1(key,q,true)}catch(e){}this.wipe=0}}
     /* 거래소 앱에서 지웠거나 이미 닿은 익절·손절은 여기서도 지움(물어볼 수 있는 거래소만) */
     if(this.keys(sym).length&&this.ex.algoLive&&Date.now()-this.algoAt>15000){this.algoAt=Date.now();const live=await this.ex.algoLive(sym);if(live)this.mut(d=>{for(const key of Object.keys(d.tps)){if(key.split(':')[0]!==sym)continue;const t=d.tps[key];for(const q of['tp','sl'])if(t[q]?.a&&!live.has(t[q].a)&&Date.now()-(t[q].t||0)>5000)delete t[q];if(!t.tp&&!t.sl)delete d.tps[key]}})}
-    mine.forEach((o,i)=>{const v=st[i];if(v.status==='?'||v.status==='none'&&!dead.has(o.cid)){s.unk++;return}if(v.status!=='live'||!v.limit)return;const side=(v.cut?!v.buy:v.buy)?'long':'short';(v.cut?s.outsAll:s.insAll).push({cid:o.cid,side,q:v.left,price:v.price,u:U(v.left*v.price)})});
-    this.sync();return this.fast=this.shape(s)}
+    mine.forEach((o,i)=>{let v=st[i];/* 방금 걸렸다고 답을 받은 주문인데 거래소의 조회가 아직 모른다고 하면(none: 주문 직후 잠깐 그럴 수 있음), 5초 동안은 걸려 있는 것으로 셈함. 안 그러면 그 물량이 빠진 채로 다음 버튼의 한도를 계산하게 됨 */if(v.status==='none'){const k=this.known.get(o.cid);if(k&&Date.now()-k.at<5000)v=k.v}if(v.status==='?'||v.status==='none'&&!dead.has(o.cid)){s.unk++;return}if(v.status!=='live'||!v.limit)return;const side=(v.cut?!v.buy:v.buy)?'long':'short';(v.cut?s.outsAll:s.insAll).push({cid:o.cid,side,q:v.left,price:v.price,u:U(v.left*v.price)})});
+    this.sync();const out=this.shape(s);/* 읽는 사이에 주문이 하나 끝났으면(gen이 바뀜) 이 답은 그 주문 전 상태일 수 있어서, 다음 누름에 쓰는 자리(fast)에는 안 둠. 전에는 늦게 온 답이 주문 전 상태로 덮어쓸 수 있었음 */if(gen===this.gen)this.fast=out;return out}
   /* 롱과 숏을 같이 들고 있으면(양방향) 한쪽을 골라서 봄. side를 주면 그쪽으로 바꿈. 버튼, 정리, 익절·손절은 고른 쪽에만 */
   shape(s,side){const sym=s.sym,r=s.r,px=s.px,unit=s.unit,L=s.L,one=s.hedge&&s.held.length===1?s.held[0].side:'';
     /* 양방향(헤지) 계정에서 한쪽만 들고 있을 때(one): 반대쪽(빈 쪽)으로 바꿔 볼 수 있고, 거기서는 들고 있는 쪽은 그대로 두고 그쪽으로 새로 들어감.
@@ -195,8 +214,8 @@ class Desk{
   async place(sym,r,side,cut,qty,market,hedge,tag,price){const cid=newId(),buy=(side==='long')!==cut;let o=null;const forget=()=>this.mut(d=>{d.open=d.open.filter(x=>x.cid!==cid)});this.mut(d=>{d.open.push(tag?{cid,sym,at:Date.now(),tag}:{cid,sym,at:Date.now()})}); // 보내기 전에 적어 둬서 앱이 꺼져도 안 잃어버림
     try{o=await this.ex.place(sym,r,price?{buy,qty,market,cut,side,hedge,cid,price}:{buy,qty,market,cut,side,hedge,cid})}
     catch(e){if(!(e instanceof Unknown)){forget();throw e}/* 들어갔는지 12초 안에서만 다시 물어봄 */const end=Date.now()+12000;for(const w of[300,700,1500,2500]){if(Date.now()+w>end)break;await sleep(w);try{o=await Promise.race([this.ex.status(sym,r,cid),sleep(Math.max(500,end-Date.now())).then(()=>null)]);if(o&&o.status!=='?'&&o.status!=='none')break;o=null}catch(x){}}if(!o)throw new Oops('주문이 들어갔는지 확인이 안 돼요. 다시 누르지 말고 '+this.ex.ko+' 앱에서 먼저 확인해 주세요')}
-    finally{this.fast=null;this.wal=null}
-    if(o.status!=='live')forget();if(!market&&o.status==='filled'){if(tag==='all')this.mut(d=>{d.shut=Date.now()});snd.play(tag==='all'?'ALL':'FILL')}if(o.status==='dead'&&!o.filled)throw new Oops('가격이 순간 움직여서 주문이 취소됐어요. 다시 눌러 주세요');return o}
+    finally{this.fast=null;this.wal=null;this.gen++}
+    o.cid=cid;if(o.status!=='live')forget();else if(o.limit&&o.price>0&&o.left>0){const t=Date.now();for(const[k,x]of this.known)if(t-x.at>10000)this.known.delete(k);this.known.set(cid,{at:t,v:{status:'live',buy:o.buy,cut:o.cut,limit:true,price:o.price,avg:0,left:o.left,filled:0}})}if(!market&&o.status==='filled'){if(tag==='all')this.mut(d=>{d.shut=Date.now()});snd.play(tag==='all'?'ALL':'FILL')}if(o.status==='dead'&&!o.filled)throw new Oops('가격이 순간 움직여서 주문이 취소됐어요. 다시 눌러 주세요');return o}
   gone(key,px){let k='';this.mut(d=>{const T=d.tps[key];if(!T||T.said||!(px>0))return;T.said=1;if(Date.now()-(d.shut||0)<20000)return;const L=T.side==='long',hit=(q,up)=>T[q]&&(up?px>=T[q].p*.996:px<=T[q].p*1.004),tp=hit('tp',L),sl=hit('sl',!L);k=tp&&sl?(Math.abs(px-T.tp.p)<=Math.abs(px-T.sl.p)?'TP':'SL'):tp?'TP':sl?'SL':''});if(k)snd.play(k)}
   async drop1(key,k,quiet){const sym=key.split(':')[0],o=this.sync().tps[key]?.[k];if(!o)return;try{await this.ex.algoDrop(sym,this.d.rules[sym],o)}catch(e){if(e instanceof Unknown)throw new Oops('지워졌는지 확인이 안 돼요. '+this.ex.ko+' 앱에서 확인해 주세요');if(e.code===-1003||e.code==='closed'||e.code==='net'||e.code==='blocked'&&!quiet)throw e/* 그 밖은 이미 없는 주문 */}this.mut(d=>{const T=d.tps[key];if(!T||T[k]?.i!==o.i)return;delete T[k];if(!T.tp&&!T.sl)delete d.tps[key]})}
   async put1(sym,k,p,s){const i=newId(),keep=a=>this.mut(d=>{(d.tps[s.tk]||={side:s.pos.side}).side=s.pos.side;delete d.tps[s.tk].said;d.tps[s.tk][k]={i,p:+p,a:a||'',t:Date.now()}});
@@ -210,7 +229,12 @@ class Desk{
   /* want: 화면에 보이던 버튼. 그사이 뜻이 바뀌었으면(진입이 정리로 등) 주문하지 않고 새로 보여 줌 */
   async tap(sym,k,n,want,mk,px){const s=await this.look(sym,px),b=s[k][n];if(!b.do||b.do!==want.do||b.side!==want.side)throw new Oops('방금 물량이 바뀌었어요. 버튼을 보고 다시 눌러 주세요');let q=b.q;
     if(mk){q=fit(Math.min(+q,s.r.mmax),s.r.mstep,b.do==='out');if(!+q||+q<s.r.min)throw new Oops('주문 수량이 최소 단위보다 작아요')}
-    const o=await this.place(sym,s.r,b.side,b.do==='out',q,!!mk,s.hedge),p=o.avg||o.price;return`${mk?'시장가':'틱'} ${b.t} ${n}개${p?' '+money(p,s.r.tick):''}${o.status==='filled'?' 체결':' 걸었어요'}`}
+    const rn=this.readN,o=await this.place(sym,s.r,b.side,b.do==='out',q,!!mk,s.hedge),p=o.avg||o.price;if(!mk&&rn===this.readN)this.guess(s,o);return`${mk?'시장가':'틱'} ${b.t} ${n}개${p?' '+money(p,s.r.tick):''}${o.status==='filled'?' 체결':' 걸었어요'}`}
+  /* 방금 건 틱 주문이 그대로 걸려 있으면(live): 거래소에 다시 물어보지 않아도 다음 상태를 앎 = 주문에 쓴 상태(s) + 이 주문 하나. 바로 이어서 누른 버튼이 한 번 더 읽느라 왕복 한 번을 기다리지 않고 나감(2027-01-03).
+     걸린 주문으로 셈하므로(그사이 체결됐어도 들고 있는 것 + 걸린 것의 합은 같음) 10개 한도와 정리 물량은 그대로 지켜짐. 0.4초만 쓰고 새로 읽은 것이 오면 그것으로 바뀜. 이어서 두 번까지만.
+     주문이 가는 사이에 다른 읽기가 끝났으면(readN) 안 씀: 그 읽기가 더 새 것일 수 있음. 시장가·체결된 주문·취소된 주문은 안 함(전처럼 새로 읽음) */
+  guess(s,o){if(!o||o.status!=='live'||!o.limit||!(o.price>0)||!(o.left>0)||!o.cid||(s.guessN||0)>=2||!(s.unit>0))return;const side=(o.cut?!o.buy:o.buy)?'long':'short',it={cid:o.cid,side,q:o.left,price:o.price,u:o.left*o.price/s.L/s.unit};
+    this.fast=this.shape({...s,at:Date.now(),guess:1,guessN:(s.guessN||0)+1,insAll:o.cut?s.insAll:[...s.insAll,it],outsAll:o.cut?[...s.outsAll,it]:s.outsAll})}
   /* 반이나 전부를 맨 앞 호가에 걸어 정리. 체결될 때까지 기다림 */
   async out(sym,part,ko,px){const s=await this.look(sym,px);if(!s.pos)throw new Oops('들고 있는 물량이 없어요');if(s.outs.length)throw new Oops('정리 주문이 이미 걸려 있어요. 취소하고 다시 눌러 주세요');const q=fit(s.pos.qty*part,s.r.step,true);if(+q<s.r.min||!+q)throw new Oops('물량이 작아서 나눌 수 없어요');const o=await this.place(sym,s.r,s.pos.side,true,q,false,s.hedge,part===1?'all':''),p=o.avg||o.price;return ko+(p?' '+money(p,s.r.tick):'')+(o.status==='filled'?' 체결':' 걸었어요')}
   async close(sym,px){await this.cancel(sym);const s=await this.look(sym,px,true);if(!s.pos)throw new Oops('들고 있는 물량이 없어요');let left=s.pos.qty;while(left>+s.r.mstep/2){const q=fit(Math.min(left,s.r.mmax),s.r.mstep);if(!+q)break;await this.place(sym,s.r,s.pos.side,true,q,true,s.hedge);left-=+q}this.mut(d=>{d.shut=Date.now()});snd.play('OUT');try{for(const k of['tp','sl'])await this.drop1(s.tk,k,true)}catch(e){}return'시장가로 전부 정리했어요'}
@@ -311,7 +335,14 @@ function draw(){const s=S?.sym===sym?S:null,ok=s&&!busy&&!err&&Date.now()-s.at<6
   const lab=(k,t)=>{const e=B(k).firstChild;if(e.textContent!==t)e.textContent=t},wait=s?s.all:0;B('cancel').disabled=!ok||!wait;lab('cancel',PCM?'모두 취소':wait?`주문 취소 ${wait}`:'주문 취소');if(PCM)q('.oh').hidden=!wait||!!need;const H=B('half'),yh=sure>Date.now()&&sureK==='half';H.disabled=!ok||!s.pos||!!s.outs.length;H.classList.toggle('sure',yh);lab('half',yh?'한 번 더!':'반 정리');const A=B('all'),ya=sure>Date.now()&&sureK==='all';A.disabled=H.disabled;A.classList.toggle('sure',ya);lab('all',ya?'한 번 더!':'전부 정리');const z=B('close'),y=sure>Date.now()&&sureK==='close';z.disabled=!ok||!s.pos;z.classList.toggle('sure',y);lab('close',y?'한 번 더!':'시장가 정리');
   /* PC: 걸어 둔 주문을 하나씩 보고 하나씩 취소 */
   if(PCM){const rows=s&&!need?[...s.insAll.map(o=>[o,0]),...s.outsAll.map(o=>[o,1])]:[];setH(q('.ol'),rows.length||s&&!need&&s.unk?rows.map(([o,cut])=>{const lg=o.side==='long',buy=lg!==!!cut;return`<div><b class="${buy?'up':'dn'}">${(lg?'롱':'숏')+(cut?'정리':'')} ${cute(o.u)}개</b><span>${money(o.price,s.r.tick)}</span><button data-o="${o.cid}" aria-label="이 주문 취소">✕</button></div>`}).join('')+(s.unk?`<div><b>확인 안 된 주문 ${s.unk}개</b><span></span></div>`:''):'')}}
-async function load(){clearTimeout(timer);if(!on||!desk)return;const n=++seq,y=sym;if(!busy)try{/* 매번 새로 읽어 둠: 버튼을 누를 때 1.5초 안에 읽은 상태가 늘 있어서 다시 물어보지 않고 바로 주문이 나감 */const s=await desk.look(y,cur,true);if(n!==seq)return;S=s;err='';posKick(s);if(s.pos&&!s.tps.tp&&!s.tps.sl&&!ls.get('qktip2')){ls.set('qktip2','1');{/* 주문 결과 글씨가 떠 있으면 덮지 않고 기다렸다가 알려 줌 */const tip=()=>{if(!on||!S?.pos)return;if(busy||!q('.t').hidden)return void setTimeout(tip,1500);say('평단 줄을 위아래로 끌면 익절·손절이 걸려요')};setTimeout(tip,2900)}}}catch(e){if(n!==seq)return;const m=why(e,desk.ex);if(m!==err&&on&&e.code!=='nosym')say(m,true);err=m;if(e.code==='nosym')S=null}draw();if(!S?.pos&&dr&&!busy)undrag();TR.paint();/* 걸어 둔 주문이 있으면 체결을 빨리 알아채게 더 자주 물어봄 */if(on)timer=setTimeout(load,err?4000:S&&(S.ins.length||S.outs.length||S.unk)?GAP/2:GAP)}
+/* 바이낸스가 "방금 바뀌었다"고 알려 준 순간(실시간 알림) 바로 다시 읽음: 체결 소리, 버튼(정리 버튼이 살아남), 평단 줄이 0.5~1초를 기다리지 않고 바뀜.
+   알림 여러 개가 한꺼번에 와도(체결 하나에 두세 개) 한 번만 읽고, 0.25초 뒤에 한 번 더 확인함(알림 직후에는 거래소 답이 아직 옛것일 수 있어서). 주문이 가는 중이면 그 주문이 끝난 뒤에 읽음.
+   알림이 끝없이 쏟아져도(같은 계정을 다른 프로그램이 쓸 때 등) 요청이 늘지 않게: 읽는 중에는 끊지 않고 끝난 뒤 한 번만 더, 알림 때문에 바로 읽는 것은 10초에 15번까지만(그 뒤는 평소 주기대로) */
+let evT=0,evAt=0,evSoon=0,evMore=0,evLog=[],ldAt=0,ldOn=0;
+const evOk=()=>{const t=Date.now();evLog=evLog.filter(v=>t-v<10000);if(evLog.length>=15)return false;evLog.push(t);return true},
+bump=()=>{evAt=Date.now();if(!on||!desk||need)return;clearTimeout(evT);evT=setTimeout(()=>{if(!on||!desk||need)return;if(venue==='b')kickPos();if(busy){evSoon=1;return}if(ldOn){evMore=1;return}/* 이 알림보다 뒤에 시작한 읽기가 이미 있으면 또 읽지 않음 */if(ldAt<evAt&&evOk()){evSoon=1;load()}},15)},
+feedOn=()=>{try{if(on&&!need&&desk)desk.ex.feed?.(bump)}catch(e){}},feedOff=()=>{clearTimeout(evT);try{desk?.ex.unfeed?.()}catch(e){}};
+async function load(){clearTimeout(timer);if(!on||!desk)return;const n=++seq,y=sym;if(!busy)try{ldAt=Date.now();ldOn=n;/* 매번 새로 읽어 둠: 버튼을 누를 때 1.5초 안에 읽은 상태가 늘 있어서 다시 물어보지 않고 바로 주문이 나감 */const s=await desk.look(y,cur,true);if(ldOn===n)ldOn=0;if(n!==seq)return;S=s;err='';posKick(s);if(s.pos&&!s.tps.tp&&!s.tps.sl&&!ls.get('qktip2')){ls.set('qktip2','1');{/* 주문 결과 글씨가 떠 있으면 덮지 않고 기다렸다가 알려 줌 */const tip=()=>{if(!on||!S?.pos)return;if(busy||!q('.t').hidden)return void setTimeout(tip,1500);say('평단 줄을 위아래로 끌면 익절·손절이 걸려요')};setTimeout(tip,2900)}}}catch(e){if(ldOn===n)ldOn=0;if(n!==seq)return;const m=why(e,desk.ex);if(m!==err&&on&&e.code!=='nosym')say(m,true);err=m;if(e.code==='nosym')S=null}draw();if(!S?.pos&&dr&&!busy)undrag();TR.paint();/* 걸어 둔 주문이 있으면 체결을 빨리 알아채게 더 자주 물어봄 */if(on){/* more: 읽는 중에 알림이 또 왔음 → 바로 한 번 더. soon: 알림 때문에 읽었음 → 0.25초 뒤에 한 번 더 확인 */const more=evMore&&!busy&&!err&&evOk();evMore=0;if(more)evSoon=1;const soon=!more&&evSoon&&!busy&&!err;if(!busy&&!more)evSoon=0;timer=setTimeout(load,err?4000:more?0:soon?250:S&&(S.ins.length||S.outs.length||S.unk)?GAP/2:GAP)}}
 /* 체결·정리 뒤 차트의 평단 줄이 바로 바뀌게 함(2027-01-02). 그 줄은 포지션 읽기(pos.js)가 바이낸스에 3초에 한 번 물어본 것으로 그려서, 체결 소리가 난 뒤에도 줄은 최대 3초 늦게 떴음.
    주문 칸이 읽은 이 종목 포지션(롱·숏 수량)이 차트가 알고 있는 것과 다르면 "지금 바로 다시 물어봐"라고 알림(kickPos). 시장가 주문은 답이 오자마자 알림.
    읽기만 하는 요청이고 주문은 하나도 안 나감. 바이낸스만(OKX는 바뀌면 거래소가 바로 알려 줌). 계속 다르면(포지션 키와 주문 키가 다른 계정일 때 등) 같은 상태에서는 세 번까지만 */
@@ -319,10 +350,10 @@ let pkSig='',pkN=0,pkAt=0;
 const kickPos=()=>{pkAt=Date.now();try{if(H.main===false)localStorage.poskick=String(Date.now());else window.POS?.kick?.('b')}catch(e){}},
 posKick=s=>{if(venue!=='b'||!s||!s.held)return;let have=null;try{have=window.posAmt?.('b',s.sym)}catch(e){}if(!have||Date.now()-pkAt<400)return;/* 방금 알렸으면 그 답이 올 때까지는 또 알리지 않음 */const f=l=>l.map(v=>+(+v).toPrecision(10)).sort((x,y)=>x-y).join(),mine=f(s.held.map(p=>p.side==='long'?p.qty:-p.qty));if(mine===f(have)){pkSig='';pkN=0;return}const g=s.sym+'|'+mine;if(g!==pkSig){pkSig=g;pkN=0}if(pkN++<3)kickPos()};
 /* 누르면 주문부터 보내고 화면은 그 뒤에 고침(화면을 먼저 고치면 그만큼 주문이 늦게 나감). hot: 시장가처럼 답이 오면 이미 체결된 주문 */
-async function act(fn,hot){if(busy||!desk)return;busy=true;seq++;clearTimeout(timer);const d=desk;let bad=false,p=fn();setTimeout(draw,16);try{say(await p);if(hot&&venue==='b')kickPos()}catch(e){bad=true;say(why(e,d.ex),true)}
+async function act(fn,hot){if(busy||!desk)return;busy=true;seq++;clearTimeout(timer);const d=desk,t0=Date.now();let bad=false,p=fn();setTimeout(draw,16);try{say(await p);if(hot&&venue==='b')kickPos()}catch(e){bad=true;say(why(e,d.ex),true)}
   /* 빠른 주문: 주문이 가는 동안 더 누른 숫자 버튼을 차례로 보냄(누른 만큼만, 한 번씩). 앞 주문이 잘못됐거나 종목·거래소가 바뀌었거나 3초가 지난 것은 버림. tap()이 새로 읽은 상태로 다시 확인하므로 10개를 넘거나 버튼 뜻이 바뀐 것은 안 나감 */
   while(nextQ.length){const x=nextQ.shift();if(bad||desk!==d||x.d!==d||!on||sym!==x.y||Date.now()-x.at>3000)break;p=d.tap(x.y,x.k,x.n,x.w,x.mk,cur);setTimeout(draw,16);try{say(await p);if(x.mk&&venue==='b')kickPos()}catch(e){bad=true;say(why(e,d.ex),true)}}
-  nextQ.length=0;busy=false;await sleep(60);load()}
+  nextQ.length=0;busy=false;const t1=Date.now();/* 이 주문에 대한 알림이 벌써 왔으면 거래소가 이미 반영한 것이라 기다리지 않고 바로 읽음. 알림이 없으면 전처럼 0.06초 뒤에. 그사이 알림 때문에 읽기가 이미 시작됐으면 또 읽지 않음 */if(evAt<t0)await sleep(60);if(ldAt<t1)load()}
 /* 숫자 버튼(롱·숏·정리 1·2·3)을 누름. 주문이 가는 중이면 보통은 버리고(전과 같음), 빠른 주문을 켰으면 두 개까지 줄을 세움. 빠른 주문에서 같은 버튼이 0.15초 안에 또 들어온 것은 같은 누름이 두 번 온 것으로 보고 버림 */
 function press(b){const k=b.dataset.k,n=+b.dataset.n;if(!desk||!S||S.sym!==sym||!(cur>0))return;const w=S[k]?.[n];if(!w||!w.do)return;const t=Date.now();if(quick&&lastB===b&&t-lastP<150)return;
   if(busy){if(quick&&nextQ.length<2){lastP=t;lastB=b;nextQ.push({y:sym,k,n,w,mk,at:t,d:desk})}return}
@@ -389,8 +420,8 @@ const db=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open('pos',1);o.onup
 const readKeys=async()=>{for(const[x,id]of[['b','key'],['o','okx']]){try{keys[x]=await db('readonly',s=>s.get(id))||null}catch(e){keys[x]=null}}};
 /* 거래소 정하고 책상 차리기. 키가 바뀌었을 때만 새로 차림 */
 let deskKey='';async function start(){await readKeys();if(!keys[venue]&&keys[venue==='b'?'o':'b']&&!ls.get('trex'))venue=venue==='b'?'o':'b';const k=keys[venue],id=k?venue+k.key:'';
-  if(id!==deskKey){desk?.ex.drop();deskKey=id;desk=k?new Desk(venue==='b'?Binance(k):Okx(k)):null;S=null;err='';seq++;undrag()}if(!on)return;
-  need=!k?EXN[venue]+' 연결이 필요해요. 여기를 눌러 주세요':!ls.get('trok')?'여기를 눌러 주문을 켜 주세요':'';if(need){S=null;clearTimeout(timer)}draw();TR.paint();if(!need)load()}
+  if(id!==deskKey){feedOff();desk?.ex.drop();deskKey=id;desk=k?new Desk(venue==='b'?Binance(k):Okx(k)):null;S=null;err='';seq++;undrag()}if(!on)return;
+  need=!k?EXN[venue]+' 연결이 필요해요. 여기를 눌러 주세요':!ls.get('trok')?'여기를 눌러 주문을 켜 주세요':'';if(need){S=null;clearTimeout(timer);feedOff()}draw();TR.paint();if(!need){feedOn();load()}}
 /* 롱과 숏을 같이 들고 있을 때: 윗줄을 누르면 보는 쪽이 바뀜 */
 const swap=side=>{if(busy||!desk||!S||S.sym!==sym||!(S.both||S.one))return;const to=side||((S.view||S.pos.side)==='long'?'short':'long'),ko=v=>v==='long'?'롱':'숏';desk.shape(S,to);sure=0;undrag();draw();TR.paint();if(S.view)say(`${ko(to)} 쪽이에요. ${ko(S.one)}은 그대로 두고 ${ko(to)}을 새로 잡아요`)};
 q('.a>span').addEventListener('click',()=>{if(busy)return;if(need)menu();else swap()});
@@ -399,7 +430,7 @@ q('.a>span').addEventListener('click',()=>{if(busy)return;if(need)menu();else sw
 function sheet(html,onclick){ROOT.getElementById('qkd')?.remove();const d=document.createElement('div');d.id='qkd';d.setAttribute('role','dialog');d.innerHTML='<div>'+html+'</div>';const end=()=>{d.remove();draw()};d.addEventListener('click',e=>{const b=e.target.closest('button');if(b)onclick(b,d,end)});(SH?ROOT:document.body).append(d);return d}
 function menu(){readKeys().then(()=>{const k=keys[venue],agreed=!!ls.get('trok');
   if(k&&!agreed)return sheet(`<h3>진짜 주문이 나가요</h3><p>이 버튼들은 <b>${EXN[venue]} 선물에 실제 주문</b>을 넣어요. 연습 모드는 없어요.</p><ul><li>키에 <b>선물 거래 권한</b>이 켜져 있어야 해요. <b>출금 권한은 절대 켜지 마세요</b></li><li>키의 <b>IP 제한</b>에 집 와이파이 IP를 꼭 넣어 주세요</li><li>처음에는 <b>아주 작은 금액</b>으로 롱 1개 → 정리까지 해 보고 ${EXN[venue]} 앱과 맞는지 확인해 주세요</li><li>시장가 버튼은 누르는 즉시 체결돼요</li></ul><div class="r"><button data-x="no">닫기</button><button class="red" data-x="yes">알겠어요, 주문 켜기</button></div>`,(b,d,end)=>{if(b.dataset.x==='yes'){ls.set('trok','1');end();start();say('주문을 켰어요. 지금부터 진짜 주문이에요')}else end()});
-  const fixed=desk?.sync().fixed||'';sheet(`<h3>주문 설정</h3><h4>주문 넣을 거래소</h4><div class="r" style="margin-top:0">${['b','o'].map(x=>`<button class="ex" data-v="${x}" aria-pressed="${x===venue}">${EXN[x]}<i>${keys[x]?'연결됨':'연결 안 됨'}</i></button>`).join('')}</div>${k?`<label for="q3">시드 (달러). 비우면 선물 지갑 전체를 10칸으로 나눠요</label><input id="q3" inputmode="decimal" autocomplete="off" value="${fixed}"><p class="er" role="alert"></p><div class="r"><button data-x="no">닫기</button><button class="y" data-x="seed">저장</button></div>`:`<p style="margin-top:14px">${EXN[venue]}가 아직 연결돼 있지 않아요. 아래 버튼으로 키를 넣어 주세요. 주문하려면 키에 <b>선물 거래 권한</b>이 있어야 해요.</p><div class="r"><button data-x="no">닫기</button></div>`}${k?`<h4>누르는 방식</h4><div class="r" style="margin-top:0"><button data-x="quick" class="${quick?'y':''}" aria-pressed="${quick}">⚡ 빠른 주문 ${quick?'켜짐':'꺼짐'}</button></div><p>켜면 롱·숏 숫자 버튼이 <b>손가락이 닿는 순간</b> 나가요(떼기를 안 기다려요). 주문이 가는 중에 또 누른 것도 버리지 않고 이어서 보내요. <b>스치기만 해도 주문이 나가니</b> 조심하세요. 반 정리·시장가 정리·전부 정리는 그대로 두 번 눌러야 해요.</p>`:''}<div class="r"><button data-x="keys">거래소 연결 관리</button><button class="del" data-x="off">주문 버튼 끄기</button></div>`,(b,d,end)=>{const x=b.dataset.x;
+  const fixed=desk?.sync().fixed||'';sheet(`<h3>주문 설정</h3><h4>주문 넣을 거래소</h4><div class="r" style="margin-top:0">${['b','o'].map(x=>`<button class="ex" data-v="${x}" aria-pressed="${x===venue}">${EXN[x]}<i>${keys[x]?'연결됨':'연결 안 됨'}</i></button>`).join('')}</div>${k?`<label for="q3">시드 (달러). 비우면 선물 지갑 전체를 10칸으로 나눠요</label><input id="q3" inputmode="decimal" autocomplete="off" value="${fixed}"><p class="er" role="alert"></p><div class="r"><button data-x="no">닫기</button><button class="y" data-x="seed">저장</button></div>`:`<p style="margin-top:14px">${EXN[venue]}가 아직 연결돼 있지 않아요. 아래 버튼으로 키를 넣어 주세요. 주문하려면 키에 <b>선물 거래 권한</b>이 있어야 해요.</p><div class="r"><button data-x="no">닫기</button></div>`}${k?`<h4>누르는 방식</h4><div class="r" style="margin-top:0"><button data-x="quick" class="${quick?'y':''}" aria-pressed="${quick}">⚡ 빠른 주문 ${quick?'켜짐':'꺼짐'}</button></div><p>켜면 롱·숏 숫자 버튼이 <b>손가락이 닿는 순간</b> 나가요(떼기를 안 기다려요). 주문이 가는 중에 또 누른 것도 버리지 않고 이어서 보내요. <b>스치기만 해도 주문이 나가니</b> 조심하세요. 반 정리·시장가 정리·전부 정리는 그대로 두 번 눌러야 해요.</p>${venue==='b'?`<p class="fd">실시간 체결 알림: <b>${desk?.ex.fed?.()?'연결됨':'연결 안 됨'}</b> ${desk?.ex.fed?.()?'(체결되면 바이낸스가 바로 알려 줘요)':'(전처럼 0.5~1초마다 확인해요)'}</p>`:''}`:''}<div class="r"><button data-x="keys">거래소 연결 관리</button><button class="del" data-x="off">주문 버튼 끄기</button></div>`,(b,d,end)=>{const x=b.dataset.x;
     if(x==='quick'){quick=!quick;ls.set('trquick',quick?'1':'0');nextQ.length=0;skipB=null;end();return say(quick?'빠른 주문을 켰어요. 숫자 버튼은 손가락이 닿는 순간 나가요':'빠른 주문을 껐어요. 손가락을 뗄 때 나가요')}
     if(b.dataset.v){if(b.dataset.v!==venue){venue=b.dataset.v;ls.set('trex',venue);start().then(menu)}return}
     if(x==='no')return end();if(x==='off'){end();return TR.off?.()}if(x==='keys'){end();const po=document.getElementById('po');return void(po?po.click():say('거래소 연결은 차트 탭 아래의 "포지션"에서 해 주세요',true))}
@@ -411,7 +442,7 @@ function levSheet(){const now=desk.lev(sym),ex=S?.sym===sym?S.lev:0;sheet(`<h3>$
 
 const TR=window.TR={syms:[],paint(){},off:null,hud,grip,
 /* 차트가 없는 화면에서 지금 가격을 알려 줌 */px(p){if(!(p>0))return;const was=cur;cur=p;if(!on)return;if(!was){if(desk)desk.fast=null;draw();if(!need)load()}else if(p!==was&&Date.now()-liveAt>200){liveAt=Date.now();head();seed()}},
-set(o){const c=o.sym!==sym,w=on;sym=o.sym;on=o.on;live=o.live;if(c||!on)nextQ.length=0;if(c){S=null;err='';sure=0;seq++;say('');undrag();cur=0;if(desk)desk.fast=null}if(!on){clearTimeout(timer);seq++;if(w){undrag();TR.paint();if(!Object.keys(desk?.sync().tps||{}).length||!live)desk?.ex.drop()}return}if(c||!w){draw();start()}},
+set(o){const c=o.sym!==sym,w=on;sym=o.sym;on=o.on;live=o.live;if(c||!on)nextQ.length=0;if(c){S=null;err='';sure=0;seq++;say('');undrag();cur=0;if(desk)desk.fast=null}if(!on){clearTimeout(timer);seq++;feedOff();if(w){undrag();TR.paint();if(!Object.keys(desk?.sync().tps||{}).length||!live)desk?.ex.drop()}return}if(c||!w){draw();start()}},
 /* 차트의 + 단추가 부름: 고른 가격에 지정가를 걸지 알람을 걸지 묻는 칸을 띄움. 못 띄우면 false(차트가 알람을 바로 검) */
 ask(p,bell){if(!on||busy||!desk||!S||S.sym!==sym||Date.now()-S.at>3e4||!(cur>0)||!(p>0)||Math.abs(p-cur)<S.r.tick*1.5)return false;const k=p<cur?'buy':'sell',w=S[k]?.[1],can=!!w?.do;undrag();const c=L('.c');c.className='c'+(k==='sell'?' l':'');L('.c p').textContent=can?`지정가 ${w.t} 1개 · ${money(p,S.r.tick)}`:money(p,S.r.tick);L('.c small').textContent=can?(k==='buy'?'가격이 내려와 이 자리에 닿으면 체결돼요':'가격이 올라와 이 자리에 닿으면 체결돼요'):'지금은 이 방향으로 더 걸 수 없어요. 알람만 걸 수 있어요';L('[data-y="a"]').hidden=false;L('[data-y="1"]').hidden=!can;lim={k,p,w,bell};c.hidden=false;TR.paint();return true},
 /* 포지션 연결이 바뀌었을 때(새로 연결, 끊기) 부름 */

@@ -23,6 +23,13 @@ class World:
         w.b=dict(bal=1000.0,lev=20,pos={},ord={},alg={},hedge=False,fail=None,mute=False,calls=[])
         # OKX (ZEC 1계약=0.1개)
         w.o=dict(bal=2000.0,lev=10,pos={},ord={},alg={},hedge=False,fail=None,mute=False,calls=[],socks=[],rest=[],aid=1000)
+        # 바이낸스 실시간 알림(user data stream). uds: 되는지(환경 변수 UDS=0이면 처음부터 안 됨 = 예전처럼 주기적으로만 확인), udsform: 받아 주는 주소 모양(both/path/query)
+        w.b.update(uds=os.environ.get('UDS','1')!='0',udsform='both');w.uds=[];w.udslog=[];w.udsbad=[];w.LK='L'*40+'k1'
+        bf=w.bfill
+        def bfill2(o,p):
+            s0=o.get('status');bf(o,p)
+            if o.get('status')!=s0:w.ufill(o)
+        w.bfill=bfill2
     # ---------- 공통 ----------
     def feed(w,p):
         w.px=round(p,2)
@@ -59,6 +66,29 @@ class World:
                 for a in j['args']:
                     if a['channel']=='bbo-tbt':w.pub.append((ws,a['instId']));w.obbo(ws,a['instId'])
         ws.on_message(on)
+    # ---------- 바이낸스 실시간 알림 ----------
+    def upush(w,ev):
+        ev=dict(ev,E=int(time.time()*1000))
+        def send():
+            for s,form in list(w.uds):
+                try:s.send(json.dumps(dict(stream=w.LK,data=ev) if form=='query' else ev))
+                except Exception:
+                    try:w.uds.remove((s,form))
+                    except ValueError:pass
+        send()
+    def reap(w):
+        while w.udsbad:
+            s=w.udsbad.pop()
+            try:s.close()
+            except Exception:pass
+    def ufill(w,o):
+        s=o.get('symbol','');w.upush(dict(e='TRADE_LITE',s=s,c=o.get('clientOrderId','')));w.upush(dict(e='ORDER_TRADE_UPDATE',o=dict(s=s,c=o.get('clientOrderId',''),S=o.get('side'),X=o.get('status'),x='TRADE')));w.upush(dict(e='ACCOUNT_UPDATE',a=dict(m='ORDER',P=[dict(s=s)])))
+    def udsws(w,ws):
+        u=ws.url;form='query' if 'listenKey=' in u else 'path';k=re.search(r'listenKey=([\w-]+)',u) or re.search(r'/private/ws/([\w-]+)$',u)
+        ok=bool(w.b.get('uds') and k and k.group(1)==w.LK and w.b.get('udsform','both') in('both',form));w.udslog.append((form,ok))
+        if not ok:   # 받아 주지 않는 주소: 끊음. 가로채는 함수 안에서 바로 끊으면 멈추고 다른 스레드에서 끊으면 오류가 나서, 다음 주문 연결 요청을 처리할 때 끊음(reap)
+            ws.on_message(lambda m:None);w.udsbad.append(ws);return
+        w.uds.append((ws,form));ws.on_message(lambda m:None)
     # ---------- 바이낸스 ----------
     def bfill(w,o,p):
         P=w.b['pos'];x=P.get(o['symbol']) or dict(a=0.0,e=0.0);n=float(o['origQty'])*(1 if o['side']=='BUY' else -1)
@@ -79,6 +109,10 @@ class World:
     def bcall(w,m,p):
         B=w.b;B['calls'].append((m,dict(p)))
         E=lambda c,t,s=400:dict(status=s,error=dict(code=c,msg=t))
+        if m.startswith('userDataStream.'):   # 실시간 알림 열쇠: 키만 보내야 함(서명이나 다른 값이 섞이면 진짜 바이낸스처럼 거절)
+            if set(p)!={'apiKey'}:return E(-1104,'Not all sent parameters were read')
+            if not B.get('uds'):return E(-1000,'An unknown error occurred while processing the request.')
+            return dict(status=200,result=dict(listenKey=w.LK))
         if 'apiKey' not in p or 'signature' not in p or 'timestamp' not in p:return E(-1102,'param missing')
         if B['fail'] and (B['fail'][0]=='*' or B['fail'][0]==m):
             f=B['fail'];
@@ -91,6 +125,7 @@ class World:
         if m in('order.status','order.cancel'):
             o=B['ord'].get(p.get('origClientOrderId'))
             if not o:return E(-2013 if m=='order.status' else -2011,'Order does not exist.')
+            if m=='order.status' and B.get('late') and time.time()*1000-o.get('time',0)<B['late']*1000:return E(-2013,'Order does not exist.')   # late: 주문 직후 late초 동안은 조회가 "그런 주문 없음"이라고 함(거래소 조회가 주문보다 늦게 따라오는 상황)
             if m=='order.cancel':
                 if o['status']!='NEW':return E(-2011,'Unknown order sent.')
                 o['status']='CANCELED'
@@ -128,8 +163,9 @@ class World:
     def bws(w,ws):
         w.bs=getattr(w,'bs',[]);w.bs.append(ws)   # 열린 주문 연결들. w.dead에 넣으면 그 연결은 답을 안 함(조용히 죽은 연결)
         def on(msg):
+            w.reap()
             if ws in getattr(w,'dead',()):return
-            j=json.loads(msg);
+            j=json.loads(msg);w.b.setdefault('at',[]).append((time.time(),j['method']))   # 요청이 닿은 시각(빠르기를 잴 때 씀)
             if w.b['mute']:w.b['calls'].append((j['method'],dict(j['params'],_muted=1)));return
             if j['method']=='order.place' and w.b.get('lag'):time.sleep(w.b['lag'])   # 주문 답이 늦게 오는 상황(인터넷 왕복)을 흉내
             if j['method']=='v2/account.position' and w.b.get('plag'):   # 포지션 읽기의 답이 늦게 오는 상황: 물어본 그 순간의 상태를 plag초 뒤에 돌려줌(다른 요청은 안 막음)
@@ -139,7 +175,12 @@ class World:
                     try:ws.send(s_)
                     except Exception:pass
                 threading.Thread(target=later,daemon=True).start();return
-            r=w.bcall(j['method'],j['params']);r['id']=j['id'];ws.send(json.dumps(r))
+            def after(r):   # 주문이 걸리거나 취소되면 알림
+                m=j['method']
+                if r.get('status')==200 and m in('order.place','order.cancel'):
+                    o=r['result'];w.upush(dict(e='ORDER_TRADE_UPDATE',o=dict(s=o.get('symbol'),c=o.get('clientOrderId'),S=o.get('side'),X=o.get('status'),x='NEW' if o.get('status')=='NEW' else o.get('status'))))
+                elif r.get('status')==200 and m.startswith('algoOrder.'):w.upush(dict(e='ALGO_UPDATE',o=dict(s=j['params'].get('symbol',''))))
+            r=w.bcall(j['method'],j['params']);r['id']=j['id'];ws.send(json.dumps(r));after(r)
         ws.on_message(on)
     # ---------- OKX ----------
     def opush(w,ch,data,**k):
@@ -275,16 +316,23 @@ class World:
             if 'ws-fapi' in u:return w.bws(ws)
             if 'ws.okx.com/ws/v5/private' in u:return w.ows(ws)
             if 'ws.okx.com/ws/v5/public' in u:return w.opub(ws)
+            if 'fstream' in u and '/private/' in u:return w.udsws(ws)
             if 'fstream' in u:w.chart.append(ws);ws.on_message(lambda m:None);return
             ws.on_message(lambda m:None)
         c.route_web_socket(re.compile('.*'),wsr)
 KEYS="""async()=>{const mk=async(id,k)=>{k.secret=await crypto.subtle.importKey('raw',new TextEncoder().encode('s'.repeat(64)),{name:'HMAC',hash:'SHA-256'},false,['sign']);await new Promise((ok,no)=>{const o=indexedDB.open('pos',1);o.onupgradeneeded=()=>o.result.createObjectStore('k');o.onsuccess=()=>{const t=o.result.transaction('k','readwrite');t.objectStore('k').put(k,id);t.oncomplete=()=>{o.result.close();ok()};t.onerror=no}})};
 for(const x of WHO){if(x==='b'){await mk('key',{key:'K'.repeat(64)});localStorage.poson='1'}else{await mk('okx',{key:'okx-key-0000-1111-2222-3333',pass:'pw'});localStorage.posono='1'}}}"""
-def go(pw,w,vp=(375,812),pc=False,who=('b',),ls=None,scale=2):
+NETJS="""(()=>{const D=__D__,W=window.WebSocket;if(!D||W.__slow)return;const F=function(url,p){const ws=p?new W(url,p):new W(url);if(!/ws-fapi|fstream\\.binance\\.com\\/private/.test(String(url)))return ws;
+const send=ws.send.bind(ws);ws.send=d=>{setTimeout(()=>{try{send(d)}catch(e){}},D)};let h=null;Object.defineProperty(ws,'onmessage',{configurable:true,set(f){h=f},get(){return h}});ws.addEventListener('message',e=>setTimeout(()=>{if(h)h.call(ws,e)},D));return ws};
+F.prototype=W.prototype;F.CONNECTING=0;F.OPEN=1;F.CLOSING=2;F.CLOSED=3;F.__slow=1;window.WebSocket=F})()"""
+def slow(c,net):
+    """인터넷 왕복 시간(초)을 흉내: 바이낸스 주문 연결과 실시간 알림 연결에서 보내는 것과 받는 것을 각각 net/2초씩 늦춤"""
+    if net:c.add_init_script(NETJS.replace('__D__',str(net*500)))
+def go(pw,w,vp=(375,812),pc=False,who=('b',),ls=None,scale=2,net=0):
     b=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     k=dict(viewport={'width':vp[0],'height':vp[1]},service_workers='block',locale='ko-KR',timezone_id='Asia/Seoul')
     if not pc:k.update(device_scale_factor=scale,has_touch=True,is_mobile=True)
-    c=b.new_context(**k);w.attach(c);g=c.new_page();E=[];g.on('pageerror',lambda e:E.append('PAGEERR '+str(e)));g.on('console',lambda m:E.append(m.text) if m.type=='error' and 'net::' not in m.text and 'Failed to load' not in m.text else None)
+    c=b.new_context(**k);w.attach(c);slow(c,net);g=c.new_page();E=[];g.on('pageerror',lambda e:E.append('PAGEERR '+str(e)));g.on('console',lambda m:E.append(m.text) if m.type=='error' and 'net::' not in m.text and 'Failed to load' not in m.text else None)
     L=dict(btcliq='{"tf":"15m","sym":"ZEC"}',bigbb='0',tron='1',trok='1');L.update(ls or {})
     g.goto(U+'manifest.json');g.evaluate("([L])=>{for(const k in L)localStorage[k]=L[k]}",[L]);g.evaluate(KEYS.replace('WHO',json.dumps(list(who))))
     g.goto(U+'btc.html'+('?pc' if pc else ''));g.wait_for_timeout(3500);return b,c,g,E
