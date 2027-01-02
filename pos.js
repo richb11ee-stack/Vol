@@ -9,7 +9,7 @@ const sign=async(k,t)=>new Uint8Array(await crypto.subtle.sign('HMAC',k,new Text
 function Binance(put){const URL_='wss://ws-fapi.binance.com/ws-fapi/v1',ASK='v2/account.position',EVERY=3000;
 const WHY=j=>{const c=j.error?.code;if(c===-2015){const ip=(String(j.error.msg).match(/request ip: ?([0-9a-f.:]+)/i)||[])[1];return new Bad('바이낸스가 키를 안 받아줬어요. 키를 끝까지 복사했는지, 읽기 권한이 켜져 있는지'+(ip?`, IP 제한이 ${ip}와 맞는지`:', IP 제한이 없는지')+' 확인해 주세요',true)}
 if(c===-1022)return new Bad('시크릿 키가 틀렸어요. 다시 복사해 주세요',true);if(c===-2014)return new Bad('API 키 모양이 틀렸어요. 다시 복사해 주세요',true);if(j.status===429||j.status===418||c===-1003)return new Bad('바이낸스 요청이 많아 잠깐 쉬어요');return new Bad('바이낸스가 답을 못 줬어요 ('+(c||j.status)+')')};
-let ws=null,opening=null,n=0,off=0,K=null,timer=0,fail=0,run=0;const wait=new Map(),drop=()=>{const w=ws;ws=opening=null;if(w){w.onclose=w.onmessage=null;try{w.close()}catch(e){}}for(const p of wait.values())p.no(new Bad('연결이 끊겼어요'));wait.clear()};
+let ws=null,opening=null,n=0,off=0,K=null,timer=0,fail=0,run=0,asking=0,hot=0,again=0,kt=[];const wait=new Map(),drop=()=>{const w=ws;ws=opening=null;if(w){w.onclose=w.onmessage=null;try{w.close()}catch(e){}}for(const p of wait.values())p.no(new Bad('연결이 끊겼어요'));wait.clear()};
 const open=()=>ws?.readyState===1?Promise.resolve(ws):opening||=new Promise((ok,no)=>{const w=new WebSocket(URL_),t=setTimeout(()=>{w.onopen=w.onclose=null;w.close();opening=null;no(new Bad('바이낸스에 연결이 안 돼요'))},8000);
 w.onopen=()=>{clearTimeout(t);ws=w;opening=null;ok(w)};w.onclose=()=>{clearTimeout(t);if(ws===w)drop();else{opening=null;no(new Bad('바이낸스에 연결이 안 돼요'))}};w.onmessage=e=>{let j;try{j=JSON.parse(e.data)}catch(x){return}const p=wait.get(j.id);if(p){wait.delete(j.id);p.ok(j)}}});
 async function ask(k){for(let turn=0;;turn++){const w=await open(),q={apiKey:k.key,recvWindow:6000,timestamp:Math.round(H.now()+off)};q.signature=Array.from(await sign(k.secret,Object.keys(q).sort().map(x=>x+'='+q[x]).join('&')),x=>x.toString(16).padStart(2,'0')).join('');
@@ -18,10 +18,15 @@ if(j.status===200&&Array.isArray(j.result))return tidy(j.result);
 if(j.error?.code===-1021&&!turn){const a=Date.now(),r=await(await fetch('https://fapi.binance.com/fapi/v1/time',{cache:'no-store'})).json();const v=r.serverTime-(a+Date.now())/2-(H.now()-Date.now());if(Number.isFinite(v)){off=v;continue}}throw WHY(j)}}
 /* 들고 있는 것만: 종목, 수량(롱 +, 숏 -), 평단, 지금 손익, 증거금 */
 const tidy=r=>big(r.filter(p=>+p.positionAmt&&+p.entryPrice>0&&/^[A-Z0-9_]{3,30}$/.test(p.symbol)).map(p=>({s:p.symbol.replace(/USDT$/,''),a:+p.positionAmt*(p.positionSide==='SHORT'&&+p.positionAmt>0?-1:1),e:+p.entryPrice,u:num(p.unRealizedProfit??p.unrealizedProfit),m:num(p.positionInitialMargin)||num(p.initialMargin)})));
-async function loop(){clearTimeout(timer);const id=++run;if(!K||!H.main)return;if(!H.awake()){drop();timer=setTimeout(loop,1000);return}
+async function loop(k){clearTimeout(timer);const id=++run;if(!K||!H.main)return;if(!H.awake()){drop();timer=setTimeout(loop,1000);return}
+asking=id;hot=k===1;again=0;
 try{const l=await ask(K);if(id!==run||!K)return;fail=0;put(l,'')}catch(e){if(id!==run||!K)return;fail++;if(e.stop){drop();put(null,e.message);return}if(fail>2)put(null,e instanceof Bad?e.message:'포지션을 못 읽었어요. 인터넷을 확인해 주세요')}
-timer=setTimeout(loop,fail?Math.min(60000,3000*2**fail):EVERY)}
-return{begin(k){K=k;fail=0;loop()},stop(){K=null;run++;clearTimeout(timer);drop()},async test(k){try{return await ask(k)}catch(e){if(!K)drop();throw e}}}}
+asking=0;timer=setTimeout(loop,fail?Math.min(60000,3000*2**fail):again?60:EVERY);again=0}
+/* 지금 바로 다시 물어봄(2027-01-02). 주문 쪽(trade.js)이 체결이나 정리를 알아챘을 때 부름: 3초를 기다리지 않고 차트의 평단 줄이 바로 바뀌게.
+   평소 차례로 묻던 중이었으면 그 답은 체결 전 것일 수 있어서 버리고(run이 바뀌어 loop가 무시함) 새로 물어봄. 이미 바로 읽기로 묻는 중이면 그 답이 온 뒤 한 번만 더.
+   읽기만 하는 요청. 10초에 12번까지만(그 뒤는 평소처럼 3초마다), 요청이 실패하고 있을 때와 화면을 안 볼 때는 안 함 */
+function kick(){if(!K||!H.main||fail||!H.awake())return;const t=Date.now();kt=kt.filter(v=>t-v<10000);if(kt.length>=12)return;kt.push(t);if(hot&&asking&&asking===run){again=1;return}loop(1)}
+return{kick,begin(k){K=k;fail=0;loop()},stop(){K=null;run++;clearTimeout(timer);drop()},async test(k){try{return await ask(k)}catch(e){if(!K)drop();throw e}}}}
 
 /* ---- OKX: 한 번 로그인해 두면 바뀔 때마다, 그리고 3초마다 알려 줌 */
 function Okx(put){const URL_='wss://ws.okx.com/ws/v5/private',STOP=new Set(['60005','60007','60024','60032','50101','50105','50110','50111','50113','50119']);
@@ -72,5 +77,5 @@ if(v==='del'){if(!b.dataset.y){b.dataset.y=1;b.textContent='한 번 더 누르�
 const key=g('#p1').value.trim(),sec=g('#p2').value.trim(),pass=X.pass?g('#p3').value.trim():'';if(!X.key.test(key)||!X.sec.test(sec))return E('키가 비었거나 덜 복사됐어요. 키를 끝까지 붙여 넣어 주세요');if(key===sec)return E('두 칸에 같은 키를 넣었어요. 아래 칸에는 시크릿 키를 넣어 주세요');if(X.pass&&!pass)return E('키를 만들 때 정한 비밀번호(Passphrase)도 넣어 주세요');b.disabled=true;E('확인하는 중이에요');
 try{const secret=await crypto.subtle.importKey('raw',new TextEncoder().encode(sec),{name:'HMAC',hash:'SHA-256'},false,['sign']),k=X.pass?{key,secret,pass}:{key,secret},l=await X.api.test(k);await db('readwrite',s=>s.put(k,X.id));navigator.storage?.persist?.().catch(()=>{});shut();begin(x,k);H.set(x,l,'');H.say(X.n+(l.length?` 연결됐어요. ${l.length}종목 들고 있어요`:' 연결됐어요. 지금은 들고 있는 게 없어요'))}catch(q){E(q instanceof Bad?q.message:'이 브라우저에서는 연결하지 못했어요')}finally{b.disabled=false}});
 document.body.append(d)}
-const ready=sync();window.POS={sync,open:()=>ready.then(()=>sync()).then(()=>sheet())};
+const ready=sync();window.POS={sync,open:()=>ready.then(()=>sync()).then(()=>sheet()),kick:x=>{try{EX[x]?.api.kick?.()}catch(e){}}};
 })();
