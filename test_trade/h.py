@@ -132,6 +132,13 @@ class World:
             j=json.loads(msg);
             if w.b['mute']:w.b['calls'].append((j['method'],dict(j['params'],_muted=1)));return
             if j['method']=='order.place' and w.b.get('lag'):time.sleep(w.b['lag'])   # 주문 답이 늦게 오는 상황(인터넷 왕복)을 흉내
+            if j['method']=='v2/account.position' and w.b.get('plag'):   # 포지션 읽기의 답이 늦게 오는 상황: 물어본 그 순간의 상태를 plag초 뒤에 돌려줌(다른 요청은 안 막음)
+                r=w.bcall(j['method'],j['params']);r['id']=j['id'];s_=json.dumps(r);d_=w.b['plag']
+                def later():
+                    time.sleep(d_)
+                    try:ws.send(s_)
+                    except Exception:pass
+                threading.Thread(target=later,daemon=True).start();return
             r=w.bcall(j['method'],j['params']);r['id']=j['id'];ws.send(json.dumps(r))
         ws.on_message(on)
     # ---------- OKX ----------
