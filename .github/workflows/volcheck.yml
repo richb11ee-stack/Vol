@@ -8,7 +8,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
-      - run: python3 logo2.py
+      - run: pip install -q websockets && python3 pick3.py
       - run: |
           git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add d/new3 && git commit -qm "logo2" && git push -q
+          git add d/pick3 && git commit -qm "pick3" && git push -q
