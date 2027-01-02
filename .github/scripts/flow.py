@@ -1,7 +1,7 @@
 """돈 흐름: 묶음(미국주식, 반도체, 코인, 코스피 등)마다 거래대금이 평소(지난 20거래일 평균)의 몇 배인지와 1주 등락,
 공포·환희 지수, 김치 프리미엄을 모아 flow.json으로 저장합니다. (GitHub Actions에서 1시간마다 실행)
 쓰는 법: python3 flow.py <묶음 목록 flow-groups.json> <저장할 flow.json>   (저장할 파일이 이미 있으면 어제 순위와 비교하는 데 씀)"""
-import json, re, sys, time, urllib.request, urllib.parse
+import io, json, re, sys, time, urllib.error, urllib.request, urllib.parse, zipfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 
@@ -86,6 +86,121 @@ def rsi(cl, n=14):
         d = cl[i] - cl[i - 1]
         g, l = (g * (n - 1) + max(d, 0)) / n, (l * (n - 1) + max(-d, 0)) / n
     return 100 - 100 / (1 + g / l) if l else 100.0
+
+
+# ---------- 알트시즌 지수 ----------
+# 시가총액이 큰 알트코인 50개 가운데, 최근 90일 동안 비트코인보다 더 오른 코인의 비율(%). 75 이상이면 알트시즌, 25 이하면 비트시즌이라고 부름(널리 쓰는 정의).
+# 목록은 코인게코 시가총액 순위(한 번 호출), 가격은 바이낸스가 공개해 둔 하루봉 자료실(data.binance.vision, 하루 늦게 올라옴)에서 날짜 두 개의 종가만 받음.
+# 스테이블코인, 다른 코인을 감싼 것(wrapped·staked), 금 토큰은 빼고, 바이낸스에 없거나 상장 90일이 안 된 코인은 건너뛰고 그다음 순위로 50개를 채움. 하루에 한 번만 새로 계산.
+ALT_N, ALT_DAYS = 50, 90
+ALT_SKIP = set("""usdt usdc dai usde usds fdusd pyusd tusd usdd busd usd1 rlusd usdtb bfusd usdf usdg usd0 usdx usdy usdp gusd lusd frax eurc eurs eurt susds susde sdai buidl usdt0 usyc ustb ousg
+wbtc weth wbnb steth wsteth weeth reth cbbtc cbeth lbtc solvbtc tbtc meth ezeth rseth wbeth jitosol msol bnsol jlp lseth oseth sweth fbtc clbtc enzobtc pumpbtc kbtc ubtc xsolvbtc eeth ethx cmeth
+xaut paxg kau btc""".split())
+ALT_WRAP = re.compile(r"usd|dollar|wrapped|staked|staking|bridged|restaked|tokenized|binance.peg|\bbtc\b|\beth\b(?!ereum)", re.I)
+# 코인게코를 못 받을 때 쓰는 목록(시가총액이 큰 순서로 대강). 평소에는 안 씀
+ALT_LIST = """eth xrp bnb sol doge trx ada hype link bch xlm sui avax ltc hbar shib ton xmr dot uni aave pepe tao near etc icp ena ondo kas pol wld apt arb algo atom vet render fil trump sei jup bonk
+fet op inj tia stx imx grt zec pengu virtual spx mnt cro qnt s floki pyth ldo crv xtz theta gala sand cake iota flow jasmy ens neo kaia""".split()
+
+
+def getb(url, tries=2):
+    """파일을 그대로 받음. 없는 파일(404)이면 None"""
+    for i in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, None, {"User-Agent": UA, "Accept": "*/*"}), timeout=20) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code in (403, 404):
+                return None
+            if i == tries - 1:
+                raise
+        except Exception:
+            if i == tries - 1:
+                raise
+        time.sleep(1)
+
+
+def bclose(market, sym, day):
+    """바이낸스 하루봉 자료실에서 그날의 종가. market: 'f'(선물) 또는 's'(현물). 없으면 None"""
+    raw = getb("https://data.binance.vision/data/" + ("futures/um" if market == "f" else "spot") + f"/daily/klines/{sym}/1d/{sym}-1d-{day}.zip")
+    if not raw:
+        return None
+    z = zipfile.ZipFile(io.BytesIO(raw))
+    for line in z.read(z.namelist()[0]).decode("utf-8", "replace").splitlines():
+        c = line.split(",")
+        try:
+            v = float(c[4])
+        except (ValueError, IndexError):
+            continue  # 머리글 줄
+        if v > 0:
+            return v
+    return None
+
+
+def alt_names(errs):
+    """시가총액 순서의 알트코인 기호(소문자). 스테이블코인과 감싼 코인은 뺌"""
+    try:
+        rows = json.loads(get("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=200&page=1&sparkline=false"))
+        out = []
+        for r in rows:
+            sym, name = str(r.get("symbol") or "").lower(), str(r.get("name") or "")
+            if not re.fullmatch(r"[a-z0-9]{1,12}", sym) or sym in ALT_SKIP or sym in out or ALT_WRAP.search(name) or ALT_WRAP.search(str(r.get("id") or "").replace("-", " ")):
+                continue
+            out.append(sym)
+        if len(out) >= 60:
+            return out, "cg"
+        errs.append(f"알트 목록이 너무 짧음({len(out)})")
+    except Exception as e:
+        errs.append("알트 목록: " + repr(e)[:100])
+    return list(ALT_LIST), "list"
+
+
+def alt_season(old, errs, close=bclose, names=alt_names, now=None):
+    """돌려주는 것: {"v": 지수(%), "k": 비트코인보다 더 오른 코인 수, "n": 센 코인 수, "d": 기준일, "w1": 1주 전 지수}. 이미 오늘 것을 계산했으면 그대로 돌려줌"""
+    now = NOW if now is None else now
+    day = lambda n: datetime.fromtimestamp(now - n * 86400, timezone.utc).strftime("%Y-%m-%d")
+    back = lambda d, n: (datetime.strptime(d, "%Y-%m-%d") - timedelta(days=n)).strftime("%Y-%m-%d")
+    T = next((day(n) for n in (1, 2, 3) if close("f", "BTCUSDT", day(n))), None)  # 자료실에 올라온 가장 최근 날
+    if not T:
+        raise ValueError("바이낸스 자료실에서 비트코인 하루봉을 못 받음")
+    if old and old.get("d") == T and old.get("n", 0) >= 30:
+        return old
+    ends = [T, back(T, 7)]  # 오늘 것과 1주 전 것을 같이 계산
+    btc = [(close("f", "BTCUSDT", e), close("f", "BTCUSDT", back(e, ALT_DAYS))) for e in ends]
+    if not (btc[0][0] and btc[0][1]):
+        raise ValueError("비트코인 90일 전 값을 못 받음")
+    syms, src = names(errs)
+
+    def one(sym):
+        S = sym.upper()
+        for market, name in (("f", S + "USDT"), ("f", "1000" + S + "USDT"), ("s", S + "USDT")):
+            a = close(market, name, T)
+            if not a:
+                continue
+            b = close(market, name, back(T, ALT_DAYS))
+            if not b:
+                continue  # 이 시장에서는 상장 90일이 안 됨 → 다른 시장(현물)에서 찾아봄
+            a7, b7 = close(market, name, ends[1]), close(market, name, back(ends[1], ALT_DAYS))
+            return a / b, (a7 / b7 if a7 and b7 else None)
+        return None
+
+    got = []
+    for i in range(0, min(len(syms), 140), 35):  # 순위대로 35개씩 받아서 50개가 차면 멈춤
+        with ThreadPoolExecutor(8) as ex:
+            got += [r for r in ex.map(lambda s: safe(lambda: one(s), "alt " + s, errs), syms[i:i + 35]) if r]
+        if len(got) >= ALT_N:
+            break
+    got = got[:ALT_N]
+    if len(got) < 30:
+        raise ValueError(f"알트코인 값을 {len(got)}개밖에 못 받음")
+    base = btc[0][0] / btc[0][1]
+    k = sum(1 for r, _ in got if r > base)
+    out = {"v": round(100 * k / len(got)), "k": k, "n": len(got), "d": T, "src": src}
+    if btc[1][0] and btc[1][1]:
+        b7 = btc[1][0] / btc[1][1]
+        w = [r7 for _, r7 in got if r7]
+        if len(w) >= 30:
+            out["w1"] = round(100 * sum(1 for r7 in w if r7 > b7) / len(w))
+    return out
 
 
 FG_KO = {"extreme fear": "극단적 공포", "fear": "공포", "neutral": "보통", "greed": "탐욕", "extreme greed": "극단적 탐욕"}
@@ -182,6 +297,10 @@ def main(groups_path, out_path):
             raise ValueError("표를 못 읽음")
         return {"v": round(R[-1][1], 1), "d": R[-1][0], "s5": round(sum(x[1] for x in R[-5:]), 1)}
     out["co"] = {"fg": safe(fng, "fng", errs), "st": safe(stable, "stable", errs), "etf": safe(etf, "farside", errs)}
+    old_alt = (old.get("co") or {}).get("alt")
+    alt = safe(lambda: alt_season(old_alt, errs), "alt", errs) or old_alt  # 못 구하면 지난번 값을 그대로 둠(기준일이 같이 들어 있음)
+    if alt:
+        out["co"]["alt"] = alt
 
     # 한국: 코스피 과열도(RSI), 오늘 거래대금, 개인·외국인·기관 순매수
     kr = {}
