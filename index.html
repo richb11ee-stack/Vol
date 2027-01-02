@@ -251,6 +251,7 @@ const VOICE={},VURL='voice.json?v=6',PURL='price-voice.json?v=6',vGet=async u=>{
 const vKeep=async u=>{try{const c=await caches.open('voice');if(!await c.match(u))await vGet(u)}catch(e){}};
 let vLoad,palLoad;const voices=()=>vLoad||=vGet(VURL).then(j=>{Object.assign(VOICE,j)}).catch(()=>{vLoad=null});
 const BURL='box-voice.json?v=5';let bxvLoad;const bxVoice=()=>VOICE.BRF?null:bxvLoad||=vGet(BURL).then(j=>{Object.assign(VOICE,j)}).catch(()=>{}).finally(()=>{bxvLoad=null}),isBx=k=>k==='BRF'||/[BR]$/.test(k)&&(US.includes(k.slice(0,-1))||COINS.includes(k.slice(0,-1)));
+const AURL='avg-voice.json?v=1';let avLoad;const avVoice=()=>VOICE.AVG?null:avLoad||=vGet(AURL).then(j=>{Object.assign(VOICE,j)}).catch(()=>{}).finally(()=>{avLoad=null});
 function palVoice(){if(VOICE.BTCP)return;return palLoad||=vGet(PURL).then(j=>{Object.assign(VOICE,j)}).catch(()=>{}).finally(()=>{palLoad=null})}
 // k는 15분봉들(오래된 것부터). 만든 뒤에 생긴 움직임만 봄. 앱을 닫은 사이 지나간 것도 다시 켜면 찾아서 알려줌
 // 선 알람: 큰 차트에서 종을 켠 추세선과 수평선. 추세선은 끝점 뒤로도 이어서 봄. 컴퓨터의 server.py와 같은 규칙
@@ -272,7 +273,7 @@ function priceAl(s,k){if(!AL.some(a=>a.s===s))return;const z=k.at(-1),c=+z[4],go
 for(const a of AL){if(a.s!==s||a===mv?.a)continue;if(a.avg&&!mpL.some(p=>p.s+':'+(p.a>0?'L':'S')+':'+p.e===a.avg&&Date.now()-p.at<6e4))continue;/* 평단 알람은 포지션을 방금 확인했을 때만 울림(정리한 뒤 옛 평단으로 울리지 않게) */if(!a.t){a.t=+z[0];a.h=Math.max(+z[2],c);a.l=Math.min(+z[3],c);save=true}
 const over=b=>{const t=+b[0],h=+b[2],l=+b[3];return t<a.t||t+BAR<=a.at?false:t===a.t?a.d>0?h>a.h&&h>=a.p:l<a.l&&l<=a.p:a.d>0?h>=a.p:l<=a.p},b=k.find(over);
 if(b||(a.d>0?c>=a.p:c<=a.p))got.push([a,b&&+b[0]+BAR<Date.now()-3e4?+b[0]:0])}
-if(got.length){AL=AL.filter(a=>!got.some(g=>g[0]===a));for(const[a,t]of got)hits.push({...a,late:t});note.n[1]=0;palVoice();showHits();if(on)(palLoad||Promise.resolve()).then(()=>speak([s+'P']))}
+if(got.length){AL=AL.filter(a=>!got.some(g=>g[0]===a));for(const[a,t]of got)hits.push({...a,late:t});note.n[1]=0;const av=got.some(g=>g[0].avg),nv=got.some(g=>!g[0].avg);palVoice();if(av)avVoice();showHits();/* 평단 알람은 "○○, 평단에 도착했어요", 그 종목 목소리가 없으면 이름 없이, 파일을 못 받았으면 보통 가격 목소리 */if(on)Promise.all([palLoad,av&&avLoad]).then(()=>speak([...(av?[VOICE[s+'A']?s+'A':VOICE.AVG?'AVG':s+'P']:[]),...(nv?[s+'P']:[])]))}
 if(save||got.length)setAl();if(got.length)showAl()}
 // 잠금화면 가격 알람: 걸어둔 목록을 암호로 잠가 공개 중계소(노스터)에 맡기면 집 컴퓨터가 받아서 지켜봄.
 // 열쇠는 연결 코드의 비밀값으로 만들어서 이 폰과 그 컴퓨터만 읽을 수 있음. 컴퓨터의 server.py와 같게 유지
@@ -880,7 +881,7 @@ function avgSync(){if(!Array.isArray(AL))return;const st=avSt(),keep=new Map(),o
   AL=AL.filter(a=>!a.avg||keep.has(a.avg));if(AL.length!==n0)ch=true;
   for(const k of[...st.a])if(!keep.has(k))st.a.delete(k);else if(!AL.some(a=>a.avg===k)){st.a.delete(k);st.d.add(k)}for(const k of[...st.d])if(!keep.has(k))st.d.delete(k);
   for(const[k,p]of keep){const px=+last.find(r=>r.s===p.s)?.price||0;if(!(px>0)||Date.now()-p.at>6e4)continue;const far=Math.abs(px/p.e-1);if(st.d.has(k)){if(far>=.01)st.d.delete(k);else continue}
-    if(!AL.some(a=>a.avg===k)&&far>=.003){AL.push({s:p.s,p:p.e,d:px<p.e?1:-1,at:Date.now(),avg:k});st.a.add(k);ch=true}}
+    if(!AL.some(a=>a.avg===k)&&far>=.003){AL.push({s:p.s,p:p.e,d:px<p.e?1:-1,at:Date.now(),avg:k});st.a.add(k);ch=true}}if(ch&&AL.some(a=>a.avg))vKeep(AURL);
   try{const v=JSON.stringify({a:[...st.a],d:[...st.d]});if(localStorage.avgst!==v)localStorage.avgst=v}catch(e){}if(ch){setAl();showAl()}}
 avSet();$('avsw').onclick=()=>{try{localStorage.setItem('avgal',avOn()?'0':'1')}catch(e){}avSet();avgSync()};setInterval(()=>{if(!document.hidden)try{avgSync()}catch(e){}},5000);
 const setMix=async v=>{mix=v;try{localStorage.setItem('mix',v?'1':'0')}catch(e){}mixSet();if(ac){fresh();await start()}};$('mix').onclick=()=>setMix(!mix);mixSet();
