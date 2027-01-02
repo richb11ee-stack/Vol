@@ -2,7 +2,7 @@
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from h import *
 sv=serve()
-HOOK="""()=>{window.__t=[];window.__pre=[];let t0=0,pre=[];document.getElementById('qk').addEventListener('click',e=>{if(e.target.closest('[data-k=buy],[data-k=sell]')){t0=performance.now();pre=[]}},true);const S=WebSocket.prototype.send;WebSocket.prototype.send=function(m){if(t0&&typeof m==='string'&&m!=='ping'){if(m.includes('order.place')||m.includes('"op":"order"')){__t.push(+(performance.now()-t0).toFixed(2));__pre.push(pre);t0=0}else pre.push(m.slice(0,60))}return S.apply(this,arguments)};const f=window.fetch;window.fetch=function(u){if(t0)pre.push('fetch '+String(u).slice(-44));return f.apply(this,arguments)}}"""
+HOOK="""()=>{window.__t=[];window.__pre=[];let t0=0,pre=[];/* 빠른 주문(기본)은 손가락이 닿는 순간 나가므로 닿은 때부터 잼 */document.getElementById('qk').addEventListener('pointerdown',e=>{if(e.target.closest('[data-k=buy],[data-k=sell]')){t0=performance.now();pre=[]}},true);const S=WebSocket.prototype.send;WebSocket.prototype.send=function(m){if(t0&&typeof m==='string'&&m!=='ping'){if(m.includes('order.place')||m.includes('"op":"order"')){__t.push(+(performance.now()-t0).toFixed(2));__pre.push(pre);t0=0}else pre.push(m.slice(0,60))}return S.apply(this,arguments)};const f=window.fetch;window.fetch=function(u){if(t0)pre.push('fetch '+String(u).slice(-44));return f.apply(this,arguments)}}"""
 def cyc(g,n):
     for i in range(n):
         g.locator('#qk [data-k=buy][data-n="1"]').tap();g.wait_for_timeout(1300+137*i);g.locator('#qk [data-k=cancel]').tap();g.wait_for_timeout(1500+211*i)

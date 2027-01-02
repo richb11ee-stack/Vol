@@ -1,4 +1,4 @@
-# 빠른 주문(사용자가 켰을 때만): 숫자 버튼은 손가락이 닿는 순간 나가고, 주문이 가는 동안 더 누른 것은 이어서 나감. 꺼 두면 전과 똑같음
+# 빠른 주문(처음부터 켜져 있음, 주문 설정에서 끌 수 있음): 숫자 버튼은 손가락이 닿는 순간 나가고, 주문이 가는 동안 더 누른 것은 이어서 나감. 끄면 예전과 똑같음
 import sys,os,statistics as st;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from h import *
 sv=serve()
@@ -14,16 +14,17 @@ with sync_playwright() as pw:
         return w,b,c,g,E,B,Bn,xy,P
     N=lambda B:len(B['ord'])
     # ---- 1) 꺼 둠(기본): 전과 같음 ----
-    w,b,c,g,E,B,Bn,xy,P=kit();x,y=xy('buy',1)
-    OK('처음에는 빠른 주문이 꺼져 있음',g.evaluate("localStorage.trquick||''")=='' )
+    w,b,c,g,E,B,Bn,xy,P=kit(dict(trquick='0'));x,y=xy('buy',1)
+    OK('꺼 둠: ⚡ 표시가 없음',g.locator('#qk .qz').count()==0)
     P('touchStart',[{'x':x,'y':y}]);g.wait_for_timeout(500);OK('꺼 둠: 손가락이 닿기만 해서는 주문이 안 나감',N(B)==0,N(B));P('touchEnd',[]);g.wait_for_timeout(900);OK('꺼 둠: 떼면 주문 1개',N(B)==1,N(B))
     Bn('cancel').tap();g.wait_for_timeout(1500);B['lag']=.5;n0=N(B)
     g.evaluate("()=>{const b=document.querySelector('#qk [data-k=buy][data-n=\"1\"]');b.click();setTimeout(()=>b.click(),250)}");g.wait_for_timeout(2500);OK('꺼 둠: 주문이 가는 동안 또 누른 것은 전처럼 버림(1개만)',N(B)==n0+1,N(B)-n0);B['lag']=0
     OK('꺼 둠: 오류 없음',not E,E[:3]);b.close()
     # ---- 2) 켬 ----
-    w,b,c,g,E,B,Bn,xy,P=kit();g.tap('#qk .ex');g.wait_for_timeout(500);t=g.inner_text('#qkd');OK('주문 설정에 "빠른 주문" 단추와 설명이 있음','빠른 주문 꺼짐' in t and '닿는 순간' in t and '스치기만' in t,t[-260:])
-    g.tap('#qkd [data-x=quick]');g.wait_for_timeout(600);OK('누르면 켜지고 저장됨',g.evaluate("localStorage.trquick")=='1' and '빠른 주문을 켰어요' in g.inner_text('#qk .t'),g.inner_text('#qk .t'))
-    g.tap('#qk .ex');g.wait_for_timeout(400);OK('다시 열면 켜짐으로 보임','빠른 주문 켜짐' in g.inner_text('#qkd'));g.tap('#qkd [data-x=no]');g.wait_for_timeout(2800)
+    w,b,c,g,E,B,Bn,xy,P=kit();OK('아무것도 안 건드린 처음 상태에서 빠른 주문이 켜져 있음(⚡ 표시)',g.evaluate("localStorage.trquick||''")=='' and g.locator('#qk .qz').is_visible())
+    g.tap('#qk .ex');g.wait_for_timeout(500);t=g.inner_text('#qkd');OK('주문 설정에 "빠른 주문 켜짐" 단추와 설명이 있음','빠른 주문 켜짐' in t and '닿는 순간' in t and '스치기만' in t,t[-260:])
+    g.tap('#qkd [data-x=quick]');g.wait_for_timeout(600);OK('누르면 꺼지고 저장됨(⚡ 없어짐)',g.evaluate("localStorage.trquick")=='0' and '빠른 주문을 껐어요' in g.inner_text('#qk .t') and g.locator('#qk .qz').count()==0,g.inner_text('#qk .t'))
+    g.tap('#qk .ex');g.wait_for_timeout(400);OK('다시 열면 꺼짐으로 보임','빠른 주문 꺼짐' in g.inner_text('#qkd'));g.tap('#qkd [data-x=quick]');g.wait_for_timeout(600);OK('다시 누르면 켜짐',g.evaluate("localStorage.trquick")=='1' and g.locator('#qk .qz').is_visible());g.wait_for_timeout(2800)
     g.evaluate(HOOK);x,y=xy('buy',1)
     OK('켬: 작은 ⚡ 표시가 보이고 손가락을 안 받음',g.locator('#qk .qz').is_visible() and g.evaluate("getComputedStyle(document.querySelector('#qk .qz')).pointerEvents")=='none');g.screenshot(path='/tmp/quick_on.png')
     P('touchStart',[{'x':x,'y':y}]);g.wait_for_timeout(400);OK('켬: 손가락이 닿는 순간 주문 1개(떼기 전)',N(B)==1,N(B));g.wait_for_timeout(1200);P('touchEnd',[]);g.wait_for_timeout(900);OK('켬: 오래 대고 있다가 떼도 주문이 더 안 나감(1개 그대로)',N(B)==1,N(B))

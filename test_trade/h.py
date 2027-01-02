@@ -126,7 +126,9 @@ class World:
             del B['alg'][p['clientAlgoId']];return R(dict(code='200'))
         return E(-1,'unknown method '+m)
     def bws(w,ws):
+        w.bs=getattr(w,'bs',[]);w.bs.append(ws)   # 열린 주문 연결들. w.dead에 넣으면 그 연결은 답을 안 함(조용히 죽은 연결)
         def on(msg):
+            if ws in getattr(w,'dead',()):return
             j=json.loads(msg);
             if w.b['mute']:w.b['calls'].append((j['method'],dict(j['params'],_muted=1)));return
             if j['method']=='order.place' and w.b.get('lag'):time.sleep(w.b['lag'])   # 주문 답이 늦게 오는 상황(인터넷 왕복)을 흉내
